@@ -10,82 +10,132 @@
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
 <style>
-  :root{--fond:#eef2f3;--carte:#fff;--encre:#14262c;--doux:#5b6b70;--teal:#1f4e5a;--teal2:#2c6a78;--clair:#e3eef0;--ok:#2e7d4f;--alerte:#b5541c;--rouge:#b3261e;--bord:#d5e0e3}
+  @font-face{font-family:"Questrial";src:url("questrial.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+  :root{--fond:#f4f2ed;--carte:#fff;--encre:#1d2b30;--doux:#7a8487;--pe:#1a3c45;--pe2:#2b5a66;--peTint:#edf3f4;--cu:#b06a34;--cuTint:#f8eee4;--ok:#3a7d58;--okTint:#e8f3ec;--rouge:#a93a30;--rougeTint:#fbeeec;--trait:#e8e4dc;--ombre:0 1px 1px rgba(26,60,69,.04),0 6px 22px rgba(26,60,69,.06)}
   *{box-sizing:border-box;min-width:0}
-  html,body{margin:0;background:var(--fond);color:var(--encre);font-family:"Century Gothic",CenturyGothic,"URW Gothic","Gothic A1",AppleGothic,sans-serif;font-size:18px;-webkit-tap-highlight-color:transparent}
-  button,input,textarea,a{font-family:inherit}
-  header{background:var(--teal);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-  header h1{font-size:20px;margin:0;font-weight:700}
-  header .poste{margin-left:auto;font-size:17px}
-  main{max-width:1100px;margin:0 auto;padding:14px}
-  .bloc{background:var(--carte);border-radius:18px;box-shadow:0 2px 10px rgba(20,38,44,.08);margin:14px 0;overflow:hidden}
-  .bloc>.tete{background:var(--teal);color:#fff;padding:11px 16px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
-  .bloc>.tete .aide{margin-left:auto;font-size:14px;font-weight:400;opacity:.85}
-  .bloc>.corps{padding:14px}
+  html,body{margin:0;background:var(--fond);color:var(--encre);font-family:"Century Gothic",CenturyGothic,"Questrial","URW Gothic",AppleGothic,sans-serif;font-size:18px;font-synthesis:none;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;letter-spacing:.15px}
+  button,input,textarea,a{font-family:inherit;font-synthesis:none;letter-spacing:inherit}
+  button{cursor:pointer}
+  header{background:var(--carte);border-bottom:1px solid var(--trait);padding:16px 26px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  header h1{font-size:15px;margin:0;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:var(--pe)}
+  header h1 em{font-style:normal;color:var(--cu)}
+  header .poste{margin-left:auto;font-size:16px;color:var(--doux)}
+  main{max-width:1100px;margin:0 auto;padding:22px 18px 34px}
+  .titreSec{font-size:12px;letter-spacing:2.6px;text-transform:uppercase;color:var(--doux);margin:34px 4px 12px;display:flex;align-items:center;gap:12px}
+  .titreSec::after{content:"";flex:1;height:1px;background:var(--trait)}
   /* déclaration du poste */
-  .hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px;border-radius:18px;margin:14px 0;color:#fff;background:var(--alerte)}
-  .hero.ok{background:var(--ok)}
+  .hero{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:22px 26px;border-radius:24px;background:var(--pe);color:#fff;box-shadow:var(--ombre)}
+  .hero.ok{background:var(--carte);color:var(--encre)}
+  .hero .pastille{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;border:1.5px solid rgba(255,255,255,.4);flex:none}
+  .hero.ok .pastille{border-color:#c6e0d1;color:var(--ok);background:var(--okTint)}
   .hero .txt{flex:1;min-width:220px}
-  .hero .txt b{display:block;font-size:22px}
-  .hero .txt span{font-size:15px;opacity:.95}
-  .hero button{background:#fff;color:var(--encre);border:0;border-radius:14px;padding:16px 22px;font-size:19px;font-weight:700}
+  .hero .txt b{display:block;font-size:24px;font-weight:400;margin-bottom:4px}
+  .hero .txt span{font-size:15px;opacity:.75}
+  .hero.ok .txt span{opacity:1;color:var(--doux)}
+  .hero button{border-radius:999px;padding:15px 28px;font-size:17px;border:0;background:var(--cu);color:#fff}
+  .hero.ok button{background:transparent;color:var(--pe);border:1px solid var(--trait);padding:11px 22px;font-size:15px}
   /* lignes */
-  .lignes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .lignes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
   @media(max-width:640px){.lignes{grid-template-columns:1fr}}
-  .ligne{background:var(--carte);border-radius:18px;box-shadow:0 2px 10px rgba(20,38,44,.08);padding:14px;border-top:8px solid var(--teal);display:flex;flex-direction:column;gap:10px}
-  .ligne.arret{border-top-color:var(--rouge)}
-  .ligne .haut{display:flex;align-items:baseline;gap:10px}
-  .ligne .nomL{font-size:26px;font-weight:700}
-  .ligne .camp{font-size:17px;font-weight:700;color:var(--teal)}
-  .ligne .camp.vide{color:var(--alerte)}
-  .ligne .depuis{font-size:13px;color:var(--doux)}
-  .gros{display:block;width:100%;text-align:center;text-decoration:none;background:var(--teal);color:#fff;border:0;border-radius:14px;padding:18px 10px;font-size:21px;font-weight:700}
-  .gros.vert{background:var(--ok)}
+  .ligne{background:var(--carte);border-radius:24px;box-shadow:var(--ombre);padding:22px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
+  .ligne.arret{box-shadow:0 0 0 1.5px var(--rouge),var(--ombre)}
+  .ligne .haut{display:flex;align-items:center;gap:14px}
+  .badge{font-size:30px;color:var(--pe);letter-spacing:.5px;flex:none;min-width:58px}
+  .ligne.arret .badge{color:var(--rouge)}
+  .ligne .camp{display:flex;flex-direction:column;line-height:1.25;padding-left:14px;border-left:1px solid var(--trait)}
+  .ligne .camp b{font-size:18px;font-weight:400;color:var(--encre)}
+  .ligne .camp b.vide{color:var(--cu)}
+  .ligne .camp small{font-size:13px;color:var(--doux);margin-top:3px}
+  .gros{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;text-align:center;text-decoration:none;background:var(--pe);color:#fff;border:0;border-radius:18px;padding:20px 10px;font-size:20px}
+  .gros .plus{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);display:grid;place-items:center;font-size:20px;line-height:1}
+  .gros.bloque{background:transparent;color:var(--doux);border:1.5px dashed #d8d3c8}
+  .gros.bloque .plus{border-color:#cfc9bd}
   .gros.rouge{background:var(--rouge)}
-  .petits{display:flex;gap:8px;flex-wrap:wrap}
-  .petits button{flex:1;min-width:110px;border:2px solid var(--teal);background:#fff;color:var(--teal);border-radius:12px;padding:11px 8px;font-size:15px;font-weight:700}
-  .petits button.danger{border-color:var(--rouge);color:var(--rouge)}
-  .pesees{font-size:15px;background:var(--clair);border-radius:12px;padding:8px 12px}
-  .pesees .tot{font-weight:700;display:flex;justify-content:space-between}
-  .pesees ul{margin:4px 0 0;padding:0;list-style:none;color:var(--doux)}
-  .alerteArret{background:#fdecea;color:var(--rouge);border-radius:12px;padding:10px 12px;font-weight:700;font-size:16px}
-  .fin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .tuile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:84px;padding:14px;border-radius:14px;border:2px solid var(--bord);background:#fff;color:var(--encre);font-size:19px;font-weight:700;text-align:left}
-  .tuile small{font-size:13px;font-weight:400;color:var(--doux)}
-  .tuile.fait{border-color:var(--ok)} .tuile.fait small{color:var(--ok)}
-  .note{font-size:13px;color:var(--doux);margin:14px 4px}
-  #alerteMem{display:none;background:#fdecea;border:2px solid var(--rouge);border-radius:12px;padding:10px 14px;font-size:15px;margin-top:10px}
+  .indice{font-size:14px;color:var(--cu);text-align:center;margin-top:-6px}
+  .resume{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--doux);padding:2px 2px}
+  .resume b{font-size:22px;font-weight:400;color:var(--encre)}
+  .resume .n{white-space:nowrap}
+  .resume button{margin-left:auto;background:none;border:0;color:var(--pe2);font-size:15px;padding:8px 0;white-space:nowrap}
+  .actions{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--trait);margin:auto -22px -22px}
+  .actions button{background:none;border:0;color:var(--pe);font-size:15px;padding:16px 10px}
+  .actions button:nth-child(1):not(.danger){border-right:1px solid var(--trait)}
+  .actions button.danger{grid-column:1/-1;color:var(--rouge);border-top:1px solid var(--trait)}
+  .actions button.danger:first-child{border-top:0}
+  .alerteArret{background:var(--rougeTint);color:var(--rouge);border-radius:14px;padding:12px 14px;font-size:16px}
+  .fin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .tuile{display:flex;align-items:center;gap:16px;min-height:92px;padding:18px 22px;border-radius:24px;border:0;background:var(--carte);box-shadow:var(--ombre);color:var(--encre);font-size:19px;text-align:left}
+  .tuile .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--trait);color:var(--pe);font-size:18px;flex:none}
+  .tuile span{display:flex;flex-direction:column;gap:4px}
+  .tuile small{font-size:13px;color:var(--doux)}
+  .tuile.fait .ic{background:var(--okTint);border-color:#c6e0d1;color:var(--ok)} .tuile.fait small{color:var(--ok)}
+  .note{font-size:13px;color:var(--doux);margin:26px 4px 0;line-height:1.6;text-align:center}
+  .grise{opacity:.38;pointer-events:none;filter:grayscale(.5)}
+  #alerteMem{display:none;background:var(--rougeTint);border-radius:14px;padding:12px 16px;font-size:15px;margin-bottom:16px;color:var(--rouge)}
   /* fenêtres */
-  .voile{position:fixed;inset:0;background:rgba(10,25,30,.5);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 10px;z-index:10}
+  .voile{position:fixed;inset:0;background:rgba(20,38,44,.42);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;z-index:10}
   .voile.ouvert{display:flex}
-  .fen{background:#fff;border-radius:18px;max-width:760px;width:100%;padding:18px 18px 22px}
-  .fen h3{margin:0 0 4px;font-size:23px}
-  .fen p.sous{margin:0 0 8px;color:var(--doux);font-size:15px}
-  .lab{font-size:14px;font-weight:700;color:var(--doux);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.3px}
+  .fen{background:#fff;border-radius:28px;max-width:720px;width:100%;padding:28px 28px 28px;box-shadow:0 24px 70px rgba(20,38,44,.22)}
+  .fen h3{margin:0 0 6px;font-size:26px;font-weight:400;color:var(--pe)}
+  .fen p.sous{margin:0 0 6px;color:var(--doux);font-size:15px;line-height:1.45}
+  .lab{font-size:12px;color:var(--doux);margin:24px 0 10px;text-transform:uppercase;letter-spacing:2px}
   .choix{display:flex;flex-wrap:wrap;gap:8px}
-  .choix button{border:2px solid var(--bord);background:#fff;border-radius:12px;padding:13px 16px;font-size:17px;min-width:64px}
-  .choix button.sel{border-color:var(--teal);background:var(--clair);font-weight:700}
-  .champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+  .choix button{border:1px solid var(--trait);background:#fff;color:var(--encre);border-radius:999px;padding:12px 18px;font-size:17px;min-width:60px}
+  .choix button.sel{border-color:var(--pe);background:var(--pe);color:#fff}
+  .choix + .champs{margin-top:20px}
+  .champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
   @media(max-width:560px){.champs{grid-template-columns:1fr}}
-  .champs label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--doux)}
-  input[type=text],input[type=time],input[type=date],textarea{font-size:19px;padding:11px 12px;border:2px solid var(--bord);border-radius:12px;width:100%;background:#fff;color:var(--encre)}
-  input.kg{font-size:34px;font-weight:700;text-align:center;letter-spacing:1px}
-  textarea{min-height:80px;resize:vertical}
-  details{margin-top:14px;border:2px solid var(--bord);border-radius:12px;padding:8px 12px}
-  details summary{font-weight:700;color:var(--teal);font-size:16px;padding:4px 0}
-  .bas{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
-  .bas button,.bas a{border-radius:14px;padding:15px 20px;font-size:18px;font-weight:700;border:2px solid var(--teal);text-decoration:none}
-  .bas .annuler{background:#fff;color:var(--teal)}
-  .bas .valider{background:var(--teal);color:#fff}
-  .off{opacity:.35;pointer-events:none}
-  .apercu{margin-top:10px;font-size:16px;color:var(--teal);font-weight:700}
-  .rappel{font-size:14px;color:var(--doux);margin-top:10px}
+  .champs label{display:flex;flex-direction:column;gap:7px;font-size:14px;color:var(--doux)}
+  input[type=text],input[type=time],input[type=date],textarea{font-size:19px;padding:13px 15px;border:1px solid var(--trait);border-radius:14px;width:100%;background:#fbfaf7;color:var(--encre);outline:none}
+  input:focus,textarea:focus{border-color:var(--pe2);background:#fff}
+  input::placeholder{color:#b9bdbd;text-transform:none}
+  textarea{min-height:84px;resize:vertical}
+  .bas{display:flex;gap:10px;justify-content:flex-end;margin-top:26px;flex-wrap:wrap}
+  .bas button,.bas a{border-radius:999px;padding:15px 26px;font-size:17px;border:1px solid var(--pe);text-decoration:none;display:inline-flex;align-items:center}
+  .bas .annuler{background:#fff;color:var(--pe);border-color:var(--trait)}
+  .bas .valider{background:var(--pe);color:#fff}
+  .off{opacity:.32;pointer-events:none}
+  .apercu{margin-top:12px;font-size:17px;color:var(--cu);text-align:center}
+  .rappel{font-size:14px;color:var(--rouge);margin-top:12px}
+  /* pesée */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .seg button{border:1px solid var(--trait);background:#fff;border-radius:18px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:4px;color:var(--encre)}
+  .seg button b{font-size:21px;font-weight:400}
+  .seg button small{font-size:13px;color:var(--doux)}
+  .seg button.sel{border-color:var(--pe);background:var(--pe);color:#fff}
+  .seg button.sel small{color:rgba(255,255,255,.7)}
+  .choisi{margin-top:18px;padding:12px 16px;border-radius:14px;background:var(--cuTint);color:var(--cu);font-size:16px}
+  .corrInfo{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--rougeTint);color:var(--rouge);font-size:16px}
+  .pave{border:1px solid var(--trait);border-radius:22px;overflow:hidden}
+  .ecran{padding:16px 20px 14px;text-align:right;background:#fbfaf7;border-bottom:1px solid var(--trait)}
+  .ecran .expr{font-size:15px;color:var(--doux);min-height:20px}
+  .ecran .tot{font-size:18px;color:var(--doux)}
+  .ecran .tot b{font-size:44px;font-weight:400;color:var(--encre);letter-spacing:1px}
+  .ecran.negatif .tot b{color:var(--rouge)}
+  .touches{display:grid;grid-template-columns:repeat(4,1fr)}
+  .touches button{border:0;border-right:1px solid var(--trait);border-bottom:1px solid var(--trait);background:#fff;font-size:26px;padding:16px 0;color:var(--encre)}
+  .touches button:nth-child(4n){border-right:0}
+  .touches button.fn{background:#f7f5f0;color:var(--pe);font-size:22px}
+  .touches button.large{font-size:16px;grid-column:span 2;border-right:0}
+  .touches button:active{background:var(--peTint)}
+  .astuce{font-size:13px;color:var(--doux);margin-top:12px;line-height:1.5}
+  .detCamp{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 6px;padding-bottom:8px;border-bottom:1px solid var(--trait)}
+  .detCamp b{font-weight:400;font-size:19px;color:var(--pe)}
+  .detCamp span{font-size:14px;color:var(--doux)}
+  .detListe{list-style:none;margin:0;padding:0}
+  .detListe li{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px dashed var(--trait);font-size:16px;flex-wrap:wrap}
+  .detListe .h{color:var(--doux);width:52px}
+  .detListe .t{flex:1}
+  .detListe .k{font-size:18px}
+  .detListe button{border:1px solid #ead0cc;background:#fff;color:var(--rouge);border-radius:999px;padding:7px 14px;font-size:14px}
+  .detListe small{width:100%;text-align:right;color:var(--doux);font-size:12px}
+  .detListe li.annule .t,.detListe li.annule .k{text-decoration:line-through;color:var(--doux)}
+  .detListe li.corr{color:var(--rouge)}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1>KIT Cahier de poste</h1>
+  <h1><em>KIT</em> Cahier de poste</h1>
   <div class="poste" id="hPoste"></div>
 </header>
 
@@ -94,12 +144,11 @@
 
   <div class="hero" id="hero"></div>
 
+  <div class="titreSec">Lignes</div>
   <div class="lignes" id="lignes"></div>
 
-  <section class="bloc">
-    <div class="tete">Fin de poste<span class="aide">à faire avant de partir</span></div>
-    <div class="corps"><div class="fin" id="finBloc"></div></div>
-  </section>
+  <div class="titreSec">Avant de partir</div>
+  <div class="fin" id="finBloc"></div>
 
   <p class="note">Chaque saisie ouvre le formulaire déjà rempli dans un nouvel onglet : appuyer sur « Suivant » puis « Envoyer », puis fermer l'onglet pour revenir ici.</p>
 </main>
@@ -134,13 +183,19 @@ const CAMP_Q = {
   L4:{produit:"rdb40037a4879413bb599bdd29eec2668", granulo:"r4a28542b274b43959d60413e1515449b", heure:"r9d366a513b804dd49363536d58151370"},
   L5:{operation:"r843db3f1dc48419b85f89fea38a89731", matiere:"r7055bfacebf648da8f84cab667dfc7de", passage:"r71697946b6b94129ab43fcc2c743b2ea", granulo:"rab5f72c8e6ed4c02a0407012d97ee234", heure:"r73bd4fdb3367498ab948b606ec66fbc8"}
 };
-/* Champs de la fiche de chaque ligne : [libellé, id question, type] — k = poids en kg, t = texte */
-const PESEE = {
-  "L0/1":{poids:"r79c9033debe94693bb53d0d2c99f29d1", autres:[]},
-  L2:{poids:"r42ab021687564399a6c489094611500f", autres:[["Alu (kg)","r194f77da943342baa99ae9bf2084ea6f","k"],["Lourds (kg)","r14c9140b6fe848199409d6b5b296b9cd","k"],["Drops (kg)","r586ae60d6d02460eaa1f5d657831e2ef","k"],["Légers (kg)","ref7f94852ee74d179ba445e840b4a952","k"],["Crible (kg)","r26ae0c63003b4efca2efe135ecc1f657","k"]]},
-  L3:{poids:"rc70d8ec7fad24cd1981d348b9313f50d", autres:[["N° entrant","r2690e478f0fb4a6b9e07ffce5127e097","t"],["Bande 1 (passant) identification","rb96aa1d0b4f948bc849b403fc069cfff","t"],["Bande 1 (passant) poids (kg)","rcea8bb4ec63a4612a55c5af24afde391","k"],["Bande 2 (éjecté) identification","r3a7248124a954a39bce085eb73239526","t"],["Bande 2 (éjecté) poids (kg)","raa652d30fcf84531b620413169e5fc71","k"]]},
-  L4:{poids:"r93706d35a8f443d59ebba9eea3ccb82c", autres:[["Alu (kg)","r1221d9656061469d96fe0e6bae9269f9","k"],["Lourds (kg)","r6d944176a0834f08a5249e56e017910a","k"],["Drops (kg)","r2f7589be1ae844198c93bead6418741d","k"],["Minéraux (kg)","r7f462173cd944075bd26fc8f56493813","k"],["Légers (kg)","r13521894a6344cf28c3dd0055f5b2879","k"]]},
-  L5:{poids:"rb3c75509627f47d29f9fb4e67473a309", autres:[["Identification entrant","rd9cc51ee07a54027917b3d9d467cd5a2","t"],["Passant alvéole de stockage","r675497908f9c47dcb91fa584fe65128e","t"],["Passant identification","ra4160bd40ff142cf910d6cf683500409","t"],["Passant poids (kg)","r7eb8539bb4ee4b23a8e7805023d4721e","k"],["Éjecté alvéole de stockage","r597c3cfdcab745e2a0cd0c02459784ad","t"],["Éjecté identification","r15fe70179e9a48298d59ada8dead894b","t"],["Éjecté poids (kg)","rac0db3362feb4c97867d03438a5097fc","k"]]}
+/* Pesées : champ du poids entrant (+ identification) et sortants par ligne */
+const ENTRANT = {
+  "L0/1":{kg:"r79c9033debe94693bb53d0d2c99f29d1"},
+  L2:{kg:"r42ab021687564399a6c489094611500f"},
+  L3:{kg:"rc70d8ec7fad24cd1981d348b9313f50d", id:["N° entrant","r2690e478f0fb4a6b9e07ffce5127e097"]},
+  L4:{kg:"r93706d35a8f443d59ebba9eea3ccb82c"},
+  L5:{kg:"rb3c75509627f47d29f9fb4e67473a309", id:["Identification entrant","rd9cc51ee07a54027917b3d9d467cd5a2"]}
+};
+const SORTIES = {
+  L2:[{nom:"Alu",kg:"r194f77da943342baa99ae9bf2084ea6f"},{nom:"Lourds",kg:"r14c9140b6fe848199409d6b5b296b9cd"},{nom:"Drops",kg:"r586ae60d6d02460eaa1f5d657831e2ef"},{nom:"Légers",kg:"ref7f94852ee74d179ba445e840b4a952"},{nom:"Crible",kg:"r26ae0c63003b4efca2efe135ecc1f657"}],
+  L4:[{nom:"Alu",kg:"r1221d9656061469d96fe0e6bae9269f9"},{nom:"Lourds",kg:"r6d944176a0834f08a5249e56e017910a"},{nom:"Drops",kg:"r2f7589be1ae844198c93bead6418741d"},{nom:"Minéraux",kg:"r7f462173cd944075bd26fc8f56493813"},{nom:"Légers",kg:"r13521894a6344cf28c3dd0055f5b2879"}],
+  L3:[{nom:"Passant (bande 1)",kg:"rcea8bb4ec63a4612a55c5af24afde391",id:["Identification","rb96aa1d0b4f948bc849b403fc069cfff"]},{nom:"Éjecté (bande 2)",kg:"raa652d30fcf84531b620413169e5fc71",id:["Identification","r3a7248124a954a39bce085eb73239526"]}],
+  L5:[{nom:"Passant",kg:"r7eb8539bb4ee4b23a8e7805023d4721e",alv:"r675497908f9c47dcb91fa584fe65128e",id:["Identification","ra4160bd40ff142cf910d6cf683500409"]},{nom:"Éjecté",kg:"rac0db3362feb4c97867d03438a5097fc",alv:"r597c3cfdcab745e2a0cd0c02459784ad",id:["Identification","r15fe70179e9a48298d59ada8dead894b"]}]
 };
 const TYPES = {debut:"Début de poste", nc:"Nouvelle campagne", tonnage:"Tonnage d'une ligne", cl:"Clôture campagne", cyc:"Cyclones / ZZ / FAM", arret:"Arrêt ou panne", fin:"Fin de poste"};
 const LIGNES = ["L0/1","L2","L3","L4","L5"];
@@ -225,7 +280,7 @@ function champ(conteneur, libelle, valeur, opts){
   if (!(opts && opts.long)) { i.type = (opts && opts.type) || "text"; }
   if (opts && opts.num) { i.inputMode = "numeric"; }
   if (opts && opts.maj) { i.style.textTransform = "uppercase"; i.autocapitalize = "characters"; }
-  i.value = valeur || ""; i.autocomplete = "off"; l.append(i); conteneur.append(l); return i;
+  i.value = valeur || ""; i.autocomplete = "off"; if (opts && opts.ph) i.placeholder = opts.ph; l.append(i); conteneur.append(l); return i;
 }
 function bas(f, liens){ const b = document.createElement("div"); b.className = "bas"; const an = document.createElement("button"); an.type="button"; an.className="annuler"; an.textContent="Annuler"; an.onclick = fermer; b.append(an, ...liens); f.append(b); return b; }
 
@@ -242,15 +297,15 @@ function ouvrirDeclaration(){
   dt.onchange = () => { d.date = dt.value; if (!postesDuJour(d.date).includes(d.poste)) d.poste = postesDuJour(d.date)[0];
     const n = choix(document.createElement("div"), postesDuJour(d.date), d.poste, v => { d.poste = v; valider(); }, libPoste); cp.replaceWith(n); cp = n; valider(); };
   const g1 = document.createElement("div"); g1.className = "champs"; f.append(g1);
-  const ce = champ(g1, "Chef d'équipe : ton trigramme", d.ce, {maj:1});
+  const ce = champ(g1, "Chef d'équipe", d.ce, {maj:1, ph:"Ton trigramme"});
   lab(f, "Équipe"); let ceq = choix(f, EQUIPES, d.equipe, v => { d.equipe = v; d.eqManuel = true; valider(); });
   ce.oninput = () => { d.ce = ce.value.toUpperCase().trim(); if (!d.eqManuel && CE_TITULAIRES[d.ce]) { d.equipe = CE_TITULAIRES[d.ce]; const n = choix(document.createElement("div"), EQUIPES, d.equipe, v => { d.equipe = v; d.eqManuel = true; valider(); }); ceq.replaceWith(n); ceq = n; } valider(); };
-  lab(f, "Engins : trigramme du conducteur");
+  lab(f, "Engins");
   const g2 = document.createElement("div"); g2.className = "champs"; f.append(g2);
-  const eng = ENGINS.map(([nom,k]) => { const i = champ(g2, nom, d.aff[k], {maj:1}); i.oninput = () => { d.aff[k] = i.value.toUpperCase().trim(); valider(); }; return i; });
-  lab(f, "Opérateurs par ligne : trigrammes");
+  const eng = ENGINS.map(([nom,k]) => { const i = champ(g2, nom, d.aff[k], {maj:1, ph:"Trigramme"}); i.oninput = () => { d.aff[k] = i.value.toUpperCase().trim(); valider(); }; return i; });
+  lab(f, "Affectation des opérateurs");
   const g3 = document.createElement("div"); g3.className = "champs"; f.append(g3);
-  LIGNES.forEach(L => { const k = "op"+L.replace("/",""); const i = champ(g3, L, d.aff[k], {maj:1}); i.oninput = () => { d.aff[k] = i.value.toUpperCase().trim(); valider(); }; });
+  LIGNES.forEach(L => { const k = "op"+L.replace("/",""); const i = champ(g3, L, d.aff[k], {maj:1, ph:"Trigramme(s)"}); i.oninput = () => { d.aff[k] = i.value.toUpperCase().trim(); valider(); }; });
   lab(f, "Contrôle visuel des engins fait"); choix(f, ["Oui","Non"], d.aff.controle, v => { d.aff.controle = v; valider(); });
   lab(f, "Vérification qualité début de poste"); choix(f, ["OK","NOK"], d.aff.qualDebut, v => { d.aff.qualDebut = v; valider(); });
   const champsForm = () => [[Q.petitFen,d.aff.petitFen],[Q.h80,d.aff.h80],[Q.kubota,d.aff.kubota],[Q.e80,d.aff.e80],[Q.opL01,d.aff.opL01],[Q.opL2,d.aff.opL2],[Q.opL3,d.aff.opL3],[Q.opL4,d.aff.opL4],[Q.opL5,d.aff.opL5],[Q.controle,d.aff.controle,1],[Q.qualDebut,d.aff.qualDebut,1]];
@@ -264,22 +319,110 @@ function ouvrirDeclaration(){
 }
 
 /* ================= 2. Pesée ================= */
-function ouvrirPesee(L){
-  const conf = PESEE[L]; const v = {};
-  const f = fenetre("Pesée "+L, L==="L0/1" ? "Poids mis en trémie." : "Poids entrant. Les autres champs de la fiche sont facultatifs.");
-  lab(f, "Poids (kg)");
-  const kg = document.createElement("input"); kg.type = "text"; kg.inputMode = "numeric"; kg.className = "kg"; kg.placeholder = "0"; f.append(kg);
-  const ap = document.createElement("div"); ap.className = "apercu"; f.append(ap);
-  if (conf.autres.length) {
-    const det = document.createElement("details"); const sm = document.createElement("summary"); sm.textContent = "Autres informations de la fiche (facultatif)"; det.append(sm); f.append(det);
-    const g = document.createElement("div"); g.className = "champs"; g.style.marginTop = "10px"; det.append(g);
-    conf.autres.forEach(([libl, id, t]) => { const i = champ(g, libl, "", t==="k" ? {num:1} : {}); i.oninput = () => { v[id] = i.value.trim(); go.maj(); }; });
-  }
-  const go = lienBtn("valider off", "Envoyer dans le formulaire", () => lien("tonnage", [[Q.ligneTonnage, L, 1], [conf.poids, kg.value.replace(/\s/g,"")], ...Object.keys(v).map(id => [id, v[id]])]), () => {
-    const j = J(); j.pesees.push({L, kg: nombre(kg.value), h: maintenant()}); setJ(j); fermer();
+const campActuelle = L => { if (L === "L0/1") return "L0/1"; const c = lire("kit2_campagnes", {})[L]; return c ? c.nom : ""; };
+const termes = v => String(v||"").split("+").filter(x => x !== "" && x !== "-");
+const totalExpr = v => termes(v).reduce((a,x) => a + (parseFloat(x)||0), 0);
+const kgFmt = n => (n<0 ? "− " : "") + Math.abs(n).toLocaleString("fr-FR");
+// Pavé numérique (le clavier Android en mode chiffres n'a ni + ni −)
+function pave(f, init, onChange){
+  let v = init || "";
+  const box = document.createElement("div"); box.className = "pave";
+  const ecran = document.createElement("div"); ecran.className = "ecran";
+  const ex = document.createElement("div"); ex.className = "expr"; const tot = document.createElement("div"); tot.className = "tot";
+  ecran.append(ex, tot); box.append(ecran);
+  const g = document.createElement("div"); g.className = "touches"; box.append(g);
+  const maj = () => {
+    const t = termes(v);
+    ex.textContent = t.length > 1 || v.endsWith("+") ? t.map(x => kgFmt(parseFloat(x)||0)).join("  +  ") + (v.endsWith("+") ? "  +" : "") : "";
+    const n = totalExpr(v); tot.innerHTML = ""; const b = document.createElement("b"); b.textContent = v ? kgFmt(n) : "0"; tot.append(b, document.createTextNode(" kg"));
+    ecran.classList.toggle("negatif", n < 0); onChange(v, n);
+  };
+  const touche = (lib, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = lib; if (cls) b.className = cls; b.onclick = () => { fn(); maj(); }; g.append(b); };
+  const dernier = () => { const t = v.split("+"); return t[t.length-1]; };
+  ["7","8","9"].forEach(c => touche(c, "", () => { if (dernier().replace("-","").length < 6) v += c; }));
+  touche("⌫", "fn", () => { v = v.slice(0,-1); });
+  ["4","5","6"].forEach(c => touche(c, "", () => { if (dernier().replace("-","").length < 6) v += c; }));
+  touche("+", "fn", () => { if (v && !v.endsWith("+") && !v.endsWith("-")) v += "+"; });
+  ["1","2","3"].forEach(c => touche(c, "", () => { if (dernier().replace("-","").length < 6) v += c; }));
+  touche("±", "fn", () => { const t = v.split("+"); let d = t.pop(); d = d.startsWith("-") ? d.slice(1) : "-"+d; t.push(d); v = t.join("+"); });
+  touche("0", "", () => { if (dernier().replace("-","").length < 6 && dernier().replace("-","") !== "") v += "0"; });
+  touche("000", "", () => { if (dernier().replace("-","").length < 4 && dernier().replace("-","") !== "") v += "000"; });
+  touche("Effacer", "fn large", () => { v = ""; });
+  maj(); return box;
+}
+function ouvrirPesee(L, corr){
+  const sorties = SORTIES[L] || [];
+  const st = {sens: corr ? corr.sens : (L === "L0/1" ? "E" : null), sortie: corr && corr.sens === "S" ? sorties.find(x => x.nom === corr.type) : null, v: corr ? "-"+corr.kg : "", n: corr ? -corr.kg : 0, txt:{}};
+  const f = fenetre(corr ? "Annuler une pesée "+L : "Pesée "+L, corr ? "La pesée de "+corr.h+" ("+kgTxt(corr.kg)+", "+corr.type+") sera retirée en envoyant la même valeur en négatif." : (L === "L0/1" ? "Poids mis en trémie." : "Que pèses-tu ? Choisis d'abord."));
+  const zone = document.createElement("div"); f.append(zone);
+  let go;
+  const dessiner = () => {
+    zone.innerHTML = "";
+    if (L !== "L0/1" && !corr) {
+      const seg = document.createElement("div"); seg.className = "seg"; zone.append(seg);
+      [["E","Entrant","matière qui entre dans la ligne"],["S","Sortant","matière qui sort de la ligne"]].forEach(([k,lib,sous]) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = st.sens === k ? "sel" : ""; b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = lib; b.querySelector("small").textContent = sous;
+        b.onclick = () => { st.sens = k; st.sortie = null; st.txt = {}; dessiner(); }; seg.append(b);
+      });
+    }
+    if (corr) { const r = document.createElement("div"); r.className = "corrInfo"; r.textContent = (corr.sens === "S" ? "Sortant · " : "Entrant · ")+corr.type; zone.append(r); }
+    if (st.sens === "S" && !corr) {
+      lab(zone, "Quelle sortie ?");
+      choix(zone, sorties.map(x => x.nom), st.sortie && st.sortie.nom, n => { st.sortie = sorties.find(x => x.nom === n) || null; st.txt = {}; dessiner(); });
+    }
+    const cible = st.sens === "E" ? ENTRANT[L] : st.sortie;
+    if (cible && !corr && L !== "L0/1") { const r = document.createElement("div"); r.className = "choisi"; r.textContent = st.sens === "E" ? "Tu saisis : le poids ENTRANT de "+L : "Tu saisis : la sortie "+cible.nom.toUpperCase()+" de "+L; zone.append(r); }
+    if (cible) {
+      if (!corr && (cible.alv || cible.id)) {
+        const g = document.createElement("div"); g.className = "champs"; g.style.marginTop = "16px"; zone.append(g);
+        if (cible.alv) { const i = champ(g, "Alvéole de stockage", st.txt[cible.alv], {}); i.oninput = () => { st.txt[cible.alv] = i.value.trim(); go.maj(); }; }
+        if (cible.id) { const i = champ(g, cible.id[0]+" (facultatif)", st.txt[cible.id[1]], {}); i.oninput = () => { st.txt[cible.id[1]] = i.value.trim(); go.maj(); }; }
+      }
+      lab(zone, st.sens === "E" ? (L === "L0/1" ? "Poids mis en trémie" : "Poids entrant") : "Poids "+cible.nom);
+      zone.append(pave(zone, st.v, (v, n) => { st.v = v; st.n = n; if (go) { go.classList.toggle("off", !n || v.endsWith("+")); go.maj(); } }));
+      if (!corr) { const r = document.createElement("div"); r.className = "astuce"; r.textContent = "Plusieurs godets ou big-bags : tape chaque poids séparé par « + ». Une erreur : « Voir le détail » sur la carte de la ligne pour annuler une pesée."; zone.append(r); }
+    }
+    if (go) { go.classList.toggle("off", !(cible && st.n && !st.v.endsWith("+"))); go.maj(); }
+  };
+  go = lienBtn("valider off", "Envoyer dans le formulaire", () => {
+    const cible = st.sens === "E" ? ENTRANT[L] : st.sortie; if (!cible) return "#";
+    const ch = [[Q.ligneTonnage, L, 1], [cible.kg, st.v]]; Object.keys(st.txt).forEach(id => ch.push([id, st.txt[id]]));
+    return lien("tonnage", ch);
+  }, () => {
+    const cible = st.sens === "E" ? ENTRANT[L] : st.sortie;
+    const j = J();
+    if (corr) { const o = j.pesees.find(x => x.id === corr.id); if (o) o.annule = true; }
+    j.pesees.push({id: Date.now().toString(36), L, sens: st.sens, type: st.sens === "E" ? "Entrant" : cible.nom, kg: st.n, h: maintenant(), camp: campActuelle(L), corr: !!corr});
+    setJ(j); fermer();
   });
-  kg.oninput = () => { const n = nombre(kg.value); ap.textContent = n ? "= "+kgTxt(n) : ""; go.classList.toggle("off", !n); go.maj(); };
-  bas(f, [go]); setTimeout(() => kg.focus(), 50);
+  bas(f, [go]); dessiner();
+}
+function ouvrirDetail(L){
+  const f = fenetre("Pesées "+L+" · ce poste", "Une erreur ? « Annuler » renvoie la même valeur en négatif.");
+  const j = J(), ps = j.pesees.filter(x => x.L === L), actuelle = campActuelle(L);
+  if (!ps.length) { const p = document.createElement("p"); p.className = "sous"; p.textContent = "Aucune pesée sur ce poste."; f.append(p); }
+  const camps = [...new Set(ps.map(x => x.camp || "(sans campagne)"))];
+  camps.forEach(cn => {
+    const lot = ps.filter(x => (x.camp || "(sans campagne)") === cn);
+    const ent = lot.filter(x => x.sens !== "S").reduce((a,x)=>a+x.kg,0), sor = lot.filter(x => x.sens === "S").reduce((a,x)=>a+x.kg,0);
+    const h = document.createElement("div"); h.className = "detCamp";
+    h.innerHTML = '<b></b><span></span>'; h.querySelector("b").textContent = L === "L0/1" ? "Trémie" : cn;
+    h.querySelector("span").textContent = "Entrant "+kgTxt(ent)+(sor ? " · Sortants "+kgTxt(sor) : ""); f.append(h);
+    const ul = document.createElement("ul"); ul.className = "detListe"; f.append(ul);
+    lot.slice().reverse().forEach(x => {
+      const li = document.createElement("li"); if (x.annule) li.className = "annule"; if (x.corr) li.className = "corr";
+      const a = document.createElement("span"); a.className = "h"; a.textContent = x.h;
+      const t = document.createElement("span"); t.className = "t"; t.textContent = x.corr ? "Annulation · "+x.type : x.type;
+      const k = document.createElement("span"); k.className = "k"; k.textContent = kgFmt(x.kg)+" kg";
+      li.append(a, t, k);
+      if (!x.annule && !x.corr && x.kg > 0) {
+        if ((x.camp || "") === actuelle) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Annuler"; b.onclick = () => ouvrirPesee(L, x); li.append(b); }
+        else { const s2 = document.createElement("small"); s2.textContent = "campagne terminée : préviens la production"; li.append(s2); }
+      }
+      ul.append(li);
+    });
+  });
+  const b = document.createElement("div"); b.className = "bas"; const fe = document.createElement("button"); fe.type = "button"; fe.className = "annuler"; fe.textContent = "Fermer"; fe.onclick = fermer; b.append(fe); f.append(b);
 }
 
 /* ================= 3. Arrêts ================= */
@@ -374,41 +517,60 @@ function rendre(){
   $("hPoste").textContent = fr(pc.date)+" · "+libPoste(pc.poste) + (declare ? " · Équipe "+S.equipe : "");
   // bandeau déclaration
   const h = $("hero"); h.innerHTML = ""; h.className = "hero" + (declare ? " ok" : "");
+  const pa = document.createElement("div"); pa.className = "pastille"; pa.textContent = declare ? "✓" : "1";
   const t = document.createElement("div"); t.className = "txt";
-  t.innerHTML = declare ? "<b>Poste déclaré ✓</b><span></span>" : "<b>Déclare ton poste</b><span>Chef d'équipe, affectation des opérateurs et des engins</span>";
-  if (declare) t.querySelector("span").textContent = "CE "+S.ce+" · équipe "+S.equipe+" · déclaré à "+(S.heure||"");
+  const tb = document.createElement("b"), ts = document.createElement("span"); t.append(tb, ts);
+  if (declare) { tb.textContent = "Poste déclaré"; ts.textContent = "CE "+S.ce+" · Équipe "+S.equipe+" · déclaré à "+(S.heure||""); }
+  else { tb.textContent = "Déclare ton poste"; ts.textContent = "Chef d'équipe, affectation des opérateurs et des engins"; }
   const b = document.createElement("button"); b.type = "button"; b.textContent = declare ? "Modifier" : "Déclarer le poste"; b.onclick = ouvrirDeclaration;
-  h.append(t, b);
+  h.append(pa, t, b);
   // lignes
-  const zl = $("lignes"); zl.innerHTML = "";
-  if (!declare) { zl.style.opacity = ".45"; zl.style.pointerEvents = "none"; } else { zl.style.opacity = ""; zl.style.pointerEvents = ""; }
+  const zl = $("lignes"), zf = $("finBloc"); zl.innerHTML = ""; zf.innerHTML = "";
+  zl.classList.toggle("grise", !declare); zf.classList.toggle("grise", !declare);
   const camps = lire("kit2_campagnes", {}), arrets = lire("kit2_arrets", {}), j = S ? J() : {pesees:[], arrets:[]};
   LIGNES.forEach(L => {
     const c = document.createElement("div"); c.className = "ligne" + (arrets[L] ? " arret" : "");
     const haut = document.createElement("div"); haut.className = "haut";
-    const n = document.createElement("span"); n.className = "nomL"; n.textContent = L; haut.append(n);
-    if (L !== "L0/1") { const cp = document.createElement("span"); cp.className = "camp" + (camps[L] ? "" : " vide"); cp.textContent = camps[L] ? camps[L].nom : "Campagne non déclarée"; haut.append(cp); }
+    const n = document.createElement("span"); n.className = "badge"; n.textContent = L; haut.append(n);
+    const camp = camps[L];
+    const ferme = camp && /^ferm/i.test(camp.nom);
+    if (L !== "L0/1") {
+      const cp = document.createElement("div"); cp.className = "camp";
+      const cb = document.createElement("b"), cs = document.createElement("small"); cp.append(cb, cs);
+      if (!camp) { cb.className = "vide"; cb.textContent = "Aucune campagne déclarée"; cs.textContent = "À déclarer avant la première pesée"; }
+      else { cb.className = ferme ? "vide" : ""; cb.textContent = ferme ? "Ligne fermée" : camp.nom; cs.textContent = (ferme ? "depuis le " : "en cours depuis le ")+fr(camp.date)+" à "+camp.heure; }
+      haut.append(cp);
+    }
     c.append(haut);
-    if (L !== "L0/1" && camps[L]) { const dp = document.createElement("div"); dp.className = "depuis"; dp.textContent = "depuis le "+fr(camps[L].date)+" à "+camps[L].heure; c.append(dp); }
     if (arrets[L]) { const al = document.createElement("div"); al.className = "alerteArret"; al.textContent = "Arrêtée depuis "+arrets[L].debut+" · "+arrets[L].cause; c.append(al); c.append(lienRedemarrage(L, arrets[L])); }
-    const p = document.createElement("button"); p.type = "button"; p.className = "gros"; p.textContent = "+ Ajouter une pesée"; p.onclick = () => ouvrirPesee(L); c.append(p);
+    // pesée : seulement si une campagne est en cours (L0/1 n'a pas de campagne)
+    const peutPeser = L === "L0/1" || (camp && !ferme);
+    const p = document.createElement("button"); p.type = "button"; p.className = "gros" + (peutPeser ? "" : " bloque");
+    p.innerHTML = '<span class="plus">+</span><span>Ajouter une pesée</span>';
+    p.onclick = () => peutPeser ? ouvrirPesee(L) : ouvrirNC(L); c.append(p);
+    if (!peutPeser) { const ind = document.createElement("div"); ind.className = "indice"; ind.textContent = ferme ? "Ligne fermée : déclare la nouvelle campagne pour peser" : "Déclare d'abord la campagne en cours"; c.append(ind); }
+    // résumé : entrant de la campagne en cours sur ce poste
     const ps = j.pesees.filter(x => x.L === L);
-    if (ps.length) { const box = document.createElement("div"); box.className = "pesees"; const tot = ps.reduce((a,x)=>a+x.kg,0);
-      box.innerHTML = '<div class="tot"><span>Total du poste</span><span></span></div><ul></ul>'; box.querySelector(".tot span:last-child").textContent = kgTxt(tot);
-      ps.slice(-4).reverse().forEach(x => { const li = document.createElement("li"); li.textContent = x.h+" · "+kgTxt(x.kg); box.querySelector("ul").append(li); });
-      c.append(box); }
-    const pet = document.createElement("div"); pet.className = "petits";
+    if (ps.length) {
+      const cur = campActuelle(L), lot = ps.filter(x => (x.camp||"") === cur && x.sens !== "S");
+      const r = document.createElement("div"); r.className = "resume";
+      const tot = lot.reduce((a,x)=>a+x.kg,0), nb = lot.filter(x => !x.corr && !x.annule).length;
+      r.innerHTML = '<span><span class="lib"></span><br><b></b> <span class="n"></span></span><button type="button">Voir le détail ›</button>';
+      r.querySelector(".lib").textContent = L === "L0/1" ? "Trémie · ce poste" : (ferme || !camp ? "Ce poste" : camp.nom+" · ce poste");
+      r.querySelector("b").textContent = kgFmt(tot)+" kg"; r.querySelector(".n").textContent = "entrant · "+nb+(nb>1 ? " pesées" : " pesée");
+      r.querySelector("button").onclick = () => ouvrirDetail(L); c.append(r);
+    }
+    const pet = document.createElement("div"); pet.className = "actions";
     if (L !== "L0/1") { const b1 = document.createElement("button"); b1.type="button"; b1.textContent = "Nouvelle campagne"; b1.onclick = () => ouvrirNC(L);
       const b2 = document.createElement("button"); b2.type="button"; b2.textContent = "Clôturer"; b2.onclick = () => ouvrirCL(L); pet.append(b1, b2); }
-    if (!arrets[L]) { const b3 = document.createElement("button"); b3.type="button"; b3.className = "danger"; b3.textContent = "Ligne arrêtée"; b3.onclick = () => ouvrirArret(L); pet.append(b3); }
+    if (!arrets[L]) { const b3 = document.createElement("button"); b3.type="button"; b3.className = "danger"; b3.textContent = "Déclarer arrêt ligne"; b3.onclick = () => ouvrirArret(L); pet.append(b3); }
     c.append(pet); zl.append(c);
   });
-  // fin de poste
-  const zf = $("finBloc"); zf.innerHTML = "";
-  const tuile = (txt, sous, fait, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "tuile" + (fait ? " fait" : ""); b.innerHTML = txt+"<small></small>"; b.querySelector("small").textContent = sous; b.onclick = fn; return b; };
-  zf.append(tuile("Cyclones / ZZ / FAM", j.cyc ? "✓ envoyé" : "à faire", j.cyc, ouvrirCyclones));
-  zf.append(tuile("Fin de poste", j.fin ? "✓ envoyé" : "en dernier", j.fin, ouvrirFin));
-  if (!declare) { zf.style.opacity = ".45"; zf.style.pointerEvents = "none"; } else { zf.style.opacity = ""; zf.style.pointerEvents = ""; }
+  // avant de partir
+  const tuile = (ic, txt, sous, fait, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "tuile" + (fait ? " fait" : "");
+    b.innerHTML = '<span class="ic"></span><span><span class="t"></span><small></small></span>'; b.querySelector(".ic").textContent = fait ? "✓" : ic; b.querySelector(".t").textContent = txt; b.querySelector("small").textContent = sous; b.onclick = fn; return b; };
+  zf.append(tuile("◎", "Cyclones / ZZ / FAM", j.cyc ? "Envoyé" : "À faire", j.cyc, ouvrirCyclones));
+  zf.append(tuile("⏻", "Fin de poste", j.fin ? "Envoyé" : "À envoyer en dernier", j.fin, ouvrirFin));
 }
 
 $("voile").addEventListener("click", e => { if (e.target.id === "voile") fermer(); });
