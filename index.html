@@ -196,7 +196,8 @@
   .prodMois th,.prodMois td{text-align:right;white-space:nowrap}
   .prodMois th:first-child,.prodMois td:first-child{text-align:left}
   .prodMois td.tot{font-weight:600;color:var(--pe)}
-  .prodMois tfoot td{font-weight:600;color:var(--pe);border-top:2px solid var(--pe);border-bottom:0;padding-top:12px}
+  .prodMois .tMois td{font-weight:600;color:#fff;background:var(--pe);border-bottom:0}
+  .prodMois .tMois td:first-child{border-radius:10px 0 0 10px} .prodMois .tMois td:last-child{border-radius:0 10px 10px 0;color:#fff}
   .fen{overflow-x:auto}
   .corrInfo{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--rougeTint);color:var(--rouge);font-size:16px}
   .pave{border:1px solid var(--trait);border-radius:22px;overflow:hidden}
@@ -867,27 +868,27 @@ function ouvrirProduction(titre){
     const n = document.createElement("button"); n.type = "button"; n.textContent = "Mois suivant ›"; n.onclick = () => decaler(1); if (d2 >= posteCourant().date) n.className = "off";
     nav.append(p, t, n);
     zone.innerHTML = "";
-    const js = journauxEntre(d1, d2);
+    const js = journauxEntre(d1, d2).reverse(); // le poste le plus récent en haut
     if (!js.length) { const q = document.createElement("p"); q.className = "sous"; q.style.marginTop = "18px"; q.textContent = "Aucun poste déclaré sur cette tablette ce mois-ci."; zone.append(q); return; }
     const tab = document.createElement("table"); tab.className = "prodTab prodMois"; zone.append(tab);
-    tab.innerHTML = "<thead><tr><th>Poste</th>"+LIGNES.map(L => "<th>"+L+"</th>").join("")+"<th>Total</th></tr></thead><tbody></tbody><tfoot></tfoot>";
+    tab.innerHTML = "<thead><tr><th>Poste</th>"+LIGNES.map(L => "<th>"+L+"</th>").join("")+"<th>Total</th></tr></thead><tbody class='tMois'></tbody><tbody class='tPostes'></tbody>";
     const totL = {}; let totG = 0;
     js.forEach(x => { const tr = document.createElement("tr"); const td0 = document.createElement("td"); td0.textContent = fr(x.date).slice(0,5)+" "+libPoste(x.poste); tr.append(td0); let tp = 0;
       LIGNES.forEach(L => { const v = (x.j.pesees || []).filter(p => p.L === L && p.sens !== "S").reduce((a, p) => a + p.kg, 0); tp += v; totL[L] = (totL[L] || 0) + v;
         const td = document.createElement("td"); td.className = "num"; td.textContent = v ? kgFmt(v) : "—"; tr.append(td); });
       totG += tp; const tt = document.createElement("td"); tt.className = "num tot"; tt.textContent = kgFmt(tp); tr.append(tt);
-      tab.querySelector("tbody").append(tr); });
+      tab.querySelector(".tPostes").append(tr); });
     const tr = document.createElement("tr"); const t0 = document.createElement("td"); t0.textContent = "Total du mois"; tr.append(t0);
     LIGNES.forEach(L => { const td = document.createElement("td"); td.className = "num"; td.textContent = kgFmt(totL[L] || 0); tr.append(td); });
-    const tg = document.createElement("td"); tg.className = "num tot"; tg.textContent = kgFmt(totG); tr.append(tg); tab.querySelector("tfoot").append(tr);
+    const tg = document.createElement("td"); tg.className = "num tot"; tg.textContent = kgFmt(totG); tr.append(tg); tab.querySelector(".tMois").append(tr);
   }
   dessiner();
   const sv = document.createElement("div"); sv.className = "sauveBloc"; f.append(sv);
-  const ds = lire("kit2_derniere_sauvegarde", null);
-  const ts = document.createElement("div"); ts.className = "sous"; ts.textContent = "Sauvegarde automatique à chaque fin de poste" + (ds ? " · dernière le "+fr(ds.slice(0,10))+" à "+ds.slice(11,16) : "") + ". Les boutons ci-dessous servent seulement en cas de changement de tablette."; sv.append(ts);
-  const bs = document.createElement("button"); bs.type = "button"; bs.className = "annuler"; bs.textContent = "Sauvegarder maintenant"; bs.onclick = () => { sauvegarder(); fermer(); };
-  const br = document.createElement("button"); br.type = "button"; br.className = "annuler"; br.textContent = "Restaurer une sauvegarde"; br.onclick = restaurerFichier;
-  const bb = document.createElement("div"); bb.className = "bas"; bb.style.justifyContent = "flex-start"; bb.style.marginTop = "10px"; bb.append(bs, br); sv.append(bb);
+  const bs = document.createElement("button"); bs.type = "button"; bs.className = "valider"; bs.textContent = "Sauvegarder maintenant"; bs.onclick = () => { sauvegarder(); fermer(); };
+  const l1 = document.createElement("div"); l1.className = "bas"; l1.style.justifyContent = "flex-start"; l1.style.marginTop = "0"; l1.append(bs); sv.append(l1);
+  const tr = document.createElement("div"); tr.className = "lab"; tr.style.marginTop = "18px"; tr.textContent = "Nouvelle tablette ? Restaurez votre historique"; sv.append(tr);
+  const br = document.createElement("button"); br.type = "button"; br.className = "annuler"; br.textContent = "Restaurer"; br.onclick = restaurerFichier;
+  const l2 = document.createElement("div"); l2.className = "bas"; l2.style.justifyContent = "flex-start"; l2.style.marginTop = "0"; l2.append(br); sv.append(l2);
   const b = document.createElement("div"); b.className = "bas"; const fe = document.createElement("button"); fe.type = "button"; fe.className = "annuler"; fe.textContent = "Fermer"; fe.onclick = fermer; b.append(fe); f.append(b);
 }
 
