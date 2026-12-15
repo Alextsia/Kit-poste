@@ -10,18 +10,20 @@
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
 <style>
-  @font-face{font-family:"Questrial";src:url("questrial.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-  :root{--fond:#f4f2ed;--carte:#fff;--encre:#1d2b30;--doux:#7a8487;--pe:#1a3c45;--pe2:#2b5a66;--peTint:#edf3f4;--cu:#b06a34;--cuTint:#f8eee4;--ok:#3a7d58;--okTint:#e8f3ec;--rouge:#a93a30;--rougeTint:#fbeeec;--trait:#e8e4dc;--ombre:0 1px 1px rgba(26,60,69,.04),0 6px 22px rgba(26,60,69,.06)}
+  @font-face{font-family:"Lexend";src:url("lexend-400.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Lexend";src:url("lexend-500.woff2") format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"Lexend";src:url("lexend-600.woff2") format("woff2");font-weight:600;font-display:swap}
+  :root{--fond:#f4f2ed;--carte:#fff;--encre:#111d21;--doux:#4d595d;--pe:#1a3c45;--pe2:#2b5a66;--peTint:#edf3f4;--cu:#b06a34;--cuTint:#f8eee4;--ok:#3a7d58;--okTint:#e8f3ec;--rouge:#a93a30;--rougeTint:#fbeeec;--trait:#e8e4dc;--ombre:0 1px 1px rgba(26,60,69,.04),0 6px 22px rgba(26,60,69,.06)}
   *{box-sizing:border-box;min-width:0}
-  html,body{margin:0;background:var(--fond);color:var(--encre);font-family:"Century Gothic",CenturyGothic,"Questrial","URW Gothic",AppleGothic,sans-serif;font-size:18px;font-synthesis:none;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;letter-spacing:.15px}
+  html,body{margin:0;background:var(--fond);color:var(--encre);font-family:"Century Gothic",CenturyGothic,"Lexend",sans-serif;font-size:18px;font-weight:500;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;letter-spacing:0}
   button,input,textarea,a{font-family:inherit;font-synthesis:none;letter-spacing:inherit}
   button{cursor:pointer}
   header{background:var(--carte);border-bottom:1px solid var(--trait);padding:16px 26px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-  header h1{font-size:15px;margin:0;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:var(--pe)}
+  header h1{font-size:15px;margin:0;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--pe)}
   header h1 em{font-style:normal;color:var(--cu)}
-  header .poste{margin-left:auto;font-size:16px;color:var(--doux)}
+  header .poste{margin-left:auto;align-self:center;font-size:16px;color:var(--doux)}
   main{max-width:1100px;margin:0 auto;padding:22px 18px 34px}
-  .titreSec{font-size:12px;letter-spacing:2.6px;text-transform:uppercase;color:var(--doux);margin:34px 4px 12px;display:flex;align-items:center;gap:12px}
+  .titreSec{font-size:12.5px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:var(--doux);margin:34px 4px 12px;display:flex;align-items:center;gap:12px}
   .titreSec::after{content:"";flex:1;height:1px;background:var(--trait)}
   /* déclaration du poste */
   .hero{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:22px 26px;border-radius:24px;background:var(--pe);color:#fff;box-shadow:var(--ombre)}
@@ -29,10 +31,10 @@
   .hero .pastille{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;border:1.5px solid rgba(255,255,255,.4);flex:none}
   .hero.ok .pastille{border-color:#c6e0d1;color:var(--ok);background:var(--okTint)}
   .hero .txt{flex:1;min-width:220px}
-  .hero .txt b{display:block;font-size:24px;font-weight:400;margin-bottom:4px}
+  .hero .txt b{display:block;font-size:24px;font-weight:600;margin-bottom:4px}
   .hero .txt span{font-size:15px;opacity:.75}
   .hero.ok .txt span{opacity:1;color:var(--doux)}
-  .hero button{border-radius:999px;padding:15px 28px;font-size:17px;border:0;background:var(--cu);color:#fff}
+  .hero button{border-radius:999px;padding:15px 28px;font-size:17px;font-weight:600;border:0;background:var(--cu);color:#fff}
   .hero.ok button{background:transparent;color:var(--pe);border:1px solid var(--trait);padding:11px 22px;font-size:15px}
   /* lignes */
   .lignes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -40,44 +42,48 @@
   .ligne{background:var(--carte);border-radius:24px;box-shadow:var(--ombre);padding:22px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
   .ligne.arret{box-shadow:0 0 0 1.5px var(--rouge),var(--ombre)}
   .ligne .haut{display:flex;align-items:center;gap:14px}
-  .badge{font-size:30px;color:var(--pe);letter-spacing:.5px;flex:none;min-width:58px}
+  .badge{font-size:30px;font-weight:600;color:var(--pe);letter-spacing:.5px;flex:none;min-width:58px}
   .ligne.arret .badge{color:var(--rouge)}
   .ligne .camp{display:flex;flex-direction:column;line-height:1.25;padding-left:14px;border-left:1px solid var(--trait)}
-  .ligne .camp b{font-size:18px;font-weight:400;color:var(--encre)}
+  .ligne .camp b{font-size:19px;font-weight:600;color:var(--encre)}
   .ligne .camp b.vide{color:var(--cu)}
-  .ligne .camp small{font-size:13px;color:var(--doux);margin-top:3px}
-  .gros{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;text-align:center;text-decoration:none;background:var(--pe);color:#fff;border:0;border-radius:18px;padding:20px 10px;font-size:20px}
+  .ligne .camp small{font-size:14px;color:var(--doux);margin-top:3px}
+  .gros{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;text-align:center;text-decoration:none;background:var(--pe);color:#fff;border:0;border-radius:18px;padding:20px 10px;font-size:20px;font-weight:600}
   .gros .plus{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);display:grid;place-items:center;font-size:20px;line-height:1}
   .gros.bloque{background:transparent;color:var(--doux);border:1.5px dashed #d8d3c8}
   .gros.bloque .plus{border-color:#cfc9bd}
   .gros.rouge{background:var(--rouge)}
   .indice{font-size:14px;color:var(--cu);text-align:center;margin-top:-6px}
   .resume{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--doux);padding:2px 2px}
-  .resume b{font-size:22px;font-weight:400;color:var(--encre)}
+  .resume b{font-size:22px;font-weight:600;color:var(--encre)}
   .resume .n{white-space:nowrap}
-  .resume button{margin-left:auto;background:none;border:0;color:var(--pe2);font-size:15px;padding:8px 0;white-space:nowrap}
+  .resume button{margin-left:auto;background:none;border:0;color:var(--pe2);font-size:16px;font-weight:600;padding:8px 0;white-space:nowrap}
   .actions{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--trait);margin:auto -22px -22px}
-  .actions button{background:none;border:0;color:var(--pe);font-size:15px;padding:16px 10px}
+  .actions button{background:none;border:0;color:var(--pe);font-size:16px;font-weight:600;padding:16px 10px}
   .actions button:nth-child(1):not(.danger){border-right:1px solid var(--trait)}
   .actions button.danger{grid-column:1/-1;color:var(--rouge);border-top:1px solid var(--trait)}
   .actions button.danger:first-child{border-top:0}
-  .alerteArret{background:var(--rougeTint);color:var(--rouge);border-radius:14px;padding:12px 14px;font-size:16px}
+  .alerteArret{background:var(--rougeTint);color:var(--rouge);border-radius:14px;padding:10px 10px 10px 14px;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .alerteArret span{flex:1}
+  .alerteArret button{background:#fff;border:1px solid #ead0cc;color:var(--rouge);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600}
+  .histoArret{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--doux)}
+  .histoArret button{background:none;border:0;color:var(--pe2);font-size:16px;font-weight:600;padding:6px 0}
   .fin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-  .tuile{display:flex;align-items:center;gap:16px;min-height:92px;padding:18px 22px;border-radius:24px;border:0;background:var(--carte);box-shadow:var(--ombre);color:var(--encre);font-size:19px;text-align:left}
+  .tuile{display:flex;align-items:center;gap:16px;min-height:92px;padding:18px 22px;border-radius:24px;border:0;background:var(--carte);box-shadow:var(--ombre);color:var(--encre);font-size:19px;font-weight:600;text-align:left}
   .tuile .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--trait);color:var(--pe);font-size:18px;flex:none}
   .tuile span{display:flex;flex-direction:column;gap:4px}
-  .tuile small{font-size:13px;color:var(--doux)}
+  .tuile small{font-size:14px;font-weight:500;color:var(--doux)}
   .tuile.fait .ic{background:var(--okTint);border-color:#c6e0d1;color:var(--ok)} .tuile.fait small{color:var(--ok)}
-  .note{font-size:13px;color:var(--doux);margin:26px 4px 0;line-height:1.6;text-align:center}
+  .note{font-size:14px;color:var(--doux);margin:26px 4px 0;line-height:1.6;text-align:center}
   .grise{opacity:.38;pointer-events:none;filter:grayscale(.5)}
   #alerteMem{display:none;background:var(--rougeTint);border-radius:14px;padding:12px 16px;font-size:15px;margin-bottom:16px;color:var(--rouge)}
   /* fenêtres */
   .voile{position:fixed;inset:0;background:rgba(20,38,44,.42);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;z-index:10}
   .voile.ouvert{display:flex}
   .fen{background:#fff;border-radius:28px;max-width:720px;width:100%;padding:28px 28px 28px;box-shadow:0 24px 70px rgba(20,38,44,.22)}
-  .fen h3{margin:0 0 6px;font-size:26px;font-weight:400;color:var(--pe)}
+  .fen h3{margin:0 0 6px;font-size:26px;font-weight:600;color:var(--pe)}
   .fen p.sous{margin:0 0 6px;color:var(--doux);font-size:15px;line-height:1.45}
-  .lab{font-size:12px;color:var(--doux);margin:24px 0 10px;text-transform:uppercase;letter-spacing:2px}
+  .lab{font-size:12.5px;font-weight:600;color:var(--doux);margin:24px 0 10px;text-transform:uppercase;letter-spacing:2px}
   .choix{display:flex;flex-wrap:wrap;gap:8px}
   .choix button{border:1px solid var(--trait);background:#fff;color:var(--encre);border-radius:999px;padding:12px 18px;font-size:17px;min-width:60px}
   .choix button.sel{border-color:var(--pe);background:var(--pe);color:#fff}
@@ -92,24 +98,92 @@
   .bas{display:flex;gap:10px;justify-content:flex-end;margin-top:26px;flex-wrap:wrap}
   .bas button,.bas a{border-radius:999px;padding:15px 26px;font-size:17px;border:1px solid var(--pe);text-decoration:none;display:inline-flex;align-items:center}
   .bas .annuler{background:#fff;color:var(--pe);border-color:var(--trait)}
-  .bas .valider{background:var(--pe);color:#fff}
+  .bas .valider{background:var(--pe);color:#fff;font-weight:600}
   .off{opacity:.32;pointer-events:none}
   .apercu{margin-top:12px;font-size:17px;color:var(--cu);text-align:center}
   .rappel{font-size:14px;color:var(--rouge);margin-top:12px}
   /* pesée */
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
   .seg button{border:1px solid var(--trait);background:#fff;border-radius:18px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:4px;color:var(--encre)}
-  .seg button b{font-size:21px;font-weight:400}
+  .seg button b{font-size:21px;font-weight:600}
   .seg button small{font-size:13px;color:var(--doux)}
   .seg button.sel{border-color:var(--pe);background:var(--pe);color:#fff}
   .seg button.sel small{color:rgba(255,255,255,.7)}
   .choisi{margin-top:18px;padding:12px 16px;border-radius:14px;background:var(--cuTint);color:var(--cu);font-size:16px}
+  .annonce{position:fixed;left:50%;bottom:18px;transform:translate(-50%,calc(100% + 60px));transition:transform .25s;visibility:hidden;z-index:8;background:var(--encre);color:#fff;border-radius:20px;padding:10px 10px 10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:16px;max-width:calc(100% - 24px)}
+  .annonce.vu{transform:translate(-50%,0);visibility:visible}
+  .annonce a{color:#cfe3e7;font-size:15px}
+  .annonce .retirer{background:#fff;color:var(--rouge);border:0;border-radius:999px;padding:11px 16px;font-size:15px;font-weight:600}
+  .annonce .fermerA{background:none;border:0;color:#fff;font-size:24px;padding:4px 8px;opacity:.7}
+  .bandeauPrec{background:var(--cuTint);border-radius:20px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#6d3f17}
+  .bandeauPrec span{flex:1;min-width:240px;font-size:16px}
+  .bandeauPrec a{background:var(--cu);color:#fff;text-decoration:none;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:600}
+  .verif{display:block;margin-top:6px;background:none;border:0;padding:0;text-align:left;color:var(--cu);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  .confirme{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+  @media(max-width:560px){.confirme{grid-template-columns:1fr}}
+  .confirme button{border-radius:20px;padding:22px 18px;text-align:left;display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--trait);background:#fff;color:var(--encre)}
+  .confirme button b{font-size:21px;font-weight:600}
+  .confirme button small{font-size:14px;color:var(--doux)}
+  .confirme .oui{background:var(--ok);border-color:var(--ok);color:#fff}
+  .confirme .oui small{color:rgba(255,255,255,.85)}
+  .rouvrir{display:block;text-align:center;margin-top:18px;color:var(--pe2);font-size:16px;font-weight:600}
+  .itemFait{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--okTint);font-size:16px}
+  .itemFait > span{flex:1} .itemFait b{font-weight:600}
+  .itemFait button{background:#fff;border:1px solid var(--trait);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--pe);font-weight:600}
+  .itemFait button.x{color:var(--rouge)}
+  .ajouts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .ajouts button{flex:1;min-width:200px;border:1.5px dashed var(--pe2);background:#fff;color:var(--pe);border-radius:16px;padding:15px;font-size:17px;font-weight:600}
+  .recap{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--peTint);display:flex;flex-direction:column;gap:4px}
+  .recap:empty{display:none}
+  .recap b{font-size:17px;font-weight:600;color:var(--pe)} .recap span{font-size:15px;color:var(--doux)}
+  .seg button.off{opacity:.4;pointer-events:none}
+  .tuile.tFin .ic{background:var(--rouge);border-color:var(--rouge);color:#fff}
+  .tuile.tFin.fait .ic{background:var(--ok);border-color:var(--ok);color:#fff}
+  .errH{display:block;color:var(--rouge);font-size:14px;font-weight:600;margin-top:4px;min-height:0}
+  .errH:empty{display:none}
+  input.ko{border-color:var(--rouge);background:var(--rougeTint)}
+  .champs.nok{grid-template-columns:1fr;margin-top:12px}
+  .champs.nok textarea{border-color:#e7c3bd;background:var(--rougeTint)}
+  .arretEnvoye{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f1efe9;border-radius:14px;padding:10px 10px 10px 14px;font-size:15px}
+  .arretEnvoye span{flex:1}
+  .arretEnvoye button{background:#fff;border:1px solid #ead0cc;color:var(--rouge);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600}
+  .memoInfo{grid-column:1/-1;color:var(--ok);font-size:13px;font-weight:600}
+  .ajTitre{width:100%;font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--doux)}
+  .ajouts button{flex:0 1 auto;min-width:0;padding:13px 16px;font-size:16px}
+  .ajouts button.aE{border-style:solid;background:var(--peTint)}
+  .aideSortie{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--peTint);color:var(--pe);font-size:15px;font-weight:600}
+  .btnProd{background:var(--peTint);color:var(--pe);border:0;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600}
+  .prodPoste{margin:22px 0 8px;font-size:18px;font-weight:600;color:var(--pe)}
+  .prodTab{width:100%;border-collapse:collapse;font-size:15px}
+  .prodTab th{text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--doux);padding:6px 6px;border-bottom:1px solid var(--trait)}
+  .prodTab td{padding:10px 6px;border-bottom:1px dashed var(--trait);vertical-align:top}
+  .prodTab td.num{font-weight:600;white-space:nowrap}
+  .bandeauAttente{background:#fff6e0;border:1.5px solid #e9c66b;border-radius:20px;padding:14px 18px;margin-bottom:16px}
+  .bandeauAttente .tA{font-weight:600;color:#7a5600;margin-bottom:6px}
+  .bandeauAttente .lA{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px dashed #ecd9a4}
+  .bandeauAttente .lA span{flex:1}
+  .bandeauAttente a{background:var(--pe);color:#fff;text-decoration:none;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600}
+  .engins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  @media(max-width:700px){.engins{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .engin{background:var(--carte);border:0;box-shadow:var(--ombre);border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;color:var(--encre);border-left:6px solid var(--cu)}
+  .engin b{font-size:17px;font-weight:600} .engin small{font-size:13px;color:var(--doux)}
+  .engin.ok{border-left-color:var(--ok)} .engin.ok small{color:var(--ok)}
+  .engin.nc{border-left-color:var(--rouge)} .engin.nc small{color:var(--rouge);font-weight:600}
+  .ptsEngin{display:flex;flex-direction:column;border:1px solid var(--trait);border-radius:16px;overflow:hidden}
+  .ptE{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--trait)}
+  .ptE:last-child{border-bottom:0} .ptE.estNC{background:var(--rougeTint)}
+  .ptT b{display:block;font-size:16px;font-weight:600} .ptT small{font-size:13px;color:var(--doux)}
+  .okNc{display:flex;gap:6px}
+  .okNc button{border:1px solid var(--trait);background:#fff;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;color:var(--doux)}
+  .okNc button.sel.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .okNc button.sel.nc{background:var(--rouge);border-color:var(--rouge);color:#fff}
+  .ptD{grid-column:1/-1;font-size:16px!important;padding:10px 12px!important;border-color:#e7c3bd!important}
   .corrInfo{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--rougeTint);color:var(--rouge);font-size:16px}
   .pave{border:1px solid var(--trait);border-radius:22px;overflow:hidden}
   .ecran{padding:16px 20px 14px;text-align:right;background:#fbfaf7;border-bottom:1px solid var(--trait)}
   .ecran .expr{font-size:15px;color:var(--doux);min-height:20px}
   .ecran .tot{font-size:18px;color:var(--doux)}
-  .ecran .tot b{font-size:44px;font-weight:400;color:var(--encre);letter-spacing:1px}
+  .ecran .tot b{font-size:44px;font-weight:600;color:var(--encre);letter-spacing:1px}
   .ecran.negatif .tot b{color:var(--rouge)}
   .touches{display:grid;grid-template-columns:repeat(4,1fr)}
   .touches button{border:0;border-right:1px solid var(--trait);border-bottom:1px solid var(--trait);background:#fff;font-size:26px;padding:16px 0;color:var(--encre)}
@@ -117,9 +191,9 @@
   .touches button.fn{background:#f7f5f0;color:var(--pe);font-size:22px}
   .touches button.large{font-size:16px;grid-column:span 2;border-right:0}
   .touches button:active{background:var(--peTint)}
-  .astuce{font-size:13px;color:var(--doux);margin-top:12px;line-height:1.5}
+  .astuce{font-size:14px;color:var(--doux);margin-top:12px;line-height:1.5}
   .detCamp{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 6px;padding-bottom:8px;border-bottom:1px solid var(--trait)}
-  .detCamp b{font-weight:400;font-size:19px;color:var(--pe)}
+  .detCamp b{font-weight:600;font-size:19px;color:var(--pe)}
   .detCamp span{font-size:14px;color:var(--doux)}
   .detListe{list-style:none;margin:0;padding:0}
   .detListe li{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px dashed var(--trait);font-size:16px;flex-wrap:wrap}
@@ -137,12 +211,18 @@
 <header>
   <h1><em>KIT</em> Cahier de poste</h1>
   <div class="poste" id="hPoste"></div>
+  <button type="button" class="btnProd" id="btnProd">Ma production</button>
 </header>
 
 <main>
   <div id="alerteMem">La mémoire de la tablette n'est pas disponible ici : tout sera effacé à la fermeture du navigateur. Ouvre l'application depuis son adresse web (raccourci sur l'écran d'accueil), pas depuis un fichier.</div>
 
+  <div id="attente"></div>
+  <div id="precedents"></div>
   <div class="hero" id="hero"></div>
+
+  <div class="titreSec">Contrôle des engins</div>
+  <div class="engins" id="engins"></div>
 
   <div class="titreSec">Lignes</div>
   <div class="lignes" id="lignes"></div>
@@ -154,6 +234,7 @@
 </main>
 
 <!-- Fenêtre générique -->
+<div class="annonce" id="annonce" role="status"></div>
 <div class="voile" id="voile"><div class="fen" id="fen"></div></div>
 
 <script>
@@ -163,7 +244,7 @@ const FORM = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=UT5lGLozU
 const Q = {
   date:"r67bffe96e3d948c0967ddac35580ced7", poste:"r7eaee77a7c664742a6a41debfad4e29b", equipe:"r9bf6cacba44e4911bea1bdb1c6539e47", ce:"r2155af4a1335481fa058243e13e6936a", type:"r575691af765947aeb6e9aee45ae793cb",
   // affectation
-  petitFen:"r0f8ddac0a9f64f47b0ecfa657c234554", h80:"r182698d8b090495f88ce8c89f3b8f810", kubota:"r166c7205d0ae4c84b86efac80be7c3da", e80:"r49cc469726c641d1b7d5c344938ee371",
+  petitFen:"r0f8ddac0a9f64f47b0ecfa657c234554", h80:"r182698d8b090495f88ce8c89f3b8f810", kubota:"r166c7205d0ae4c84b86efac80be7c3da", e80:"r49cc469726c641d1b7d5c344938ee371", liebherr:"rf12cb2d3777f470e822ce93ea52ee60c",
   opL01:"rb22fed4abd8942a5bb971de9169e3574", opL2:"r675c6dce58f84c22af41951d841f7a05", opL3:"rde71fa5775924ccabe873f123eb85e26", opL4:"r41881eb8cc5246bd98c88461f13bd24a", opL5:"r85862090e18d410c8ebc0cec98b57a49",
   controle:"r938521dcf080434f89d81faab7223210", qualDebut:"rabd3af2deead4c2ebf9bb3a2d55a303e",
   // tonnage
@@ -175,7 +256,7 @@ const Q = {
   // cyclones
   fam:"r94bb12605e324fcc8d6a027726c10cc3", f03:"ra0ecf2c7ad6849c293203c47416dfc34", p70:"rf702cdb3cfd14a948d709d56af76b21a", cycL3:"r53f542be341a473984be09919dc479f1", cycL5:"r8a6d4b5df97e49639aa9291a1cd44c65", cycExt:"r968df9a2682647c7a7c48b896ec385be",
   // fin de poste
-  qualFin:"r159571958544406e897c3d0929d7ae2f", aluL2:"r3a5e3e27f04d45ba9e8a8ff9f564e90f", aluL5:"r6f28196de64f45f49f60c9944fa5d571", deroule:"r0f3284195de24c6e90c4c13314ac6245", entretien:"r8fbcbee89ab1431d9f699f697a9f2627"
+  qualFin:"r159571958544406e897c3d0929d7ae2f", nokDebut:"r0c131fa2bcde40b2af7bbaaab62f4ed9", nokFin:"r1cf22641ed2142a789d139bcfbb82546", aluL2:"r3a5e3e27f04d45ba9e8a8ff9f564e90f", aluL5:"r6f28196de64f45f49f60c9944fa5d571", deroule:"r0f3284195de24c6e90c4c13314ac6245", entretien:"r8fbcbee89ab1431d9f699f697a9f2627"
 };
 const CAMP_Q = {
   L2:{produit:"r4cc34d73c66a4a70870d4dc81747a9c6", granulo:"ra6d6e51bdd1f4fc3a2e6254ce6ff93b6", heure:"r503305def64d4545833c9b5ad49b6211"},
@@ -187,21 +268,35 @@ const CAMP_Q = {
 const ENTRANT = {
   "L0/1":{kg:"r79c9033debe94693bb53d0d2c99f29d1"},
   L2:{kg:"r42ab021687564399a6c489094611500f"},
-  L3:{kg:"rc70d8ec7fad24cd1981d348b9313f50d", id:["N° entrant","r2690e478f0fb4a6b9e07ffce5127e097"]},
+  L3:{kg:"rc70d8ec7fad24cd1981d348b9313f50d", id:["N° de benne","r2690e478f0fb4a6b9e07ffce5127e097"], oblig:true},
   L4:{kg:"r93706d35a8f443d59ebba9eea3ccb82c"},
-  L5:{kg:"rb3c75509627f47d29f9fb4e67473a309", id:["Identification entrant","rd9cc51ee07a54027917b3d9d467cd5a2"]}
+  L5:{kg:"rb3c75509627f47d29f9fb4e67473a309", id:["Identification entrant","rd9cc51ee07a54027917b3d9d467cd5a2"], memo:true}
 };
 const SORTIES = {
   L2:[{nom:"Alu",kg:"r194f77da943342baa99ae9bf2084ea6f"},{nom:"Lourds",kg:"r14c9140b6fe848199409d6b5b296b9cd"},{nom:"Drops",kg:"r586ae60d6d02460eaa1f5d657831e2ef"},{nom:"Légers",kg:"ref7f94852ee74d179ba445e840b4a952"},{nom:"Crible",kg:"r26ae0c63003b4efca2efe135ecc1f657"}],
   L4:[{nom:"Alu",kg:"r1221d9656061469d96fe0e6bae9269f9"},{nom:"Lourds",kg:"r6d944176a0834f08a5249e56e017910a"},{nom:"Drops",kg:"r2f7589be1ae844198c93bead6418741d"},{nom:"Minéraux",kg:"r7f462173cd944075bd26fc8f56493813"},{nom:"Légers",kg:"r13521894a6344cf28c3dd0055f5b2879"}],
-  L3:[{nom:"Passant (bande 1)",kg:"rcea8bb4ec63a4612a55c5af24afde391",id:["Identification","rb96aa1d0b4f948bc849b403fc069cfff"]},{nom:"Éjecté (bande 2)",kg:"raa652d30fcf84531b620413169e5fc71",id:["Identification","r3a7248124a954a39bce085eb73239526"]}],
-  L5:[{nom:"Passant",kg:"r7eb8539bb4ee4b23a8e7805023d4721e",alv:"r675497908f9c47dcb91fa584fe65128e",id:["Identification","ra4160bd40ff142cf910d6cf683500409"]},{nom:"Éjecté",kg:"rac0db3362feb4c97867d03438a5097fc",alv:"r597c3cfdcab745e2a0cd0c02459784ad",id:["Identification","r15fe70179e9a48298d59ada8dead894b"]}]
+  L3:[{nom:"Passant (bande 1)",kg:"rcea8bb4ec63a4612a55c5af24afde391",id:["N° de benne","rb96aa1d0b4f948bc849b403fc069cfff"],oblig:true},{nom:"Éjecté (bande 2)",kg:"raa652d30fcf84531b620413169e5fc71",id:["N° de benne","r3a7248124a954a39bce085eb73239526"],oblig:true}],
+  L5:[{nom:"Passant",kg:"r7eb8539bb4ee4b23a8e7805023d4721e",alv:"r675497908f9c47dcb91fa584fe65128e",id:["Identification","ra4160bd40ff142cf910d6cf683500409"],memo:true},{nom:"Éjecté",kg:"rac0db3362feb4c97867d03438a5097fc",alv:"r597c3cfdcab745e2a0cd0c02459784ad",id:["Identification","r15fe70179e9a48298d59ada8dead894b"],memo:true}]
 };
-const TYPES = {debut:"Début de poste", nc:"Nouvelle campagne", tonnage:"Tonnage d'une ligne", cl:"Clôture campagne", cyc:"Cyclones / ZZ / FAM", arret:"Arrêt ou panne", fin:"Fin de poste"};
+const TYPES = {engin:"Contrôle d'engin", debut:"Début de poste", nc:"Nouvelle campagne", tonnage:"Tonnage d'une ligne", cl:"Clôture campagne", cyc:"Cyclones / ZZ / FAM", arret:"Arrêt ou panne", fin:"Fin de poste"};
 const LIGNES = ["L0/1","L2","L3","L4","L5"];
 const CE_TITULAIRES = {VBA:"1", AJA:"2", VHO:"3", JDA:"4 - JDA", DWA:"5 - DWA"};
 const EQUIPES = ["1","2","3","4 - JDA","5 - DWA"];
-const ENGINS = [["Petit fen","petitFen"],["H80","h80"],["Kubota","kubota"],["E80","e80"]];
+const ENGINS = [["Petit fen","petitFen"],["H80","h80"],["Kubota","kubota"],["E80","e80"],["Liebherr","liebherr"]];
+/* Fiche de suivi d'engin (section « Contrôle d'engin » du formulaire) */
+const QE = {engin:"rbe998ab8787b4798a5350c8de06d7269", conducteur:"r91bc78b7e4df44b99eee24faa6537d64", detail:"r7b7f423cc1024f2f857295591717f58c"};
+const POINTS_ENGIN = [
+  ["Soufflage / dépoussiérage","Cabine, radiateur, filtres, compartiment moteur","rc9f81cd7b353430db05639da5f7cca1a"],
+  ["Niveaux","Huile moteur, liquide de refroidissement, hydraulique, carburant / AdBlue","r753d268df3694a93a9cff10aa3f327c2"],
+  ["Fuites","Huile, carburant, hydraulique, liquide de refroidissement","r767fd2af26f545e8ab85e332e1824698"],
+  ["Pneus / chenilles","État, tension, usure, fixations","r6200512210484124a626946bd4bfafa3"],
+  ["Graissage","Points de graissage selon le plan d'entretien","rf3f4b81afc4b4ea7a5b1b720e7dd96da"],
+  ["Nettoyage","Cabine, vitrages, marchepieds et accès","r2fa8b89ce08a4483aae5d137fbfdffa5"],
+  ["Sécurité","Ceinture, avertisseur, gyrophares, extincteur, alarme de recul","ra87079aaa6a84d53bf1cda90c605cf45"],
+  ["Éclairage / signalisation","Phares, clignotants, feux de travail, balisage","rc06688c0f3c24422a42f10fa2b39464e"],
+  ["Commandes / freinage","Freins, direction, joystick, pédales","r2be476f6f2f244468c67bd87f8a1b96e"],
+  ["Accessoires","Godet, fourches, flexibles, axes et verrouillages","rf241c446677c40659581eb54a6319d65"],
+  ["État général","Chocs, fissures, boulonnerie, protections, carrosserie","r859cb3d0d5e34071a68f567e34f8faee"]];
 const CAUSES = ["Panne","Défaut machine","Bourrage","Attente engin","Attente matière","Nettoyage / décolmatage","Coupure électricité","Intervention maintenance","Autre (préciser dans la description)"];
 const LISTES = {
   L2:{produit:["IBA","Net lourds","Drops","Cribler lourds","Net papier","Net drops","BM","Recriblage SC","Fermé"], granulo:["01","03","1-3","3","6","15","30"]},
@@ -231,7 +326,16 @@ function posteCourant(){
   const p = estWE(dj) ? ((h>=6 && h<18) ? "Jour (week-end)" : "Nuit") : ((h>=6 && h<14) ? "Matin" : (h>=14 && h<22) ? "Midi" : "Nuit");
   return {date: dj, poste: p};
 }
+/* Fin théorique d'un poste ; le poste déclaré reste actif jusqu'à « Fin de poste » ou 4 h après sa fin théorique */
+function finTheorique(date, poste){ const d = new Date(date+"T00:00:00"), we = estWE(date);
+  const deb = {"Matin":6, "Midi":14, "Jour (week-end)":6, "Nuit": we ? 18 : 22}[poste] ?? 6, duree = we ? 12 : 8;
+  d.setHours(deb + duree, 0, 0, 0); return d; }
+function posteActif(){ if (!(S && S.declare)) return null; if (J().fin) return null; return Date.now() < finTheorique(S.date, S.poste).getTime() + 4*3600000 ? S : null; }
 const postesDuJour = s => estWE(s) ? ["Jour (week-end)","Nuit"] : ["Matin","Midi","Nuit"];
+/* Une heure saisie (hh:mm) dans le poste en cours ne peut pas être dans le futur */
+function heureVersDate(hhmm, dateP){ const [h, m] = hhmm.split(":").map(Number); const d = new Date((dateP || S.date)+"T00:00:00"); d.setHours(h, m, 0, 0); if (h < 6) d.setDate(d.getDate()+1); return d; }
+function erreurHeure(hhmm){ if (!hhmm) return "Indique l'heure."; return heureVersDate(hhmm) > new Date(Date.now() + 5*60000) ? "Cette heure est dans le futur : vérifie." : ""; }
+function msgHeure(input){ let m = input.parentNode.querySelector(".errH"); if (!m) { m = document.createElement("small"); m.className = "errH"; input.parentNode.append(m); } const e = erreurHeure(input.value); m.textContent = e; input.classList.toggle("ko", !!e); return !e; }
 const libPoste = v => v === "Midi" ? "Après-midi" : v.replace(" (week-end)","");
 const kgTxt = n => Number(n).toLocaleString("fr-FR")+" kg";
 const nombre = s => { const t = String(s||"").replace(/\s/g,"").replace(",","."); return t.split("+").reduce((a,x)=>a+(parseFloat(x)||0),0); };
@@ -243,10 +347,11 @@ const J = () => lire(cleJ(), {pesees:[], arrets:[], debut:false, cyc:false, fin:
 const setJ = j => ecrire(cleJ(), j);
 
 /* ================= Liens préremplis ================= */
-function lien(type, champs){
+function lien(type, champs, sess){
+  const X = sess || S;
   const p = [];
-  const add = (id, v, choix) => { if (v===undefined || v===null || String(v).trim()==="") return; p.push(id+"="+encodeURIComponent(choix ? '"'+v+'"' : String(v))); };
-  add(Q.date, S.date); add(Q.poste, S.poste, 1); add(Q.equipe, S.equipe, 1); add(Q.ce, S.ce); add(Q.type, TYPES[type], 1);
+  const add = (id, v, choix) => { if (!id) return; if (v===undefined || v===null || String(v).trim()==="") return; p.push(id+"="+encodeURIComponent(choix ? '"'+v+'"' : String(v))); };
+  add(Q.date, X.date); add(Q.poste, X.poste, 1); add(Q.equipe, X.equipe, 1); add(Q.ce, X.ce); add(Q.type, TYPES[type], 1);
   (champs||[]).forEach(c => add(c[0], c[1], c[2]));
   return FORM + "&" + p.join("&");
 }
@@ -255,8 +360,38 @@ function lienBtn(cls, html, hrefFn, onGo){
   const a = document.createElement("a"); a.className = cls; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = html;
   const maj = () => { a.href = hrefFn(); }; maj();
   a.addEventListener("pointerdown", maj); a.addEventListener("focus", maj);
-  a.addEventListener("click", () => { maj(); setTimeout(() => { if (onGo) onGo(); }, 250); });
+  a.addEventListener("click", ev => { maj(); const u = a.href; const snap = photo();
+    if (navigator.onLine === false) { ev.preventDefault(); const h3 = document.querySelector("#fen h3"); const q = lire("kit2_attente", []); q.push({url: u, lib: (h3 && $("voile").classList.contains("ouvert") ? h3.textContent : "Envoi")+" · "+maintenant()}); ecrire("kit2_attente", q);
+      if (onGo) onGo(); annonceLocale(snap, "Pas de réseau : l'envoi est gardé « en attente » en haut de l'écran."); return; }
+    setTimeout(() => { if (onGo) onGo(); annonce(snap, u); }, 250); });
   a.maj = maj; return a;
+}
+
+
+/* Enregistrement dès l'ouverture du formulaire + bandeau « Pas envoyé ? Retirer » (au cas où) */
+function photo(){ const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("kit2_")) o[k] = localStorage.getItem(k); } } catch(e) { Object.keys(mem).forEach(k => o[k] = JSON.stringify(mem[k])); } return o; }
+function restaurer(o){
+  try { const ks = []; for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.filter(k => k.startsWith("kit2_") && !(k in o)).forEach(k => localStorage.removeItem(k)); Object.keys(o).forEach(k => localStorage.setItem(k, o[k])); }
+  catch(e) { Object.keys(mem).forEach(k => delete mem[k]); Object.keys(o).forEach(k => mem[k] = JSON.parse(o[k])); }
+  S = lire("kit2_session", null); rendre();
+}
+function annonceLocale(snap, txt){
+  const z = $("annonce"); z.innerHTML = ""; z.classList.add("vu");
+  const t = document.createElement("span"); t.textContent = txt;
+  const x = document.createElement("button"); x.type = "button"; x.className = "retirer"; x.textContent = "Rétablir"; x.onclick = () => { restaurer(snap); z.classList.remove("vu"); };
+  const f = document.createElement("button"); f.type = "button"; f.className = "fermerA"; f.textContent = "×"; f.onclick = () => z.classList.remove("vu");
+  z.append(t, x, f); clearTimeout(minuterie); minuterie = setTimeout(() => z.classList.remove("vu"), 60*1000);
+}
+let minuterie = null;
+function annonce(snap, url){
+  const z = $("annonce"); z.innerHTML = ""; z.classList.add("vu");
+  const t = document.createElement("span"); t.textContent = "✓ Noté dans l'appli."; 
+  const r = document.createElement("a"); r.href = url; r.target = "_blank"; r.rel = "noopener"; r.textContent = "Rouvrir le formulaire";
+  const x = document.createElement("button"); x.type = "button"; x.className = "retirer"; x.textContent = "Pas envoyé ? Retirer";
+  x.onclick = () => { restaurer(snap); z.classList.remove("vu"); };
+  const f = document.createElement("button"); f.type = "button"; f.className = "fermerA"; f.textContent = "×"; f.setAttribute("aria-label","Fermer"); f.onclick = () => z.classList.remove("vu");
+  z.append(t, r, x, f);
+  clearTimeout(minuterie); minuterie = setTimeout(() => z.classList.remove("vu"), 10*60*1000);
 }
 
 /* ================= Fenêtre ================= */
@@ -287,12 +422,13 @@ function bas(f, liens){ const b = document.createElement("div"); b.className = "
 /* ================= 1. Déclarer le poste ================= */
 function ouvrirDeclaration(){
   const pc = posteCourant();
-  const memePoste = S && S.date===pc.date && S.poste===pc.poste;
-  const d = memePoste ? JSON.parse(JSON.stringify(S)) : {date: pc.date, poste: pc.poste, ce:"", equipe:"", aff:{}, eqManuel:false};
+  const memePoste = !!posteActif();
+  const d = memePoste ? JSON.parse(JSON.stringify(S)) : {date: pc.date, poste: pc.poste, ce: S ? S.ce : "", equipe: S ? S.equipe : "", aff: S && S.aff ? Object.assign({}, S.aff, {controle: undefined, qualDebut: undefined, nokEngins: undefined, nokQual: undefined}) : {}, eqManuel: !!S};
   d.aff = d.aff || {};
   const f = fenetre("Déclarer le poste", "À faire en arrivant. Le formulaire s'ouvrira déjà rempli : il suffira d'envoyer.");
   lab(f, "Date du poste (poste de nuit : date du début)");
-  const dt = document.createElement("input"); dt.type = "date"; dt.value = d.date; f.append(dt);
+  const dt = document.createElement("input"); dt.type = "date"; dt.value = d.date; dt.max = pc.date; f.append(dt);
+  const errD = document.createElement("small"); errD.className = "errH"; f.append(errD);
   lab(f, "Poste"); let cp = choix(f, postesDuJour(d.date), d.poste, v => { d.poste = v; valider(); }, libPoste);
   dt.onchange = () => { d.date = dt.value; if (!postesDuJour(d.date).includes(d.poste)) d.poste = postesDuJour(d.date)[0];
     const n = choix(document.createElement("div"), postesDuJour(d.date), d.poste, v => { d.poste = v; valider(); }, libPoste); cp.replaceWith(n); cp = n; valider(); };
@@ -306,15 +442,20 @@ function ouvrirDeclaration(){
   lab(f, "Affectation des opérateurs");
   const g3 = document.createElement("div"); g3.className = "champs"; f.append(g3);
   LIGNES.forEach(L => { const k = "op"+L.replace("/",""); const i = champ(g3, L, d.aff[k], {maj:1, ph:"Trigramme(s)"}); i.oninput = () => { d.aff[k] = i.value.toUpperCase().trim(); valider(); }; });
-  lab(f, "Contrôle visuel des engins fait"); choix(f, ["Oui","Non"], d.aff.controle, v => { d.aff.controle = v; valider(); });
-  lab(f, "Vérification qualité début de poste"); choix(f, ["OK","NOK"], d.aff.qualDebut, v => { d.aff.qualDebut = v; valider(); });
-  const champsForm = () => [[Q.petitFen,d.aff.petitFen],[Q.h80,d.aff.h80],[Q.kubota,d.aff.kubota],[Q.e80,d.aff.e80],[Q.opL01,d.aff.opL01],[Q.opL2,d.aff.opL2],[Q.opL3,d.aff.opL3],[Q.opL4,d.aff.opL4],[Q.opL5,d.aff.opL5],[Q.controle,d.aff.controle,1],[Q.qualDebut,d.aff.qualDebut,1]];
+  lab(f, "Vérification qualité début de poste"); choix(f, ["OK","NOK"], d.aff.qualDebut, v => { d.aff.qualDebut = v; zQ.style.display = v === "NOK" ? "" : "none"; valider(); });
+  const zQ = document.createElement("div"); zQ.className = "champs nok"; f.append(zQ); const tQ = champ(zQ, "Qualité : qu'est-ce qui n'est pas OK ?", d.aff.nokQual, {long:1}); tQ.oninput = () => { d.aff.nokQual = tQ.value; valider(); }; zQ.style.display = d.aff.qualDebut === "NOK" ? "" : "none";
+  const champsForm = () => [[Q.petitFen,d.aff.petitFen],[Q.h80,d.aff.h80],[Q.kubota,d.aff.kubota],[Q.e80,d.aff.e80],[Q.liebherr,d.aff.liebherr],[Q.opL01,d.aff.opL01],[Q.opL2,d.aff.opL2],[Q.opL3,d.aff.opL3],[Q.opL4,d.aff.opL4],[Q.opL5,d.aff.opL5],[Q.qualDebut,d.aff.qualDebut,1],[Q.nokDebut,d.aff.qualDebut==="NOK" && d.aff.nokQual ? "Qualité : "+d.aff.nokQual : ""]];
   const go = lienBtn("valider", "Valider et ouvrir le formulaire", () => { const s0 = S; S = d; const u = lien("debut", champsForm()); S = s0; return u; }, () => {
+    if (S && S.declare && !(S.date === d.date && S.poste === d.poste) && !J().fin) { const nc = lire("kit2_nonclos", []); nc.push({date:S.date, poste:S.poste, equipe:S.equipe, ce:S.ce}); ecrire("kit2_nonclos", nc); }
+    if (!(S && S.date === d.date && S.poste === d.poste)) ecrire("kit2_arrets", {});
     S = Object.assign({}, d, {declare:true, heure: maintenant()}); delete S.eqManuel; ecrire("kit2_session", S);
     const j = J(); j.debut = true; setJ(j); fermer();
   });
   bas(f, [go]);
-  function valider(){ go.classList.toggle("off", !(d.date && d.poste && d.ce && d.equipe)); go.maj(); }
+  function valider(){ const futur = d.date > pc.date || (d.date === pc.date && postesDuJour(d.date).indexOf(d.poste) > postesDuJour(d.date).indexOf(pc.poste));
+    errD.textContent = futur ? "Ce poste est dans le futur : vérifie la date et le poste." : ""; dt.classList.toggle("ko", d.date > pc.date);
+    const nokOk = (d.aff.qualDebut !== "NOK" || (d.aff.nokQual||"").trim());
+    go.classList.toggle("off", !(d.date && d.poste && d.ce && d.equipe && !futur && nokOk)); go.maj(); }
   valider();
 }
 
@@ -350,49 +491,101 @@ function pave(f, init, onChange){
   touche("Effacer", "fn large", () => { v = ""; });
   maj(); return box;
 }
+/* Campagne Net X : le passant est X ; campagne Tir X : l'éjecté est X */
+function opMatiere(L){ const c = lire("kit2_campagnes", {})[L]; if (!c || /^ferm/i.test(c.nom)) return null;
+  if (c.v && c.v.operation) return {op: c.v.operation, mat: c.v.matiere || ""};
+  const op = c.nom.split(" ")[0]; const mat = c.nom.slice(op.length+1).split(" · ")[0].replace(/ (1er|2e|3e) passage$/,""); return {op, mat}; }
+function libSortie(L, nom){ if (L !== "L3" && L !== "L5") return nom; const om = opMatiere(L); if (!om || !om.mat) return nom;
+  const pass = /^Passant/.test(nom); if (/^net/i.test(om.op)) return nom+(pass ? " · "+om.mat : " · le reste"); if (/^tir/i.test(om.op)) return nom+(pass ? " · le reste" : " · "+om.mat); return nom; }
+function aideSortie(L){ const om = opMatiere(L); if (!om || !om.mat) return ""; if (/^net/i.test(om.op)) return "Campagne "+om.op+" "+om.mat+" : le PASSANT est le "+om.mat+", l'ÉJECTÉ est le reste."; if (/^tir/i.test(om.op)) return "Campagne "+om.op+" "+om.mat+" : l'ÉJECTÉ est le "+om.mat+", le PASSANT est le reste."; return ""; }
 function ouvrirPesee(L, corr){
   const sorties = SORTIES[L] || [];
-  const st = {sens: corr ? corr.sens : (L === "L0/1" ? "E" : null), sortie: corr && corr.sens === "S" ? sorties.find(x => x.nom === corr.type) : null, v: corr ? "-"+corr.kg : "", n: corr ? -corr.kg : 0, txt:{}};
-  const f = fenetre(corr ? "Annuler une pesée "+L : "Pesée "+L, corr ? "La pesée de "+corr.h+" ("+kgTxt(corr.kg)+", "+corr.type+") sera retirée en envoyant la même valeur en négatif." : (L === "L0/1" ? "Poids mis en trémie." : "Que pèses-tu ? Choisis d'abord."));
+  const neuf = sens => ({sens, sortie:null, v:"", n:0, txt:{}});
+  const items = corr ? [{sens: corr.sens, sortie: corr.sens === "S" ? sorties.find(x => x.nom === corr.type) : null, v: "-"+corr.kg, n: -corr.kg, txt:{}}] : [neuf(L === "L0/1" ? "E" : null)];
+  let act = 0, ajOuvert = false;
+  const cibleDe = it => it.sens === "E" ? ENTRANT[L] : it.sortie;
+  const complet = it => { const c = cibleDe(it); return !!(c && it.n && !it.v.endsWith("+") && (corr || !c.oblig || (it.txt[c.id[1]]||"").trim())); };
+  const memo = (lire("kit2_campagnes", {})[L] || {}).memo || {};
+  const preRemplir = it => { const c = cibleDe(it); if (!c || !c.memo || corr) return; [c.alv, c.id && c.id[1]].filter(Boolean).forEach(id => { if (it.txt[id] === undefined && memo[id]) it.txt[id] = memo[id]; }); };
+  const vide = it => !it.n && !it.v;
+  const libItem = it => (it.sens === "E" ? (L === "L0/1" ? "Trémie" : "Entrant") : "Sortie "+(it.sortie ? libSortie(L, it.sortie.nom) : "?")) + (cibleDe(it) && cibleDe(it).oblig && it.txt[cibleDe(it).id[1]] ? " (benne "+it.txt[cibleDe(it).id[1]]+")" : "");
+  const f = fenetre(corr ? "Annuler une pesée "+L : "Pesée "+L, corr ? "La pesée de "+corr.h+" ("+kgTxt(corr.kg)+", "+corr.type+") sera retirée en envoyant la même valeur en négatif." : (L === "L0/1" ? "Poids mis en trémie." : "Saisis l'entrant et/ou les sortants, puis envoie tout en une fois."));
   const zone = document.createElement("div"); f.append(zone);
   let go;
+  const etat = () => { const ok = items.filter(complet); const pret = ok.length && items.every(it => complet(it) || vide(it)); if (go) { go.classList.toggle("off", !pret); go.maj(); } return ok; };
   const dessiner = () => {
     zone.innerHTML = "";
+    let aj = null, rc = null;
+    items.forEach((it, i) => {
+      if (i === act) return;
+      const r = document.createElement("div"); r.className = "itemFait";
+      const t = document.createElement("span"); t.innerHTML = "<b></b> <span></span>"; t.querySelector("b").textContent = libItem(it); t.querySelector("span").textContent = complet(it) ? kgFmt(it.n)+" kg" : "à compléter";
+      const m = document.createElement("button"); m.type = "button"; m.textContent = "Modifier"; m.onclick = () => { if (vide(items[act]) && act !== i) { items.splice(act, 1); if (act < i) i--; } act = i; dessiner(); };
+      const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "Retirer"; x.onclick = () => { items.splice(i, 1); if (act > i) act--; if (!items.length) { items.push(neuf(L === "L0/1" ? "E" : null)); act = 0; } dessiner(); };
+      r.append(t, m); if (!corr) r.append(x); zone.append(r);
+    });
+    const it = items[act];
+    const ailleursE = items.some((x, i) => i !== act && x.sens === "E");
     if (L !== "L0/1" && !corr) {
       const seg = document.createElement("div"); seg.className = "seg"; zone.append(seg);
       [["E","Entrant","matière qui entre dans la ligne"],["S","Sortant","matière qui sort de la ligne"]].forEach(([k,lib,sous]) => {
-        const b = document.createElement("button"); b.type = "button"; b.className = st.sens === k ? "sel" : ""; b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = lib; b.querySelector("small").textContent = sous;
-        b.onclick = () => { st.sens = k; st.sortie = null; st.txt = {}; dessiner(); }; seg.append(b);
+        const b = document.createElement("button"); b.type = "button"; b.className = (it.sens === k ? "sel" : "") + (k === "E" && ailleursE ? " off" : ""); b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = lib; b.querySelector("small").textContent = k === "E" && ailleursE ? "déjà saisi au-dessus" : sous;
+        b.onclick = () => { if (it.sens !== k) { it.sens = k; it.sortie = null; it.txt = {}; } dessiner(); }; seg.append(b);
       });
     }
     if (corr) { const r = document.createElement("div"); r.className = "corrInfo"; r.textContent = (corr.sens === "S" ? "Sortant · " : "Entrant · ")+corr.type; zone.append(r); }
-    if (st.sens === "S" && !corr) {
+    if (it.sens === "S" && !corr) {
       lab(zone, "Quelle sortie ?");
-      choix(zone, sorties.map(x => x.nom), st.sortie && st.sortie.nom, n => { st.sortie = sorties.find(x => x.nom === n) || null; st.txt = {}; dessiner(); });
+      choix(zone, sorties.map(x => x.nom), it.sortie && it.sortie.nom, n => { it.sortie = sorties.find(x => x.nom === n) || null; it.txt = {}; dessiner(); }, nm => libSortie(L, nm));
+      const ai = aideSortie(L); if (ai) { const r = document.createElement("div"); r.className = "aideSortie"; r.textContent = ai; zone.append(r); }
     }
-    const cible = st.sens === "E" ? ENTRANT[L] : st.sortie;
-    if (cible && !corr && L !== "L0/1") { const r = document.createElement("div"); r.className = "choisi"; r.textContent = st.sens === "E" ? "Tu saisis : le poids ENTRANT de "+L : "Tu saisis : la sortie "+cible.nom.toUpperCase()+" de "+L; zone.append(r); }
+    const cible = cibleDe(it); preRemplir(it);
+    if (cible && !corr && L !== "L0/1") { const r = document.createElement("div"); r.className = "choisi"; r.textContent = it.sens === "E" ? "Tu saisis : le poids ENTRANT de "+L : "Tu saisis : la sortie "+libSortie(L, cible.nom).toUpperCase()+" de "+L; zone.append(r); }
     if (cible) {
       if (!corr && (cible.alv || cible.id)) {
         const g = document.createElement("div"); g.className = "champs"; g.style.marginTop = "16px"; zone.append(g);
-        if (cible.alv) { const i = champ(g, "Alvéole de stockage", st.txt[cible.alv], {}); i.oninput = () => { st.txt[cible.alv] = i.value.trim(); go.maj(); }; }
-        if (cible.id) { const i = champ(g, cible.id[0]+" (facultatif)", st.txt[cible.id[1]], {}); i.oninput = () => { st.txt[cible.id[1]] = i.value.trim(); go.maj(); }; }
+        if (cible.alv) { const i = champ(g, "Alvéole de stockage", it.txt[cible.alv], {}); i.oninput = () => { it.txt[cible.alv] = i.value.trim(); etat(); }; }
+        if (cible.id) { const i = champ(g, cible.id[0]+(cible.oblig ? "" : " (facultatif)"), it.txt[cible.id[1]], {ph: cible.oblig ? "Obligatoire" : ""}); i.oninput = () => { it.txt[cible.id[1]] = i.value.trim(); etat(); recap(); majAjout(); }; }
+        if (cible.memo) { const m = document.createElement("small"); m.className = "memoInfo"; m.textContent = "Gardé pour toute la campagne : à changer seulement si ça change."; g.append(m); }
       }
-      lab(zone, st.sens === "E" ? (L === "L0/1" ? "Poids mis en trémie" : "Poids entrant") : "Poids "+cible.nom);
-      zone.append(pave(zone, st.v, (v, n) => { st.v = v; st.n = n; if (go) { go.classList.toggle("off", !n || v.endsWith("+")); go.maj(); } }));
-      if (!corr) { const r = document.createElement("div"); r.className = "astuce"; r.textContent = "Plusieurs godets ou big-bags : tape chaque poids séparé par « + ». Une erreur : « Voir le détail » sur la carte de la ligne pour annuler une pesée."; zone.append(r); }
+      lab(zone, it.sens === "E" ? (L === "L0/1" ? "Poids mis en trémie" : "Poids entrant") : "Poids "+cible.nom);
+      zone.append(pave(zone, it.v, (v, n) => { it.v = v; it.n = n; recap(); etat(); majAjout(); }));
+      if (!corr) { const r = document.createElement("div"); r.className = "astuce"; r.textContent = "Plusieurs godets ou big-bags : tape chaque poids séparé par « + »."; zone.append(r); }
     }
-    if (go) { go.classList.toggle("off", !(cible && st.n && !st.v.endsWith("+"))); go.maj(); }
+    // ajouter un autre poids dans le même envoi
+    aj = document.createElement("div"); aj.className = "ajouts"; zone.append(aj);
+    function majAjout(){
+      if (!aj) return; aj.innerHTML = "";
+      if (corr || L === "L0/1" || !complet(it)) return;
+      if (!items.some(x => x.sens === "E")) { const bE = document.createElement("button"); bE.type = "button"; bE.className = "aE"; bE.textContent = "+ Ajouter l'entrant"; bE.onclick = () => { items.push(neuf("E")); act = items.length-1; dessiner(); }; aj.append(bE); }
+      if (!ajOuvert) { const bS = document.createElement("button"); bS.type = "button"; bS.className = "aE"; bS.textContent = "+ Ajouter un sortant"; bS.onclick = () => { ajOuvert = true; majAjout(); }; aj.append(bS); return; }
+      const t = document.createElement("div"); t.className = "ajTitre"; t.textContent = "Quel sortant ajouter ?"; aj.append(t);
+      sorties.forEach(so => { const b = document.createElement("button"); b.type = "button"; b.textContent = "+ "+libSortie(L, so.nom); b.onclick = () => { const n = neuf("S"); n.sortie = so; items.push(n); act = items.length-1; ajOuvert = false; dessiner(); }; aj.append(b); });
+    }
+    rc = document.createElement("div"); rc.className = "recap"; zone.append(rc);
+    function recap(){
+      if (!rc) return; const ok = items.filter(complet); rc.innerHTML = "";
+      if (!ok.length || corr) return;
+      const ne = ok.filter(x => x.sens === "E").length, ns = ok.length - ne;
+      const t = document.createElement("b"); t.textContent = "Tu envoies pour "+L+" : "+[ne ? (L === "L0/1" ? "le poids trémie" : "1 entrant") : "", ns ? ns+(ns > 1 ? " sortants" : " sortant") : ""].filter(Boolean).join(" et ");
+      const d = document.createElement("span"); d.textContent = ok.map(x => libItem(x)+" "+kgFmt(x.n)+" kg").join(" · ");
+      rc.append(t, d);
+    }
+    majAjout(); recap(); etat();
   };
   go = lienBtn("valider off", "Envoyer dans le formulaire", () => {
-    const cible = st.sens === "E" ? ENTRANT[L] : st.sortie; if (!cible) return "#";
-    const ch = [[Q.ligneTonnage, L, 1], [cible.kg, st.v]]; Object.keys(st.txt).forEach(id => ch.push([id, st.txt[id]]));
+    const ok = items.filter(complet); if (!ok.length) return "#";
+    const parId = {};
+    const ajoute = (id, val) => { if (!val) return; parId[id] = parId[id] ? parId[id]+"+"+val : val; };
+    const txts = {};
+    ok.forEach(it => { ajoute(cibleDe(it).kg, it.v); Object.keys(it.txt).forEach(id => { if (it.txt[id]) txts[id] = txts[id] ? txts[id]+" + "+it.txt[id] : it.txt[id]; }); });
+    const ch = [[Q.ligneTonnage, L, 1]]; Object.keys(parId).forEach(id => ch.push([id, parId[id]])); Object.keys(txts).forEach(id => ch.push([id, txts[id]]));
     return lien("tonnage", ch);
   }, () => {
-    const cible = st.sens === "E" ? ENTRANT[L] : st.sortie;
-    const j = J();
+    const ok = items.filter(complet), j = J(), envoi = Date.now().toString(36);
     if (corr) { const o = j.pesees.find(x => x.id === corr.id); if (o) o.annule = true; }
-    j.pesees.push({id: Date.now().toString(36), L, sens: st.sens, type: st.sens === "E" ? "Entrant" : cible.nom, kg: st.n, h: maintenant(), camp: campActuelle(L), corr: !!corr});
+    const cs = lire("kit2_campagnes", {}); if (cs[L] && !corr) { cs[L].memo = cs[L].memo || {}; ok.forEach(it => { const c = cibleDe(it); if (c.memo) [c.alv, c.id && c.id[1]].filter(Boolean).forEach(id => { if (it.txt[id]) cs[L].memo[id] = it.txt[id]; }); }); ecrire("kit2_campagnes", cs); }
+    ok.forEach((it, k) => j.pesees.push({id: envoi+"-"+k, benne: (cibleDe(it).oblig ? it.txt[cibleDe(it).id[1]] : undefined), L, sens: it.sens, type: it.sens === "E" ? "Entrant" : it.sortie.nom, kg: it.n, h: maintenant(), camp: campActuelle(L), corr: !!corr}));
     setJ(j); fermer();
   });
   bas(f, [go]); dessiner();
@@ -409,10 +602,10 @@ function ouvrirDetail(L){
     h.innerHTML = '<b></b><span></span>'; h.querySelector("b").textContent = L === "L0/1" ? "Trémie" : cn;
     h.querySelector("span").textContent = "Entrant "+kgTxt(ent)+(sor ? " · Sortants "+kgTxt(sor) : ""); f.append(h);
     const ul = document.createElement("ul"); ul.className = "detListe"; f.append(ul);
-    lot.slice().reverse().forEach(x => {
+    lot.forEach(x => {
       const li = document.createElement("li"); if (x.annule) li.className = "annule"; if (x.corr) li.className = "corr";
       const a = document.createElement("span"); a.className = "h"; a.textContent = x.h;
-      const t = document.createElement("span"); t.className = "t"; t.textContent = x.corr ? "Annulation · "+x.type : x.type;
+      const t = document.createElement("span"); t.className = "t"; t.textContent = (x.corr ? "Annulation · "+x.type : x.type) + (x.benne ? " · benne "+x.benne : "");
       const k = document.createElement("span"); k.className = "k"; k.textContent = kgFmt(x.kg)+" kg";
       li.append(a, t, k);
       if (!x.annule && !x.corr && x.kg > 0) {
@@ -445,18 +638,53 @@ function ouvrirArret(L){
     const go = lienBtn("valider", "Envoyer dans le formulaire", () => lien("arret", [[Q.arLigne, L, 1], [Q.arCause, a.cause, 1], [Q.arDebut, hd.value], [Q.arFin, hf.value], [Q.arDesc, a.desc]]), () => {
       const j = J(); j.arrets.push({L, cause: a.cause, debut: hd.value, fin: hf.value}); setJ(j); fermer();
     });
-    const majGo = () => { go.classList.toggle("off", !(a.cause && hd.value)); go.maj(); };
+    const majGo = () => { const ok1 = msgHeure(hd), ok2 = msgHeure(hf); let ok3 = true;
+      if (ok1 && ok2 && hd.value && hf.value && heureVersDate(hf.value) < heureVersDate(hd.value)) { ok3 = false; hf.parentNode.querySelector(".errH").textContent = "La fin est avant le début."; }
+      go.classList.toggle("off", !(a.cause && ok1 && ok2 && ok3)); go.maj(); };
     hd.oninput = hf.oninput = majGo; a.majGo = majGo; majGo();
     const b2 = document.createElement("div"); b2.className = "bas"; b2.append(go); zone.append(b2);
   };
   function maj(){ enCours.classList.toggle("off", !a.cause); dejaFini.classList.toggle("off", !a.cause); if (a.majGo) a.majGo(); }
   bas(f, []); maj();
 }
-function lienRedemarrage(L, e){
-  return lienBtn("gros rouge", "Ligne redémarrée : envoyer l'arrêt", () => lien("arret", [[Q.arLigne, L, 1], [Q.arCause, e.cause, 1], [Q.arDebut, e.debut], [Q.arFin, maintenant()], [Q.arDesc, e.desc]]), () => {
-    const j = J(); j.arrets.push({L, cause: e.cause, debut: e.debut, fin: maintenant()}); setJ(j);
-    const a = lire("kit2_arrets", {}); delete a[L]; ecrire("kit2_arrets", a); rendre();
+function ouvrirHistoArrets(L){
+  const f = fenetre("Arrêts "+L+" · ce poste", "Arrêts déjà envoyés dans le formulaire. Une erreur sur un arrêt envoyé : préviens la production, elle le supprimera à la vérification.");
+  const ul = document.createElement("ul"); ul.className = "detListe"; f.append(ul);
+  (J().arrets || []).filter(x => x.L === L).forEach(x => {
+    const li = document.createElement("li");
+    const a = document.createElement("span"); a.className = "h"; a.style.width = "auto"; a.textContent = x.debut+" → "+(x.fin || "?");
+    const t = document.createElement("span"); t.className = "t"; t.textContent = x.cause || "";
+    li.append(a, t); ul.append(li);
   });
+  const b = document.createElement("div"); b.className = "bas"; const fe = document.createElement("button"); fe.type = "button"; fe.className = "annuler"; fe.textContent = "Fermer"; fe.onclick = fermer; b.append(fe); f.append(b);
+}
+function boutonRedemarrage(L, e){
+  const b = document.createElement("button"); b.type = "button"; b.className = "gros rouge"; b.textContent = "Ligne redémarrée : envoyer l'arrêt"; b.onclick = () => ouvrirRedemarrage(L, e); return b;
+}
+function ouvrirRedemarrage(L, e){
+  const a = {cause: e.cause, desc: e.desc || ""};
+  const f = fenetre("Ligne "+L+" redémarrée", "Arrêtée depuis "+e.debut+". Vérifie avant d'envoyer : si tu fermes le formulaire sans l'envoyer, la ligne reste à l'arrêt ici.");
+  lab(f, "Cause"); choix(f, CAUSES, a.cause, c => { a.cause = c; maj(); });
+  const g = document.createElement("div"); g.className = "champs"; f.append(g);
+  const hd = champ(g, "Heure de début", e.debut, {type:"time"}); const hf = champ(g, "Heure de fin", maintenant(), {type:"time"});
+  const g2 = document.createElement("div"); g2.className = "champs"; g2.style.gridTemplateColumns = "1fr"; g2.style.marginTop = "12px"; f.append(g2);
+  const desc = champ(g2, "Description (facultatif)", a.desc, {long:1}); desc.oninput = () => { a.desc = desc.value; go.maj(); };
+  const go = lienBtn("valider", "Envoyer l'arrêt", () => lien("arret", [[Q.arLigne, L, 1], [Q.arCause, a.cause, 1], [Q.arDebut, hd.value], [Q.arFin, hf.value], [Q.arDesc, a.desc]]), () => {
+    const j = J(); j.arrets.push({L, cause: a.cause, debut: hd.value, fin: hf.value}); setJ(j);
+    const ar = lire("kit2_arrets", {}); delete ar[L]; ecrire("kit2_arrets", ar);
+    const env = lire("kit2_arretEnvoye", {}); env[L] = {e: Object.assign({}, e, {cause: a.cause, desc: a.desc, debut: hd.value}), fin: hf.value, t: Date.now()}; ecrire("kit2_arretEnvoye", env);
+    fermer();
+  });
+  function maj(){ const ok1 = msgHeure(hd), ok2 = msgHeure(hf); let ok3 = true;
+    if (ok1 && ok2 && heureVersDate(hf.value) < heureVersDate(hd.value)) { ok3 = false; hf.parentNode.querySelector(".errH").textContent = "La fin est avant le début."; }
+    go.classList.toggle("off", !(a.cause && ok1 && ok2 && ok3)); go.maj(); }
+  hd.oninput = hf.oninput = maj; bas(f, [go]); maj();
+}
+function remettreArret(L){
+  const env = lire("kit2_arretEnvoye", {}), x = env[L]; if (!x) return;
+  const ar = lire("kit2_arrets", {}); ar[L] = x.e; ecrire("kit2_arrets", ar);
+  const j = J(); const i = j.arrets.map(y => y.L+y.debut+y.fin).lastIndexOf(L+x.e.debut+x.fin); if (i >= 0) j.arrets.splice(i, 1); setJ(j);
+  delete env[L]; ecrire("kit2_arretEnvoye", env); rendre();
 }
 
 /* ================= 4. Campagnes ================= */
@@ -469,22 +697,70 @@ function ouvrirNC(L){
   const v = {}; const f = fenetre("Nouvelle campagne "+L, "Choisis la campagne et l'heure de démarrage.");
   Object.keys(LISTES[L]).forEach(k => { lab(f, LIBELLES[k]); choix(f, LISTES[L][k], v[k], x => { v[k] = x; maj(); }); });
   const g = document.createElement("div"); g.className = "champs"; f.append(g);
-  const h = champ(g, "Heure de démarrage", maintenant(), {type:"time"}); h.oninput = () => maj();
+  const h = champ(g, "Heure de démarrage", maintenant(), {type:"time"}); h.oninput = () => maj(); h.max = maintenant();
   const ap = document.createElement("div"); ap.className = "apercu"; f.append(ap);
   const go = lienBtn("valider off", "Envoyer dans le formulaire", () => lien("nc", [[Q.ligneNC, L, 1], [CAMP_Q[L].heure, h.value], ...Object.keys(LISTES[L]).map(k => [CAMP_Q[L][k], v[k], 1])]), () => {
-    const c = lire("kit2_campagnes", {}); c[L] = {nom: nomCampagne(L, v), date: S.date, heure: h.value}; ecrire("kit2_campagnes", c); fermer();
+    const c = lire("kit2_campagnes", {}); c[L] = {nom: nomCampagne(L, v), v: Object.assign({}, v), date: S.date, poste: S.poste, heure: h.value}; ecrire("kit2_campagnes", c); fermer();
   });
-  function maj(){ const n = nomCampagne(L, v); ap.textContent = n ? "→ "+n : ""; const ok = (L==="L2"||L==="L4") ? v.produit : (v.operation && (v.operation.startsWith("Ferm") || v.granulo)); go.classList.toggle("off", !ok || !h.value); go.maj(); }
+  function maj(){ const n = nomCampagne(L, v); ap.textContent = n ? "→ "+n : ""; const ok = (L==="L2"||L==="L4") ? v.produit : (v.operation && (v.operation.startsWith("Ferm") || v.granulo)); const hok = msgHeure(h); go.classList.toggle("off", !ok || !hok); go.maj(); }
   bas(f, [go]); maj();
+}
+function ouvrirCorriger(L){
+  const v = {}; const f = fenetre("Campagne en cours sur "+L, "Une autre équipe a déjà déclaré cette campagne sur sa tablette : ici on met juste l'affichage à jour, rien n'est envoyé.");
+  const g0 = document.createElement("div"); g0.className = "choix"; g0.style.marginTop = "14px"; f.append(g0);
+  const bf = document.createElement("button"); bf.type = "button"; bf.textContent = L==="L3"||L==="L5" ? "Ligne fermée" : "Ligne fermée"; g0.append(bf);
+  Object.keys(LISTES[L]).forEach(k => { lab(f, LIBELLES[k]); choix(f, LISTES[L][k].filter(x => !/^ferm/i.test(x)), v[k], x => { v[k] = x; maj(); }); });
+  const ap = document.createElement("div"); ap.className = "apercu"; f.append(ap);
+  const ok = document.createElement("button"); ok.type = "button"; ok.className = "valider off"; ok.textContent = "Mettre à jour l'affichage";
+  const enreg = nom => { const c = lire("kit2_campagnes", {}); c[L] = {nom, v: Object.assign({}, v), date: S.date, poste: S.poste, heure: ""}; ecrire("kit2_campagnes", c); fermer(); };
+  ok.onclick = () => enreg(nomCampagne(L, v));
+  bf.onclick = () => enreg("Fermée");
+  const nc = document.createElement("button"); nc.type = "button"; nc.className = "annuler"; nc.textContent = "C'est moi qui démarre une campagne"; nc.onclick = () => ouvrirNC(L);
+  function maj(){ const n = nomCampagne(L, v); ap.textContent = n ? "→ "+n : ""; const okk = (L==="L2"||L==="L4") ? v.produit : (v.operation && v.matiere); ok.classList.toggle("off", !okk); }
+  bas(f, [nc, ok]); maj();
 }
 function ouvrirCL(L){
   const f = fenetre("Clôturer la campagne "+L, "Quand la ligne s'arrête sans nouvelle campagne derrière.");
   const g = document.createElement("div"); g.className = "champs"; f.append(g);
   const h = champ(g, "Heure de fin", maintenant(), {type:"time"});
   const go = lienBtn("valider", "Envoyer dans le formulaire", () => lien("cl", [[Q.ligneCL, L, 1], [Q.heureFinCamp, h.value]]), () => {
-    const c = lire("kit2_campagnes", {}); c[L] = {nom: "Fermée", date: S.date, heure: h.value}; ecrire("kit2_campagnes", c); fermer();
+    const c = lire("kit2_campagnes", {}); c[L] = {nom: "Fermée", date: S.date, poste: S.poste, heure: h.value}; ecrire("kit2_campagnes", c); fermer();
   });
-  h.oninput = () => go.maj(); bas(f, [go]);
+  const majH = () => { go.classList.toggle("off", !msgHeure(h)); go.maj(); }; h.oninput = majH; bas(f, [go]); majH();
+}
+
+/* ================= Fiche de suivi d'engin ================= */
+function ouvrirEngin(nom){
+  const cle = (ENGINS.find(e => e[0] === nom) || [])[1];
+  const v = {engin: nom, conducteur: (S.aff && S.aff[cle] || "").split(/[\/ ,]+/)[0] || "", res: {}, det: {}};
+  POINTS_ENGIN.forEach(p => v.res[p[0]] = "OK");
+  const f = fenetre("Contrôle "+nom, "Contrôle avant utilisation. Tout est OK par défaut : appuie seulement sur ce qui est non conforme (NC).");
+  lab(f, "Engin"); choix(f, ENGINS.map(e => e[0]), v.engin, x => { if (x) { v.engin = x; f.querySelector("h3").textContent = "Contrôle "+x; maj(); } });
+  const g = document.createElement("div"); g.className = "champs"; g.style.marginTop = "14px"; f.append(g);
+  const cd = champ(g, "Conducteur", v.conducteur, {maj:1, ph:"Trigramme"}); cd.oninput = () => { v.conducteur = cd.value.toUpperCase().trim(); maj(); };
+  lab(f, "Points contrôlés");
+  const liste = document.createElement("div"); liste.className = "ptsEngin"; f.append(liste);
+  POINTS_ENGIN.forEach(([pt, elts]) => {
+    const r = document.createElement("div"); r.className = "ptE";
+    const t = document.createElement("div"); t.className = "ptT"; t.innerHTML = "<b></b><small></small>"; t.querySelector("b").textContent = pt; t.querySelector("small").textContent = elts;
+    const bOk = document.createElement("button"); bOk.type = "button"; bOk.textContent = "OK";
+    const bNc = document.createElement("button"); bNc.type = "button"; bNc.textContent = "NC";
+    const det = document.createElement("input"); det.type = "text"; det.placeholder = "Qu'est-ce qui n'est pas conforme ?"; det.className = "ptD";
+    const peindre = () => { bOk.className = v.res[pt] === "OK" ? "sel ok" : ""; bNc.className = v.res[pt] === "NC" ? "sel nc" : ""; det.style.display = v.res[pt] === "NC" ? "" : "none"; r.classList.toggle("estNC", v.res[pt] === "NC"); };
+    bOk.onclick = () => { v.res[pt] = "OK"; peindre(); maj(); }; bNc.onclick = () => { v.res[pt] = "NC"; peindre(); maj(); setTimeout(() => det.focus(), 30); };
+    det.oninput = () => { v.det[pt] = det.value.trim(); maj(); };
+    const bt = document.createElement("div"); bt.className = "okNc"; bt.append(bOk, bNc);
+    r.append(t, bt, det); liste.append(r); peindre();
+  });
+  const rc = document.createElement("div"); rc.className = "recap"; f.append(rc);
+  const ncs = () => POINTS_ENGIN.filter(p => v.res[p[0]] === "NC").map(p => p[0]);
+  const go = lienBtn("valider", "Envoyer la fiche", () => lien("engin", [[QE.engin, v.engin, 1], [QE.conducteur, v.conducteur], ...POINTS_ENGIN.map(p => [p[2], v.res[p[0]], 1]), [QE.detail, ncs().map(pt => pt+" : "+(v.det[pt]||"")).join(" | ")]]), () => {
+    const j = J(); j.engins = j.engins || {}; j.engins[v.engin] = {nc: ncs().length, h: maintenant(), conducteur: v.conducteur}; setJ(j); fermer();
+  });
+  function maj(){ const n = ncs(); rc.innerHTML = "";
+    const b = document.createElement("b"); b.textContent = n.length ? n.length+" point(s) NC : "+n.join(", ") : "Tout est conforme"; rc.append(b);
+    go.classList.toggle("off", !(v.engin && v.conducteur && n.every(pt => v.det[pt]))); go.maj(); }
+  bas(f, [go]); maj();
 }
 
 /* ================= 5. Cyclones et fin de poste ================= */
@@ -497,24 +773,95 @@ function ouvrirCyclones(){
 }
 function ouvrirFin(){
   const f = fenetre("Fin de poste", "À envoyer en dernier : c'est ce qui permet d'importer le poste.");
-  const v = {};
-  lab(f, "Vérification qualité fin de poste"); choix(f, ["OK","NOK"], v.qf, x => { v.qf = x; go.maj(); });
-  lab(f, "Vérification qualité alu L2"); choix(f, ["OK","NOK","Non concernée"], v.a2, x => { v.a2 = x; go.maj(); });
-  lab(f, "Vérification qualité alu L5"); choix(f, ["OK","NOK","Non concernée"], v.a5, x => { v.a5 = x; go.maj(); });
-  const g = document.createElement("div"); g.className = "champs"; g.style.gridTemplateColumns = "1fr"; g.style.marginTop = "12px"; f.append(g);
+  const v = {}, nok = {};
+  const bloc = (titre, cle, opts) => {
+    lab(f, titre); choix(f, opts, v[cle], x => { v[cle] = x; z.style.display = x === "NOK" ? "" : "none"; maj(); });
+    const z = document.createElement("div"); z.className = "champs nok"; z.style.display = "none"; f.append(z);
+    const t = champ(z, "Qu'est-ce qui n'est pas OK ?", "", {long:1}); t.oninput = () => { nok[cle] = t.value.trim(); maj(); };
+  };
+  bloc("Vérification qualité fin de poste", "qf", ["OK","NOK"]);
+  bloc("Vérification qualité alu L2", "a2", ["OK","NOK","Non concernée"]);
+  bloc("Vérification qualité alu L5", "a5", ["OK","NOK","Non concernée"]);
+  const g = document.createElement("div"); g.className = "champs"; g.style.gridTemplateColumns = "1fr"; g.style.marginTop = "18px"; f.append(g);
   const dr = champ(g, "Déroulé du poste", "", {long:1}); const en = champ(g, "Entretien fait / à prévoir", "", {long:1});
-  dr.oninput = en.oninput = () => go.maj();
+  dr.oninput = en.oninput = () => maj();
   const enCours = Object.keys(lire("kit2_arrets", {}));
-  if (enCours.length) { const r = document.createElement("div"); r.className = "rappel"; r.textContent = "Attention : ligne(s) encore notée(s) à l'arrêt : "+enCours.join(", ")+". Envoie l'arrêt si la ligne a redémarré."; f.append(r); }
-  const go = lienBtn("valider", "Envoyer dans le formulaire", () => lien("fin", [[Q.qualFin, v.qf, 1], [Q.aluL2, v.a2, 1], [Q.aluL5, v.a5, 1], [Q.deroule, dr.value], [Q.entretien, en.value]]), () => { const j = J(); j.fin = true; setJ(j); fermer(); });
-  bas(f, [go]);
+  if (enCours.length) { const r = document.createElement("div"); r.className = "rappel"; r.textContent = "Ligne(s) encore à l'arrêt : "+enCours.join(", ")+". Avant de partir, envoie l'arrêt avec « Ligne redémarrée » (heure de fin = maintenant). Si la ligne est toujours arrêtée, l'équipe suivante le redéclarera sur sa tablette."; f.append(r); }
+  const texteNok = () => [["qf","Qualité fin"],["a2","Alu L2"],["a5","Alu L5"]].filter(([k]) => v[k] === "NOK" && nok[k]).map(([k,l]) => l+" NOK : "+nok[k]).join(" | ");
+  const go = lienBtn("valider", "Envoyer dans le formulaire", () => {
+    const tn = texteNok(), deroule = !Q.nokFin && tn ? tn+(dr.value ? "\n"+dr.value : "") : dr.value;
+    return lien("fin", [[Q.qualFin, v.qf, 1], [Q.aluL2, v.a2, 1], [Q.aluL5, v.a5, 1], [Q.nokFin, tn], [Q.deroule, deroule], [Q.entretien, en.value]]);
+  }, () => { const j = J(); j.fin = true; setJ(j); fermer(); });
+  function maj(){ const ok = ["qf","a2","a5"].every(k => v[k] !== "NOK" || nok[k]); go.classList.toggle("off", !ok); go.maj(); }
+  bas(f, [go]); maj();
 }
+
+/* ================= Ma production (journaux gardés sur cette tablette) ================= */
+function ouvrirProduction(){
+  const f = fenetre("Ma production", "Ce qui a été saisi sur cette tablette. Les pesées annulées sont déduites.");
+  const g = document.createElement("div"); g.className = "champs"; f.append(g);
+  const dj = champ(g, "Jour de production", (posteActif() || posteCourant()).date, {type:"date"}); dj.max = posteCourant().date;
+  const zone = document.createElement("div"); f.append(zone);
+  const dessiner = () => {
+    zone.innerHTML = "";
+    const cles = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("kit2_j_"+dj.value+"_")) cles.push(k); } } catch(e) { Object.keys(mem).filter(k => k.startsWith("kit2_j_"+dj.value+"_")).forEach(k => cles.push(k)); }
+    for (let i = cles.length-1; i >= 0; i--) { if (!lire(cles[i], {}).debut) cles.splice(i, 1); }
+    const ordre = ["Matin","Jour (week-end)","Midi","Nuit"]; cles.sort((a,b) => ordre.indexOf(a.split("_").pop()) - ordre.indexOf(b.split("_").pop()));
+    if (!cles.length) { const p = document.createElement("p"); p.className = "sous"; p.style.marginTop = "18px"; p.textContent = "Aucun poste déclaré ce jour-là sur cette tablette."; zone.append(p); return; }
+    cles.forEach(k => {
+      const j = lire(k, {pesees:[]}), poste = k.split("_").pop();
+      const h = document.createElement("div"); h.className = "prodPoste"; h.textContent = libPoste(poste); zone.append(h);
+      const tab = document.createElement("table"); tab.className = "prodTab"; zone.append(tab);
+      tab.innerHTML = "<thead><tr><th>Ligne</th><th>Campagne</th><th>Entrant</th><th>Sortants</th></tr></thead><tbody></tbody>";
+      const tb = tab.querySelector("tbody"); let rien = true;
+      LIGNES.forEach(L => {
+        const ps = (j.pesees || []).filter(x => x.L === L); if (!ps.length) return; rien = false;
+        [...new Set(ps.map(x => x.camp || ""))].forEach(cn => {
+          const lot = ps.filter(x => (x.camp || "") === cn);
+          const ent = lot.filter(x => x.sens !== "S").reduce((a,x) => a+x.kg, 0);
+          const sor = {}; lot.filter(x => x.sens === "S").forEach(x => sor[x.type] = (sor[x.type]||0) + x.kg);
+          const tr = document.createElement("tr");
+          [L, L === "L0/1" ? "Trémie" : (cn || "—"), kgFmt(ent)+" kg", Object.keys(sor).map(t => t+" "+kgFmt(sor[t])+" kg").join(" · ") || "—"].forEach((v, n) => { const td = document.createElement("td"); td.textContent = v; if (n === 2) td.className = "num"; tr.append(td); });
+          tb.append(tr);
+        });
+      });
+      if (rien) tab.replaceWith(Object.assign(document.createElement("p"), {className: "sous", textContent: "Pas de pesée sur ce poste."}));
+    });
+  };
+  dj.onchange = dessiner; dessiner();
+  const b = document.createElement("div"); b.className = "bas"; const fe = document.createElement("button"); fe.type = "button"; fe.className = "annuler"; fe.textContent = "Fermer"; fe.onclick = fermer; b.append(fe); f.append(b);
+}
+function rendreAttente(){
+  const z = $("attente"); z.innerHTML = ""; const q = lire("kit2_attente", []); if (!q.length) return;
+  const b = document.createElement("div"); b.className = "bandeauAttente";
+  const t = document.createElement("div"); t.className = "tA"; t.textContent = q.length+(q.length > 1 ? " envois en attente" : " envoi en attente")+(navigator.onLine === false ? " · pas de réseau" : " · le réseau est revenu : envoie-les"); b.append(t);
+  q.forEach((x, i) => { const r = document.createElement("div"); r.className = "lA"; const sp = document.createElement("span"); sp.textContent = x.lib;
+    const a = document.createElement("a"); a.href = x.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ouvrir et envoyer";
+    a.onclick = ev => { if (navigator.onLine === false) { ev.preventDefault(); return; } setTimeout(() => { ecrire("kit2_attente", lire("kit2_attente", []).filter((y, k) => !(y.url === x.url && y.lib === x.lib))); rendreAttente(); }, 300); };
+    r.append(sp, a); b.append(r); });
+  z.append(b);
+}
+window.addEventListener("online", () => rendreAttente()); window.addEventListener("offline", () => rendreAttente());
 
 /* ================= Affichage ================= */
 function rendre(){
+  rendreAttente();
+  // postes précédents sans « Fin de poste » envoyée sur cette tablette
+  const zp = $("precedents"); zp.innerHTML = "";
+  const nonclos = lire("kit2_nonclos", []).slice();
+  if (S && S.declare && !posteActif() && !J().fin) nonclos.push({date:S.date, poste:S.poste, equipe:S.equipe, ce:S.ce, courant:true});
+  nonclos.forEach(pp => {
+    const b = document.createElement("div"); b.className = "bandeauPrec";
+    const t = document.createElement("span"); t.textContent = "Le poste "+libPoste(pp.poste)+" du "+fr(pp.date)+" (CE "+pp.ce+", Équipe "+pp.equipe+") n'a pas envoyé sa fin de poste. Envoie-la maintenant pour que les saisies de ce poste soient prises en compte.";
+    const a = lienBtn("", "Envoyer sa fin de poste", () => lien("fin", [[Q.deroule, "Fin de poste non envoyée par "+pp.ce+" : envoyée plus tard, le "+fr(iso(new Date(Date.now())))+" à "+maintenant()+" par "+(S && S.ce || "?")]], pp), () => {
+      if (pp.courant) { const j = J(); j.fin = true; setJ(j); } else { ecrire("kit2_nonclos", lire("kit2_nonclos", []).filter(x => !(x.date === pp.date && x.poste === pp.poste))); }
+      rendre();
+    });
+    b.append(t, a); zp.append(b);
+  });
   const pc = posteCourant();
-  const declare = S && S.declare && S.date===pc.date && S.poste===pc.poste;
-  $("hPoste").textContent = fr(pc.date)+" · "+libPoste(pc.poste) + (declare ? " · Équipe "+S.equipe : "");
+  const declare = !!posteActif();
+  $("hPoste").textContent = declare ? fr(S.date)+" · "+libPoste(S.poste)+" · Équipe "+S.equipe : fr(pc.date)+" · "+libPoste(pc.poste);
   // bandeau déclaration
   const h = $("hero"); h.innerHTML = ""; h.className = "hero" + (declare ? " ok" : "");
   const pa = document.createElement("div"); pa.className = "pastille"; pa.textContent = declare ? "✓" : "1";
@@ -527,6 +874,12 @@ function rendre(){
   // lignes
   const zl = $("lignes"), zf = $("finBloc"); zl.innerHTML = ""; zf.innerHTML = "";
   zl.classList.toggle("grise", !declare); zf.classList.toggle("grise", !declare);
+  const ze = $("engins"); ze.innerHTML = ""; ze.classList.toggle("grise", !declare);
+  const je = (S ? J().engins : null) || {};
+  ENGINS.forEach(([nom, cle]) => { const x = je[nom]; const b = document.createElement("button"); b.type = "button"; b.className = "engin" + (x ? (x.nc ? " nc" : " ok") : "");
+    b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = nom;
+    b.querySelector("small").textContent = x ? (x.nc ? x.nc+" NC · "+x.h : "OK · "+x.h) : ((S && S.aff && S.aff[cle]) ? "À contrôler · "+S.aff[cle] : "À contrôler");
+    b.onclick = () => ouvrirEngin(nom); ze.append(b); });
   const camps = lire("kit2_campagnes", {}), arrets = lire("kit2_arrets", {}), j = S ? J() : {pesees:[], arrets:[]};
   LIGNES.forEach(L => {
     const c = document.createElement("div"); c.className = "ligne" + (arrets[L] ? " arret" : "");
@@ -537,12 +890,24 @@ function rendre(){
     if (L !== "L0/1") {
       const cp = document.createElement("div"); cp.className = "camp";
       const cb = document.createElement("b"), cs = document.createElement("small"); cp.append(cb, cs);
-      if (!camp) { cb.className = "vide"; cb.textContent = "Aucune campagne déclarée"; cs.textContent = "À déclarer avant la première pesée"; }
-      else { cb.className = ferme ? "vide" : ""; cb.textContent = ferme ? "Ligne fermée" : camp.nom; cs.textContent = (ferme ? "depuis le " : "en cours depuis le ")+fr(camp.date)+" à "+camp.heure; }
+      if (!camp) { cb.className = "vide"; cb.textContent = "Pas de campagne"; cs.textContent = "À déclarer avant de peser"; }
+      else { cb.className = ferme ? "vide" : ""; cb.textContent = ferme ? "Ligne fermée" : camp.nom; cs.textContent = (ferme ? "depuis le " : "en cours depuis le ")+fr(camp.date)+(camp.heure ? " à "+camp.heure : ""); }
+      if (camp && declare && !(camp.date === S.date && camp.poste === S.poste)) {
+        const v = document.createElement("button"); v.type = "button"; v.className = "verif"; v.textContent = "Info de ton dernier poste · Corriger si une autre équipe a changé"; v.onclick = () => ouvrirCorriger(L); cp.append(v);
+      }
       haut.append(cp);
     }
     c.append(haut);
-    if (arrets[L]) { const al = document.createElement("div"); al.className = "alerteArret"; al.textContent = "Arrêtée depuis "+arrets[L].debut+" · "+arrets[L].cause; c.append(al); c.append(lienRedemarrage(L, arrets[L])); }
+    if (arrets[L]) { const al = document.createElement("div"); al.className = "alerteArret"; const at = document.createElement("span"); at.textContent = "Arrêtée depuis "+arrets[L].debut+" · "+arrets[L].cause;
+      const fa = document.createElement("button"); fa.type = "button"; fa.textContent = "Fausse alerte ? Annuler";
+      fa.onclick = () => { const snap = photo(); const a = lire("kit2_arrets", {}); delete a[L]; ecrire("kit2_arrets", a); rendre(); annonceLocale(snap, "Arrêt "+L+" annulé. Rien n'avait été envoyé."); };
+      al.append(at, fa); c.append(al); c.append(boutonRedemarrage(L, arrets[L])); }
+    const envA = lire("kit2_arretEnvoye", {})[L];
+    if (!arrets[L] && envA && Date.now() - envA.t < 20*60000) { const ra = document.createElement("div"); ra.className = "arretEnvoye"; const ta = document.createElement("span"); ta.textContent = "Arrêt envoyé ("+envA.e.debut+" → "+envA.fin+").";
+      const ba = document.createElement("button"); ba.type = "button"; ba.textContent = "Pas envoyé ? Remettre à l'arrêt"; ba.onclick = () => remettreArret(L); ra.append(ta, ba); c.append(ra); }
+    const ha = (j.arrets || []).filter(x => x.L === L);
+    if (ha.length) { const r2 = document.createElement("div"); r2.className = "histoArret"; const t2 = document.createElement("span"); t2.textContent = ha.length+(ha.length > 1 ? " arrêts envoyés ce poste" : " arrêt envoyé ce poste");
+      const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "Voir ›"; b2.onclick = () => ouvrirHistoArrets(L); r2.append(t2, b2); c.append(r2); }
     // pesée : seulement si une campagne est en cours (L0/1 n'a pas de campagne)
     const peutPeser = L === "L0/1" || (camp && !ferme);
     const p = document.createElement("button"); p.type = "button"; p.className = "gros" + (peutPeser ? "" : " bloque");
@@ -570,13 +935,14 @@ function rendre(){
   const tuile = (ic, txt, sous, fait, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "tuile" + (fait ? " fait" : "");
     b.innerHTML = '<span class="ic"></span><span><span class="t"></span><small></small></span>'; b.querySelector(".ic").textContent = fait ? "✓" : ic; b.querySelector(".t").textContent = txt; b.querySelector("small").textContent = sous; b.onclick = fn; return b; };
   zf.append(tuile("◎", "Cyclones / ZZ / FAM", j.cyc ? "Envoyé" : "À faire", j.cyc, ouvrirCyclones));
-  zf.append(tuile("⏻", "Fin de poste", j.fin ? "Envoyé" : "À envoyer en dernier", j.fin, ouvrirFin));
+  const tf = tuile("⏻", "Fin de poste", j.fin ? "Envoyé" : "À envoyer en dernier", j.fin, ouvrirFin); tf.classList.add("tFin"); zf.append(tf);
 }
 
+$("btnProd").onclick = ouvrirProduction;
 $("voile").addEventListener("click", e => { if (e.target.id === "voile") fermer(); });
 rendre();
 setInterval(() => { if (!$("voile").classList.contains("ouvert")) rendre(); }, 60000);
-if (!(S && S.declare && S.date===posteCourant().date && S.poste===posteCourant().poste)) ouvrirDeclaration();
+if (!posteActif()) ouvrirDeclaration();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
