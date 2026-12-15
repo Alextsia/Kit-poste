@@ -186,6 +186,18 @@
   .bandeauSauve{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--peTint);border-radius:18px;padding:12px 16px;margin-bottom:16px;color:var(--pe)}
   .bandeauSauve span{flex:1;font-size:15px}
   .bandeauSauve button{background:var(--pe);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600}
+  .totaux{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+  @media(max-width:560px){.totaux{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .totL1{background:var(--pe);color:#fff;border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:2px}
+  .totL1 span{font-size:14px;opacity:.8;font-weight:600} .totL1 b{font-size:24px;font-weight:600} .totL1 small{font-size:12px;opacity:.75}
+  .totL1.vide{background:var(--peTint);color:var(--doux)}
+  .titreDet{margin:22px 0 0;font-size:12.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--doux)}
+  .prodMois{margin-top:14px;font-size:15px}
+  .prodMois th,.prodMois td{text-align:right;white-space:nowrap}
+  .prodMois th:first-child,.prodMois td:first-child{text-align:left}
+  .prodMois td.tot{font-weight:600;color:var(--pe)}
+  .prodMois tfoot td{font-weight:600;color:var(--pe);border-top:2px solid var(--pe);border-bottom:0;padding-top:12px}
+  .fen{overflow-x:auto}
   .corrInfo{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--rougeTint);color:var(--rouge);font-size:16px}
   .pave{border:1px solid var(--trait);border-radius:22px;overflow:hidden}
   .ecran{padding:16px 20px 14px;text-align:right;background:#fbfaf7;border-bottom:1px solid var(--trait)}
@@ -807,7 +819,7 @@ function ouvrirFin(){
   const go = lienBtn("valider", "Envoyer dans le formulaire", () => {
     const tn = texteNok(), deroule = !Q.nokFin && tn ? tn+(dr.value ? "\n"+dr.value : "") : dr.value;
     return lien("fin", [[Q.qualFin, v.qf, 1], [Q.aluL2, v.a2, 1], [Q.aluL5, v.a5, 1], [Q.nokFin, tn], [Q.deroule, deroule], [Q.entretien, en.value]]);
-  }, () => { const j = J(); j.fin = true; setJ(j); sauvegarder(true); fermer(); });
+  }, () => { const j = J(); j.fin = true; setJ(j); sauvegarder(true); fermer(); ouvrirProduction("Bravo, poste terminé ! Ta production"); });
   function maj(){ const ok = ["qf","a2","a5"].every(k => v[k] !== "NOK" || nok[k]); go.classList.toggle("off", !ok); go.maj(); }
   bas(f, [go]); maj();
 }
@@ -841,46 +853,39 @@ function tableCumul(zone, r){
   });
   if (rien) tab.replaceWith(Object.assign(document.createElement("p"), {className: "sous", textContent: "Pas de pesée sur cette période."}));
 }
-function ouvrirProduction(){
-  const f = fenetre("Ma production", "Ce qui a été saisi sur cette tablette par ton équipe. Les pesées annulées sont déduites.");
-  const st = {mode: "Jour", ref: (posteActif() || posteCourant()).date};
-  const addJ = (s, n) => { const d = new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return iso(d); };
-  const lundi = s => { const d = new Date(s+"T12:00:00"); const k = (d.getDay()+6)%7; d.setDate(d.getDate()-k); return iso(d); };
-  lab(f, "Période"); choix(f, ["Jour","Semaine","Mois"], st.mode, v => { if (v) { st.mode = v; dessiner(); } });
+function ouvrirProduction(titre){
+  const f = fenetre(titre || "Ma production", "Poids entrant par poste, saisi sur cette tablette (annulations déduites).");
+  let mois = (posteActif() || posteCourant()).date.slice(0,7);
   const nav = document.createElement("div"); nav.className = "navPer"; f.append(nav);
   const zone = document.createElement("div"); f.append(zone);
-  function bornes(){
-    if (st.mode === "Jour") return [st.ref, st.ref];
-    if (st.mode === "Semaine") { const l = lundi(st.ref); return [l, addJ(l, 6)]; }
-    const d1 = st.ref.slice(0,8)+"01", d = new Date(d1+"T12:00:00"); d.setMonth(d.getMonth()+1); d.setDate(0); return [d1, iso(d)];
-  }
-  function decaler(n){ if (st.mode === "Jour") st.ref = addJ(st.ref, n); else if (st.mode === "Semaine") st.ref = addJ(st.ref, 7*n); else { const d = new Date(st.ref.slice(0,8)+"15T12:00:00"); d.setMonth(d.getMonth()+n); st.ref = iso(d); } dessiner(); }
+  const decaler = n => { const d = new Date(mois+"-15T12:00:00"); d.setMonth(d.getMonth()+n); mois = iso(d).slice(0,7); dessiner(); };
   function dessiner(){
-    const [d1, d2] = bornes(), auj = posteCourant().date;
+    const d1 = mois+"-01", fin = new Date(d1+"T12:00:00"); fin.setMonth(fin.getMonth()+1); fin.setDate(0); const d2 = iso(fin);
     nav.innerHTML = "";
-    const p = document.createElement("button"); p.type = "button"; p.textContent = "‹ Précédent"; p.onclick = () => decaler(-1);
-    const t = document.createElement("span"); t.textContent = st.mode === "Jour" ? fr(d1) : st.mode === "Semaine" ? "Semaine du "+fr(d1)+" au "+fr(d2) : new Date(d1+"T12:00:00").toLocaleDateString("fr-FR", {month:"long", year:"numeric"});
-    const n = document.createElement("button"); n.type = "button"; n.textContent = "Suivant ›"; n.onclick = () => decaler(1); if (d2 >= auj) n.className = "off";
+    const p = document.createElement("button"); p.type = "button"; p.textContent = "‹ Mois précédent"; p.onclick = () => decaler(-1);
+    const t = document.createElement("span"); t.textContent = new Date(d1+"T12:00:00").toLocaleDateString("fr-FR", {month:"long", year:"numeric"});
+    const n = document.createElement("button"); n.type = "button"; n.textContent = "Mois suivant ›"; n.onclick = () => decaler(1); if (d2 >= posteCourant().date) n.className = "off";
     nav.append(p, t, n);
     zone.innerHTML = "";
     const js = journauxEntre(d1, d2);
-    if (!js.length) { const q = document.createElement("p"); q.className = "sous"; q.style.marginTop = "18px"; q.textContent = "Aucun poste déclaré sur cette tablette pendant cette période."; zone.append(q); return; }
-    if (st.mode === "Jour") { js.forEach(x => { const h = document.createElement("div"); h.className = "prodPoste"; h.textContent = libPoste(x.poste); zone.append(h); tableCumul(zone, cumul([x])); }); return; }
-    const h = document.createElement("div"); h.className = "prodPoste"; h.textContent = "Total de la période · "+js.length+(js.length > 1 ? " postes" : " poste"); zone.append(h);
-    tableCumul(zone, cumul(js));
-    // détail par poste : entrant par ligne
-    const h2 = document.createElement("div"); h2.className = "prodPoste"; h2.textContent = "Entrant par poste (kg)"; zone.append(h2);
-    const tab = document.createElement("table"); tab.className = "prodTab"; zone.append(tab);
-    tab.innerHTML = "<thead><tr><th>Poste</th>"+LIGNES.map(L => "<th>"+L+"</th>").join("")+"</tr></thead><tbody></tbody>";
-    js.forEach(x => { const tr = document.createElement("tr"); const td0 = document.createElement("td"); td0.textContent = fr(x.date).slice(0,5)+" "+libPoste(x.poste); tr.append(td0);
-      LIGNES.forEach(L => { const v = (x.j.pesees || []).filter(p => p.L === L && p.sens !== "S").reduce((a, p) => a + p.kg, 0); const td = document.createElement("td"); td.className = "num"; td.textContent = v ? kgFmt(v) : "—"; tr.append(td); });
+    if (!js.length) { const q = document.createElement("p"); q.className = "sous"; q.style.marginTop = "18px"; q.textContent = "Aucun poste déclaré sur cette tablette ce mois-ci."; zone.append(q); return; }
+    const tab = document.createElement("table"); tab.className = "prodTab prodMois"; zone.append(tab);
+    tab.innerHTML = "<thead><tr><th>Poste</th>"+LIGNES.map(L => "<th>"+L+"</th>").join("")+"<th>Total</th></tr></thead><tbody></tbody><tfoot></tfoot>";
+    const totL = {}; let totG = 0;
+    js.forEach(x => { const tr = document.createElement("tr"); const td0 = document.createElement("td"); td0.textContent = fr(x.date).slice(0,5)+" "+libPoste(x.poste); tr.append(td0); let tp = 0;
+      LIGNES.forEach(L => { const v = (x.j.pesees || []).filter(p => p.L === L && p.sens !== "S").reduce((a, p) => a + p.kg, 0); tp += v; totL[L] = (totL[L] || 0) + v;
+        const td = document.createElement("td"); td.className = "num"; td.textContent = v ? kgFmt(v) : "—"; tr.append(td); });
+      totG += tp; const tt = document.createElement("td"); tt.className = "num tot"; tt.textContent = kgFmt(tp); tr.append(tt);
       tab.querySelector("tbody").append(tr); });
+    const tr = document.createElement("tr"); const t0 = document.createElement("td"); t0.textContent = "Total du mois"; tr.append(t0);
+    LIGNES.forEach(L => { const td = document.createElement("td"); td.className = "num"; td.textContent = kgFmt(totL[L] || 0); tr.append(td); });
+    const tg = document.createElement("td"); tg.className = "num tot"; tg.textContent = kgFmt(totG); tr.append(tg); tab.querySelector("tfoot").append(tr);
   }
   dessiner();
   const sv = document.createElement("div"); sv.className = "sauveBloc"; f.append(sv);
   const ds = lire("kit2_derniere_sauvegarde", null);
-  const ts = document.createElement("div"); ts.className = "sous"; ts.textContent = ds ? "Dernière sauvegarde : le "+fr(ds.slice(0,10))+" à "+ds.slice(11,16) : "Aucune sauvegarde de l'historique pour l'instant."; sv.append(ts);
-  const bs = document.createElement("button"); bs.type = "button"; bs.className = "valider"; bs.textContent = "Sauvegarder l'historique"; bs.onclick = () => { sauvegarder(); fermer(); };
+  const ts = document.createElement("div"); ts.className = "sous"; ts.textContent = "Sauvegarde automatique à chaque fin de poste" + (ds ? " · dernière le "+fr(ds.slice(0,10))+" à "+ds.slice(11,16) : "") + ". Les boutons ci-dessous servent seulement en cas de changement de tablette."; sv.append(ts);
+  const bs = document.createElement("button"); bs.type = "button"; bs.className = "annuler"; bs.textContent = "Sauvegarder maintenant"; bs.onclick = () => { sauvegarder(); fermer(); };
   const br = document.createElement("button"); br.type = "button"; br.className = "annuler"; br.textContent = "Restaurer une sauvegarde"; br.onclick = restaurerFichier;
   const bb = document.createElement("div"); bb.className = "bas"; bb.style.justifyContent = "flex-start"; bb.style.marginTop = "10px"; bb.append(bs, br); sv.append(bb);
   const b = document.createElement("div"); b.className = "bas"; const fe = document.createElement("button"); fe.type = "button"; fe.className = "annuler"; fe.textContent = "Fermer"; fe.onclick = fermer; b.append(fe); f.append(b);
@@ -1029,7 +1034,7 @@ function rendre(){
   const tf = tuile("⏻", "Fin de poste", j.fin ? "Envoyé" : "À envoyer en dernier", j.fin, ouvrirFin); tf.classList.add("tFin"); zf.append(tf);
 }
 
-$("btnProd").onclick = ouvrirProduction;
+$("btnProd").onclick = () => ouvrirProduction();
 $("voile").addEventListener("click", e => { if (e.target.id === "voile") fermer(); });
 rendre();
 setInterval(() => { if (!$("voile").classList.contains("ouvert")) rendre(); }, 60000);
