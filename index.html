@@ -178,6 +178,14 @@
   .okNc button.sel.ok{background:var(--ok);border-color:var(--ok);color:#fff}
   .okNc button.sel.nc{background:var(--rouge);border-color:var(--rouge);color:#fff}
   .ptD{grid-column:1/-1;font-size:16px!important;padding:10px 12px!important;border-color:#e7c3bd!important}
+  .navPer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 0;border-bottom:1px solid var(--trait)}
+  .navPer span{font-weight:600;color:var(--pe);text-align:center}
+  .navPer button{background:var(--peTint);border:0;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;color:var(--pe)}
+  .prodTab tr.totL td{font-weight:600;color:var(--pe);border-bottom:1px solid var(--trait)}
+  .sauveBloc{margin-top:24px;padding-top:14px;border-top:1px solid var(--trait)}
+  .bandeauSauve{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--peTint);border-radius:18px;padding:12px 16px;margin-bottom:16px;color:var(--pe)}
+  .bandeauSauve span{flex:1;font-size:15px}
+  .bandeauSauve button{background:var(--pe);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600}
   .corrInfo{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--rougeTint);color:var(--rouge);font-size:16px}
   .pave{border:1px solid var(--trait);border-radius:22px;overflow:hidden}
   .ecran{padding:16px 20px 14px;text-align:right;background:#fbfaf7;border-bottom:1px solid var(--trait)}
@@ -449,6 +457,7 @@ function ouvrirDeclaration(){
     if (S && S.declare && !(S.date === d.date && S.poste === d.poste) && !J().fin) { const nc = lire("kit2_nonclos", []); nc.push({date:S.date, poste:S.poste, equipe:S.equipe, ce:S.ce}); ecrire("kit2_nonclos", nc); }
     if (!(S && S.date === d.date && S.poste === d.poste)) ecrire("kit2_arrets", {});
     S = Object.assign({}, d, {declare:true, heure: maintenant()}); delete S.eqManuel; ecrire("kit2_session", S);
+    { const ds = lire("kit2_derniere_sauvegarde", null); if (!ds || Date.now() - new Date(ds).getTime() > 20*3600000) sauvegarder(true); }
     const j = J(); j.debut = true; setJ(j); fermer();
   });
   bas(f, [go]);
@@ -461,10 +470,14 @@ function ouvrirDeclaration(){
 
 /* ================= 2. Pesée ================= */
 const campActuelle = L => { if (L === "L0/1") return "L0/1"; const c = lire("kit2_campagnes", {})[L]; return c ? c.nom : ""; };
+// Expression saisie au pavé : termes séparés par « + », facteurs par « x » (ex. 650x12+4000)
 const termes = v => String(v||"").split("+").filter(x => x !== "" && x !== "-");
-const totalExpr = v => termes(v).reduce((a,x) => a + (parseFloat(x)||0), 0);
+const produit = t => t.split("x").filter(x => x !== "" && x !== "-").reduce((a, x) => a * (parseFloat(x) || 0), 1);
+const totalExpr = v => termes(v).reduce((a, t) => a + produit(t), 0);
+const enCours = v => /[+x]$/.test(String(v||""));          // expression pas terminée
+const pourEnvoi = v => termes(v).map(t => String(Math.round(produit(t)*1000)/1000)).join("+"); // le formulaire reçoit des kg additionnés
 const kgFmt = n => (n<0 ? "− " : "") + Math.abs(n).toLocaleString("fr-FR");
-// Pavé numérique (le clavier Android en mode chiffres n'a ni + ni −)
+// Pavé numérique (le clavier Android en mode chiffres n'a ni +, ni ×, ni −)
 function pave(f, init, onChange){
   let v = init || "";
   const box = document.createElement("div"); box.className = "pave";
@@ -472,23 +485,27 @@ function pave(f, init, onChange){
   const ex = document.createElement("div"); ex.className = "expr"; const tot = document.createElement("div"); tot.className = "tot";
   ecran.append(ex, tot); box.append(ecran);
   const g = document.createElement("div"); g.className = "touches"; box.append(g);
+  const fmtTerme = t => t.split("x").map(x => x === "" ? "" : kgFmt(parseFloat(x)||0)).join(" × ");
   const maj = () => {
-    const t = termes(v);
-    ex.textContent = t.length > 1 || v.endsWith("+") ? t.map(x => kgFmt(parseFloat(x)||0)).join("  +  ") + (v.endsWith("+") ? "  +" : "") : "";
-    const n = totalExpr(v); tot.innerHTML = ""; const b = document.createElement("b"); b.textContent = v ? kgFmt(n) : "0"; tot.append(b, document.createTextNode(" kg"));
+    const t = termes(v), complexe = t.length > 1 || /x/.test(v) || enCours(v);
+    ex.textContent = complexe ? t.map(fmtTerme).join("  +  ") + (v.endsWith("+") ? "  +" : "") + (v.endsWith("x") ? "" : "") : "";
+    const n = enCours(v) ? totalExpr(v.slice(0,-1)) : totalExpr(v);
+    tot.innerHTML = ""; const b = document.createElement("b"); b.textContent = v ? kgFmt(n) : "0"; tot.append(b, document.createTextNode(" kg"));
     ecran.classList.toggle("negatif", n < 0); onChange(v, n);
   };
   const touche = (lib, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = lib; if (cls) b.className = cls; b.onclick = () => { fn(); maj(); }; g.append(b); };
-  const dernier = () => { const t = v.split("+"); return t[t.length-1]; };
-  ["7","8","9"].forEach(c => touche(c, "", () => { if (dernier().replace("-","").length < 6) v += c; }));
+  const dernier = () => v.split(/[+x]/).pop();
+  const chiffre = c => () => { if (dernier().replace("-","").length < 6) v += c; };
+  ["7","8","9"].forEach(c => touche(c, "", chiffre(c)));
   touche("⌫", "fn", () => { v = v.slice(0,-1); });
-  ["4","5","6"].forEach(c => touche(c, "", () => { if (dernier().replace("-","").length < 6) v += c; }));
-  touche("+", "fn", () => { if (v && !v.endsWith("+") && !v.endsWith("-")) v += "+"; });
-  ["1","2","3"].forEach(c => touche(c, "", () => { if (dernier().replace("-","").length < 6) v += c; }));
-  touche("±", "fn", () => { const t = v.split("+"); let d = t.pop(); d = d.startsWith("-") ? d.slice(1) : "-"+d; t.push(d); v = t.join("+"); });
+  ["4","5","6"].forEach(c => touche(c, "", chiffre(c)));
+  touche("+", "fn", () => { if (v && !enCours(v) && !v.endsWith("-")) v += "+"; });
+  ["1","2","3"].forEach(c => touche(c, "", chiffre(c)));
+  touche("×", "fn", () => { if (v && !enCours(v) && !v.endsWith("-")) v += "x"; });
   touche("0", "", () => { if (dernier().replace("-","").length < 6 && dernier().replace("-","") !== "") v += "0"; });
   touche("000", "", () => { if (dernier().replace("-","").length < 4 && dernier().replace("-","") !== "") v += "000"; });
-  touche("Effacer", "fn large", () => { v = ""; });
+  touche("±", "fn", () => { const i = Math.max(v.lastIndexOf("+"), v.lastIndexOf("x")); const tete = v.slice(0, i+1); let d = v.slice(i+1); d = d.startsWith("-") ? d.slice(1) : "-"+d; v = tete + d; });
+  touche("Effacer", "fn", () => { v = ""; });
   maj(); return box;
 }
 /* Campagne Net X : le passant est X ; campagne Tir X : l'éjecté est X */
@@ -504,7 +521,7 @@ function ouvrirPesee(L, corr){
   const items = corr ? [{sens: corr.sens, sortie: corr.sens === "S" ? sorties.find(x => x.nom === corr.type) : null, v: "-"+corr.kg, n: -corr.kg, txt:{}}] : [neuf(L === "L0/1" ? "E" : null)];
   let act = 0, ajOuvert = false;
   const cibleDe = it => it.sens === "E" ? ENTRANT[L] : it.sortie;
-  const complet = it => { const c = cibleDe(it); return !!(c && it.n && !it.v.endsWith("+") && (corr || !c.oblig || (it.txt[c.id[1]]||"").trim())); };
+  const complet = it => { const c = cibleDe(it); return !!(c && it.n && !enCours(it.v) && (corr || !c.oblig || (it.txt[c.id[1]]||"").trim())); };
   const memo = (lire("kit2_campagnes", {})[L] || {}).memo || {};
   const preRemplir = it => { const c = cibleDe(it); if (!c || !c.memo || corr) return; [c.alv, c.id && c.id[1]].filter(Boolean).forEach(id => { if (it.txt[id] === undefined && memo[id]) it.txt[id] = memo[id]; }); };
   const vide = it => !it.n && !it.v;
@@ -537,7 +554,6 @@ function ouvrirPesee(L, corr){
     if (it.sens === "S" && !corr) {
       lab(zone, "Quelle sortie ?");
       choix(zone, sorties.map(x => x.nom), it.sortie && it.sortie.nom, n => { it.sortie = sorties.find(x => x.nom === n) || null; it.txt = {}; dessiner(); }, nm => libSortie(L, nm));
-      const ai = aideSortie(L); if (ai) { const r = document.createElement("div"); r.className = "aideSortie"; r.textContent = ai; zone.append(r); }
     }
     const cible = cibleDe(it); preRemplir(it);
     if (cible && !corr && L !== "L0/1") { const r = document.createElement("div"); r.className = "choisi"; r.textContent = it.sens === "E" ? "Tu saisis : le poids ENTRANT de "+L : "Tu saisis : la sortie "+libSortie(L, cible.nom).toUpperCase()+" de "+L; zone.append(r); }
@@ -550,7 +566,7 @@ function ouvrirPesee(L, corr){
       }
       lab(zone, it.sens === "E" ? (L === "L0/1" ? "Poids mis en trémie" : "Poids entrant") : "Poids "+cible.nom);
       zone.append(pave(zone, it.v, (v, n) => { it.v = v; it.n = n; recap(); etat(); majAjout(); }));
-      if (!corr) { const r = document.createElement("div"); r.className = "astuce"; r.textContent = "Plusieurs godets ou big-bags : tape chaque poids séparé par « + »."; zone.append(r); }
+      if (!corr) { const r = document.createElement("div"); r.className = "astuce"; r.textContent = "Godets : poids d'un godet × nombre de godets (ex. 650 × 12). Plusieurs pesées : séparées par « + »."; zone.append(r); }
     }
     // ajouter un autre poids dans le même envoi
     aj = document.createElement("div"); aj.className = "ajouts"; zone.append(aj);
@@ -578,7 +594,7 @@ function ouvrirPesee(L, corr){
     const parId = {};
     const ajoute = (id, val) => { if (!val) return; parId[id] = parId[id] ? parId[id]+"+"+val : val; };
     const txts = {};
-    ok.forEach(it => { ajoute(cibleDe(it).kg, it.v); Object.keys(it.txt).forEach(id => { if (it.txt[id]) txts[id] = txts[id] ? txts[id]+" + "+it.txt[id] : it.txt[id]; }); });
+    ok.forEach(it => { ajoute(cibleDe(it).kg, pourEnvoi(it.v)); Object.keys(it.txt).forEach(id => { if (it.txt[id]) txts[id] = txts[id] ? txts[id]+" + "+it.txt[id] : it.txt[id]; }); });
     const ch = [[Q.ligneTonnage, L, 1]]; Object.keys(parId).forEach(id => ch.push([id, parId[id]])); Object.keys(txts).forEach(id => ch.push([id, txts[id]]));
     return lien("tonnage", ch);
   }, () => {
@@ -791,45 +807,120 @@ function ouvrirFin(){
   const go = lienBtn("valider", "Envoyer dans le formulaire", () => {
     const tn = texteNok(), deroule = !Q.nokFin && tn ? tn+(dr.value ? "\n"+dr.value : "") : dr.value;
     return lien("fin", [[Q.qualFin, v.qf, 1], [Q.aluL2, v.a2, 1], [Q.aluL5, v.a5, 1], [Q.nokFin, tn], [Q.deroule, deroule], [Q.entretien, en.value]]);
-  }, () => { const j = J(); j.fin = true; setJ(j); fermer(); });
+  }, () => { const j = J(); j.fin = true; setJ(j); sauvegarder(true); fermer(); });
   function maj(){ const ok = ["qf","a2","a5"].every(k => v[k] !== "NOK" || nok[k]); go.classList.toggle("off", !ok); go.maj(); }
   bas(f, [go]); maj();
 }
 
 /* ================= Ma production (journaux gardés sur cette tablette) ================= */
+/* Journaux des postes déclarés sur cette tablette, entre deux dates de production (incluses) */
+function journauxEntre(d1, d2){
+  const ks = []; try { for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); } catch(e) { Object.keys(mem).forEach(k => ks.push(k)); }
+  const ordre = ["Matin","Jour (week-end)","Midi","Nuit"];
+  return ks.filter(k => k.startsWith("kit2_j_")).map(k => { const m = k.match(/^kit2_j_(\d{4}-\d{2}-\d{2})_(.+)$/); return m ? {k, date: m[1], poste: m[2]} : null; })
+    .filter(x => x && x.date >= d1 && x.date <= d2 && lire(x.k, {}).debut)
+    .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : ordre.indexOf(a.poste) - ordre.indexOf(b.poste))
+    .map(x => Object.assign(x, {j: lire(x.k, {pesees:[]})}));
+}
+function cumul(journaux){ // par ligne et par campagne : entrant + sortants
+  const r = {};
+  journaux.forEach(x => (x.j.pesees || []).forEach(p => {
+    const L = p.L, cn = L === "L0/1" ? "Trémie" : (p.camp || "—"); r[L] = r[L] || {}; const c = r[L][cn] = r[L][cn] || {ent: 0, sor: {}};
+    if (p.sens === "S") c.sor[p.type] = (c.sor[p.type] || 0) + p.kg; else c.ent += p.kg;
+  }));
+  return r;
+}
+function tableCumul(zone, r){
+  const tab = document.createElement("table"); tab.className = "prodTab"; zone.append(tab);
+  tab.innerHTML = "<thead><tr><th>Ligne</th><th>Campagne</th><th>Entrant</th><th>Sortants</th></tr></thead><tbody></tbody>";
+  const tb = tab.querySelector("tbody"); let rien = true;
+  LIGNES.forEach(L => { if (!r[L]) return; rien = false; let totL = 0;
+    Object.keys(r[L]).forEach(cn => { const c = r[L][cn]; totL += c.ent; const tr = document.createElement("tr");
+      [L, cn, kgFmt(c.ent)+" kg", Object.keys(c.sor).map(t => t+" "+kgFmt(c.sor[t])+" kg").join(" · ") || "—"].forEach((v, n) => { const td = document.createElement("td"); td.textContent = v; if (n === 2) td.className = "num"; tr.append(td); }); tb.append(tr); });
+    if (Object.keys(r[L]).length > 1) { const tr = document.createElement("tr"); tr.className = "totL"; ["", "Total "+L, kgFmt(totL)+" kg", ""].forEach((v, n) => { const td = document.createElement("td"); td.textContent = v; if (n === 2) td.className = "num"; tr.append(td); }); tb.append(tr); }
+  });
+  if (rien) tab.replaceWith(Object.assign(document.createElement("p"), {className: "sous", textContent: "Pas de pesée sur cette période."}));
+}
 function ouvrirProduction(){
-  const f = fenetre("Ma production", "Ce qui a été saisi sur cette tablette. Les pesées annulées sont déduites.");
-  const g = document.createElement("div"); g.className = "champs"; f.append(g);
-  const dj = champ(g, "Jour de production", (posteActif() || posteCourant()).date, {type:"date"}); dj.max = posteCourant().date;
+  const f = fenetre("Ma production", "Ce qui a été saisi sur cette tablette par ton équipe. Les pesées annulées sont déduites.");
+  const st = {mode: "Jour", ref: (posteActif() || posteCourant()).date};
+  const addJ = (s, n) => { const d = new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return iso(d); };
+  const lundi = s => { const d = new Date(s+"T12:00:00"); const k = (d.getDay()+6)%7; d.setDate(d.getDate()-k); return iso(d); };
+  lab(f, "Période"); choix(f, ["Jour","Semaine","Mois"], st.mode, v => { if (v) { st.mode = v; dessiner(); } });
+  const nav = document.createElement("div"); nav.className = "navPer"; f.append(nav);
   const zone = document.createElement("div"); f.append(zone);
-  const dessiner = () => {
+  function bornes(){
+    if (st.mode === "Jour") return [st.ref, st.ref];
+    if (st.mode === "Semaine") { const l = lundi(st.ref); return [l, addJ(l, 6)]; }
+    const d1 = st.ref.slice(0,8)+"01", d = new Date(d1+"T12:00:00"); d.setMonth(d.getMonth()+1); d.setDate(0); return [d1, iso(d)];
+  }
+  function decaler(n){ if (st.mode === "Jour") st.ref = addJ(st.ref, n); else if (st.mode === "Semaine") st.ref = addJ(st.ref, 7*n); else { const d = new Date(st.ref.slice(0,8)+"15T12:00:00"); d.setMonth(d.getMonth()+n); st.ref = iso(d); } dessiner(); }
+  function dessiner(){
+    const [d1, d2] = bornes(), auj = posteCourant().date;
+    nav.innerHTML = "";
+    const p = document.createElement("button"); p.type = "button"; p.textContent = "‹ Précédent"; p.onclick = () => decaler(-1);
+    const t = document.createElement("span"); t.textContent = st.mode === "Jour" ? fr(d1) : st.mode === "Semaine" ? "Semaine du "+fr(d1)+" au "+fr(d2) : new Date(d1+"T12:00:00").toLocaleDateString("fr-FR", {month:"long", year:"numeric"});
+    const n = document.createElement("button"); n.type = "button"; n.textContent = "Suivant ›"; n.onclick = () => decaler(1); if (d2 >= auj) n.className = "off";
+    nav.append(p, t, n);
     zone.innerHTML = "";
-    const cles = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("kit2_j_"+dj.value+"_")) cles.push(k); } } catch(e) { Object.keys(mem).filter(k => k.startsWith("kit2_j_"+dj.value+"_")).forEach(k => cles.push(k)); }
-    for (let i = cles.length-1; i >= 0; i--) { if (!lire(cles[i], {}).debut) cles.splice(i, 1); }
-    const ordre = ["Matin","Jour (week-end)","Midi","Nuit"]; cles.sort((a,b) => ordre.indexOf(a.split("_").pop()) - ordre.indexOf(b.split("_").pop()));
-    if (!cles.length) { const p = document.createElement("p"); p.className = "sous"; p.style.marginTop = "18px"; p.textContent = "Aucun poste déclaré ce jour-là sur cette tablette."; zone.append(p); return; }
-    cles.forEach(k => {
-      const j = lire(k, {pesees:[]}), poste = k.split("_").pop();
-      const h = document.createElement("div"); h.className = "prodPoste"; h.textContent = libPoste(poste); zone.append(h);
-      const tab = document.createElement("table"); tab.className = "prodTab"; zone.append(tab);
-      tab.innerHTML = "<thead><tr><th>Ligne</th><th>Campagne</th><th>Entrant</th><th>Sortants</th></tr></thead><tbody></tbody>";
-      const tb = tab.querySelector("tbody"); let rien = true;
-      LIGNES.forEach(L => {
-        const ps = (j.pesees || []).filter(x => x.L === L); if (!ps.length) return; rien = false;
-        [...new Set(ps.map(x => x.camp || ""))].forEach(cn => {
-          const lot = ps.filter(x => (x.camp || "") === cn);
-          const ent = lot.filter(x => x.sens !== "S").reduce((a,x) => a+x.kg, 0);
-          const sor = {}; lot.filter(x => x.sens === "S").forEach(x => sor[x.type] = (sor[x.type]||0) + x.kg);
-          const tr = document.createElement("tr");
-          [L, L === "L0/1" ? "Trémie" : (cn || "—"), kgFmt(ent)+" kg", Object.keys(sor).map(t => t+" "+kgFmt(sor[t])+" kg").join(" · ") || "—"].forEach((v, n) => { const td = document.createElement("td"); td.textContent = v; if (n === 2) td.className = "num"; tr.append(td); });
-          tb.append(tr);
-        });
-      });
-      if (rien) tab.replaceWith(Object.assign(document.createElement("p"), {className: "sous", textContent: "Pas de pesée sur ce poste."}));
-    });
-  };
-  dj.onchange = dessiner; dessiner();
+    const js = journauxEntre(d1, d2);
+    if (!js.length) { const q = document.createElement("p"); q.className = "sous"; q.style.marginTop = "18px"; q.textContent = "Aucun poste déclaré sur cette tablette pendant cette période."; zone.append(q); return; }
+    if (st.mode === "Jour") { js.forEach(x => { const h = document.createElement("div"); h.className = "prodPoste"; h.textContent = libPoste(x.poste); zone.append(h); tableCumul(zone, cumul([x])); }); return; }
+    const h = document.createElement("div"); h.className = "prodPoste"; h.textContent = "Total de la période · "+js.length+(js.length > 1 ? " postes" : " poste"); zone.append(h);
+    tableCumul(zone, cumul(js));
+    // détail par poste : entrant par ligne
+    const h2 = document.createElement("div"); h2.className = "prodPoste"; h2.textContent = "Entrant par poste (kg)"; zone.append(h2);
+    const tab = document.createElement("table"); tab.className = "prodTab"; zone.append(tab);
+    tab.innerHTML = "<thead><tr><th>Poste</th>"+LIGNES.map(L => "<th>"+L+"</th>").join("")+"</tr></thead><tbody></tbody>";
+    js.forEach(x => { const tr = document.createElement("tr"); const td0 = document.createElement("td"); td0.textContent = fr(x.date).slice(0,5)+" "+libPoste(x.poste); tr.append(td0);
+      LIGNES.forEach(L => { const v = (x.j.pesees || []).filter(p => p.L === L && p.sens !== "S").reduce((a, p) => a + p.kg, 0); const td = document.createElement("td"); td.className = "num"; td.textContent = v ? kgFmt(v) : "—"; tr.append(td); });
+      tab.querySelector("tbody").append(tr); });
+  }
+  dessiner();
+  const sv = document.createElement("div"); sv.className = "sauveBloc"; f.append(sv);
+  const ds = lire("kit2_derniere_sauvegarde", null);
+  const ts = document.createElement("div"); ts.className = "sous"; ts.textContent = ds ? "Dernière sauvegarde : le "+fr(ds.slice(0,10))+" à "+ds.slice(11,16) : "Aucune sauvegarde de l'historique pour l'instant."; sv.append(ts);
+  const bs = document.createElement("button"); bs.type = "button"; bs.className = "valider"; bs.textContent = "Sauvegarder l'historique"; bs.onclick = () => { sauvegarder(); fermer(); };
+  const br = document.createElement("button"); br.type = "button"; br.className = "annuler"; br.textContent = "Restaurer une sauvegarde"; br.onclick = restaurerFichier;
+  const bb = document.createElement("div"); bb.className = "bas"; bb.style.justifyContent = "flex-start"; bb.style.marginTop = "10px"; bb.append(bs, br); sv.append(bb);
   const b = document.createElement("div"); b.className = "bas"; const fe = document.createElement("button"); fe.type = "button"; fe.className = "annuler"; fe.textContent = "Fermer"; fe.onclick = fermer; b.append(fe); f.append(b);
+}
+
+/* ================= Sauvegarde / restauration de l'historique (fichier sur la tablette) ================= */
+function sauvegarder(auto){
+  const o = photo(); delete o.kit2_attente;
+  const maintenantIso = new Date(Date.now()).toISOString();
+  const data = {app: "KIT Cahier de poste", version: 1, equipe: S && S.equipe, cree: maintenantIso, donnees: o};
+  const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "KIT_sauvegarde_equipe-"+((S && S.equipe) || "x").replace(/\W+/g,"")+"_"+maintenantIso.slice(0,10)+".json";
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  ecrire("kit2_derniere_sauvegarde", new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString());
+  if (!auto) annonceLocale(photo(), "Sauvegarde enregistrée dans « Téléchargements » de la tablette.");
+}
+function restaurerFichier(){
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+  inp.onchange = () => { const fi = inp.files[0]; if (!fi) return; const r = new FileReader();
+    r.onload = () => { let d; try { d = JSON.parse(r.result); } catch(e) { d = null; }
+      if (!d || d.app !== "KIT Cahier de poste" || !d.donnees) { annonceLocale(photo(), "Ce fichier n'est pas une sauvegarde KIT."); return; }
+      const snap = photo();
+      // on ajoute l'historique sauvegardé sans écraser les postes déjà présents sur cette tablette
+      Object.keys(d.donnees).forEach(k => { let existe = false; try { existe = localStorage.getItem(k) !== null; } catch(e) { existe = k in mem; }
+        if (k.startsWith("kit2_j_") ? !existe : (!existe && k !== "kit2_attente")) { try { localStorage.setItem(k, d.donnees[k]); } catch(e) { mem[k] = JSON.parse(d.donnees[k]); } } });
+      S = lire("kit2_session", null); fermer(); annonceLocale(snap, "Historique restauré (sauvegarde du "+fr(String(d.cree).slice(0,10))+").");
+    }; r.readAsText(fi); };
+  inp.click();
+}
+function rappelSauvegarde(){
+  let z = document.getElementById("rappelSauve"); if (!z) { z = document.createElement("div"); z.id = "rappelSauve"; $("attente").after(z); }
+  z.innerHTML = ""; if (!posteActif()) return;
+  const ds = lire("kit2_derniere_sauvegarde", null), nbJ = ds ? (Date.now() - new Date(ds).getTime())/86400000 : 99;
+  const aDesDonnees = Object.keys(photo()).some(k => k.startsWith("kit2_j_"));
+  if (nbJ < 7 || !aDesDonnees) return;
+  const b = document.createElement("div"); b.className = "bandeauSauve";
+  const t = document.createElement("span"); t.textContent = ds ? "Dernière sauvegarde de l'historique il y a "+Math.floor(nbJ)+" jours." : "L'historique de production n'a jamais été sauvegardé.";
+  const a = document.createElement("button"); a.type = "button"; a.textContent = "Sauvegarder maintenant"; a.onclick = () => { sauvegarder(); rendre(); };
+  b.append(t, a); z.append(b);
 }
 function rendreAttente(){
   const z = $("attente"); z.innerHTML = ""; const q = lire("kit2_attente", []); if (!q.length) return;
