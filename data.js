@@ -1,0 +1,285 @@
+/* KIT Cahier de poste — données partagées entre tablettes (SharePoint via Microsoft Graph).
+   Sans connexion SharePoint, l'appli marche en « mode démo » : tout reste sur la tablette.
+   Listes SharePoint (créées par le bouton « Préparer SharePoint » de l'écran de configuration) :
+   - KIT_Saisies   : le journal de tout ce qui est saisi (une ligne = une pesée, un arrêt, une campagne…)
+   - KIT_Etat      : l'état en direct (campagne et arrêt en cours par ligne, poste en cours par équipe)
+   - KIT_Campagnes : le référentiel des campagnes autorisées (Ligne / Matiere / Granulo / Actif)
+   - KIT_Config    : réglages (code administrateur) */
+(function(){
+const CONFIG = {
+  clientId: "b6ef393c-14b3-4776-b770-de622bb7cffa",
+  tenant: "18653e51-33ba-4252-ab24-0270cfd68c35",
+  host: "cyclaman.sharepoint.com",
+  sitePath: "/sites/KitProduction",
+  redirect: location.origin + location.pathname.replace(/[^/]*$/, ""),
+  scopes: ["Sites.ReadWrite.All", "User.Read"],
+  // Planning de production (lu tel quel, jamais modifié)
+  planning: { lien: "https://cyclaman.sharepoint.com/:x:/r/sites/Production/_layouts/15/Doc.aspx?sourcedoc=%7B5B696BD8-F99F-4EBB-91DB-EAB17B99D5EF%7D&file=Planning%20prod%202026.xlsx&action=default&mobileredirect=true",
+              sitePath: "/sites/Production", fichier: "Planning prod 2026.xlsx", feuille: "Planning L3L5Auto A valider" }
+};
+const L_SAISIES = "KIT_Saisies", L_ETAT = "KIT_Etat", L_CAMP = "KIT_Campagnes", L_CONFIG = "KIT_Config";
+const TEXTES = ["DatePoste","Poste","Equipe","CE","Ligne","Campagne","Matiere","Granulo","Passage","Sur","Alveole","Heure","HeureFin","Flux","Benne","Cause","Engin","Conducteur","Resultat","Tablette","Supprime","Groupe","Cle","Expression"];
+const NOMBRES = ["Poids"];
+const LONGS = ["Description","Points","Donnees"];
+const COLONNES = {
+  [L_SAISIES]: [...TEXTES.map(n => ({name:n, text:{}})), ...NOMBRES.map(n => ({name:n, number:{decimalPlaces:"automatic"}})), ...LONGS.map(n => ({name:n, text:{allowMultipleLines:true, linesForEditing:6}}))],
+  [L_ETAT]: [{name:"Valeur", text:{allowMultipleLines:true}}],
+  [L_CAMP]: [{name:"Matiere", text:{}}, {name:"Granulo", text:{}}, {name:"Actif", text:{}}, {name:"Sortants", text:{allowMultipleLines:true}}, {name:"Entrants", text:{allowMultipleLines:true}}],
+  [L_CONFIG]: [{name:"Valeur", text:{allowMultipleLines:true}}]
+};
+
+/* ---------- mémoire locale ---------- */
+const mem = {};
+const lire = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e) { return (k in mem) ? mem[k] : d; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) { mem[k] = v; } };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+let items = lire("kd_items", {});      // cle -> {cle, id?, f:{…}, cree}
+let etat = lire("kd_etat", {});        // cle -> {v, id?}
+let file = lire("kd_file", []);        // opérations à envoyer
+let ref = lire("kd_ref", null);        // référentiel campagnes [{Ligne, Matiere, Granulo, Actif}]
+let conf = lire("kd_conf", {});        // KIT_Config
+let derniereSync = lire("kd_sync", null);
+const sauver = () => { ecrire("kd_items", items); ecrire("kd_etat", etat); ecrire("kd_file", file); ecrire("kd_sync", derniereSync); };
+
+const ecouteurs = [];
+const prevenir = () => ecouteurs.forEach(f => { try { f(); } catch(e) { console.error(e); } });
+let statut = {connecte: false, enLigne: navigator.onLine, attente: file.length, erreur: "", compte: ""};
+const majStatut = o => { Object.assign(statut, o, {attente: file.length}); prevenir(); };
+
+/* ---------- connexion Microsoft ---------- */
+let app = null, compte = null;
+const modeTest = () => !!lire("kd_test_token", null);
+async function init(){
+  if (modeTest()) { statut.connecte = true; statut.compte = "test"; return; }
+  if (app) return;
+  if (!window.msal) return;
+  app = new msal.PublicClientApplication({ auth: { clientId: CONFIG.clientId, authority: "https://login.microsoftonline.com/" + CONFIG.tenant, redirectUri: CONFIG.redirect, navigateToLoginRequestUrl: false }, cache: { cacheLocation: "localStorage" } });
+  await app.initialize();
+  const r = await app.handleRedirectPromise().catch(e => { statut.erreur = e.message; return null; });
+  if (r && r.account) app.setActiveAccount(r.account);
+  compte = app.getActiveAccount() || app.getAllAccounts()[0] || null;
+  if (compte) { app.setActiveAccount(compte); statut.connecte = true; statut.compte = compte.username; }
+}
+async function connecter(){ await init(); if (app) await app.loginRedirect({ scopes: CONFIG.scopes, prompt: "select_account" }); }
+async function deconnecter(){ await init(); if (app && compte) await app.logoutRedirect({ account: compte }); }
+async function jeton(){
+  if (modeTest()) return lire("kd_test_token", "");
+  await init();
+  if (!compte) throw Object.assign(new Error("Tablette non connectée à SharePoint"), {code:"connexion"});
+  try { return (await app.acquireTokenSilent({ scopes: CONFIG.scopes, account: compte })).accessToken; }
+  catch(e) { if (e instanceof msal.InteractionRequiredAuthError) await app.acquireTokenRedirect({ scopes: CONFIG.scopes, account: compte }); throw e; }
+}
+async function graph(methode, chemin, corps, entetes){
+  const t = await jeton();
+  const url = chemin.startsWith("http") ? chemin : "https://graph.microsoft.com/v1.0" + chemin;
+  const r = await fetch(url, { method: methode, headers: Object.assign({ Authorization: "Bearer " + t, "Content-Type": "application/json" }, entetes || {}), body: corps ? JSON.stringify(corps) : undefined });
+  if (!r.ok) { const txt = await r.text(); throw Object.assign(new Error("SharePoint " + r.status + " : " + txt.slice(0, 200)), {status: r.status}); }
+  return r.status === 204 ? null : r.json();
+}
+let siteId = null; const listes = {};
+async function site(){ if (!siteId) siteId = (await graph("GET", "/sites/" + CONFIG.host + ":" + CONFIG.sitePath + "?$select=id")).id; return siteId; }
+async function liste(nom, creer){
+  if (listes[nom]) return listes[nom];
+  const s = await site();
+  const r = await graph("GET", "/sites/" + s + "/lists?$filter=displayName eq '" + nom + "'&$select=id");
+  if (r.value.length) return listes[nom] = r.value[0].id;
+  if (!creer) throw Object.assign(new Error("Liste " + nom + " absente : faites « Préparer SharePoint »"), {code:"liste"});
+  const c = await graph("POST", "/sites/" + s + "/lists", { displayName: nom, columns: COLONNES[nom], list: { template: "genericList" } });
+  return listes[nom] = c.id;
+}
+async function toutLire(nom, filtre){
+  const s = await site(), l = await liste(nom);
+  let url = "/sites/" + s + "/lists/" + l + "/items?$expand=fields&$top=999" + (filtre ? "&$filter=" + encodeURIComponent(filtre) : "");
+  const out = [];
+  while (url) { const r = await graph("GET", url, null, { Prefer: "HonorNonIndexedQueriesWarningMayFailRandomly" }); out.push(...r.value); url = r["@odata.nextLink"] || null; }
+  return out;
+}
+const propre = f => { const o = {}; Object.keys(f).forEach(k => { const v = f[k]; if (v !== undefined && v !== null && v !== "") o[k] = typeof v === "number" ? v : String(v); }); return o; };
+
+/* ---------- préparation (admin) ---------- */
+async function preparer(progres){
+  const p = m => progres && progres(m);
+  for (const n of [L_SAISIES, L_ETAT, L_CAMP, L_CONFIG]) { await liste(n, true); p("Liste " + n + " prête"); }
+  // colonnes manquantes (si la liste existait déjà)
+  const s = await site();
+  for (const n of [L_SAISIES, L_ETAT, L_CAMP, L_CONFIG]) {
+    const cols = (await graph("GET", "/sites/" + s + "/lists/" + listes[n] + "/columns?$select=name")).value.map(c => c.name);
+    for (const c of COLONNES[n]) if (!cols.includes(c.name)) { await graph("POST", "/sites/" + s + "/lists/" + listes[n] + "/columns", c); p("Colonne " + c.name + " ajoutée"); }
+  }
+  const camp = await toutLire(L_CAMP);
+  if (!camp.length) {
+    const lignes = window.KIT_REF_INITIAL || [];
+    let i = 0;
+    for (const r of lignes) { await graph("POST", "/sites/" + s + "/lists/" + listes[L_CAMP] + "/items", { fields: { Title: r.Ligne, Matiere: r.Matiere, Granulo: r.Granulo, Actif: "oui", Sortants: r.Sortants || "", Entrants: r.Entrants || "" } }); if (++i % 20 === 0) p(i + " campagnes ajoutées au référentiel"); }
+    p(lignes.length + " campagnes dans le référentiel");
+  } else p("Référentiel déjà rempli (" + camp.length + " lignes) : rien changé");
+  await chargerRef(); p("Terminé");
+}
+
+/* Aligne KIT_Campagnes sur le référentiel du fichier ref.js : ajoute ce qui manque, met « Actif = non » sur le reste. */
+async function alignerRef(progres){
+  const p = m => progres && progres(m), s = await site(), lid = await liste(L_CAMP);
+  const cle = r => r.Ligne + "|" + r.Matiere + "|" + r.Granulo, voulu = new Set((window.KIT_REF_INITIAL || []).map(cle));
+  const exist = await toutLire(L_CAMP), vus = new Set(), parCle = {}; let off = 0, on = 0, add = 0, so = 0;
+  (window.KIT_REF_INITIAL || []).forEach(r => parCle[cle(r)] = r);
+  for (const x of exist) { const r = {Ligne: x.fields.Title, Matiere: x.fields.Matiere, Granulo: x.fields.Granulo || ""}; const k = cle(r); vus.add(k);
+    const actif = voulu.has(k) ? "oui" : "non"; const modele = parCle[k]; const maj = {};
+    if ((x.fields.Actif || "oui") !== actif) { maj.Actif = actif; actif === "oui" ? on++ : off++; }
+    if (modele && modele.Sortants && !x.fields.Sortants) { maj.Sortants = modele.Sortants; so++; }
+    if (modele && modele.Entrants && !x.fields.Entrants) maj.Entrants = modele.Entrants;
+    if (Object.keys(maj).length) await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + x.id + "/fields", maj); }
+  for (const r of (window.KIT_REF_INITIAL || [])) if (!vus.has(cle(r))) { await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields: { Title: r.Ligne, Matiere: r.Matiere, Granulo: r.Granulo, Actif: "oui", Sortants: r.Sortants || "", Entrants: r.Entrants || "" } }); add++; }
+  p(add + " ajoutées · " + off + " désactivées · " + on + " réactivées · sortants complétés sur " + so); await chargerRef(); p("Terminé");
+}
+
+/* ---------- lecture ---------- */
+async function chargerRef(){
+  try {
+    const r = await toutLire(L_CAMP);
+    ref = r.map(x => ({ Ligne: x.fields.Title, Matiere: x.fields.Matiere, Granulo: x.fields.Granulo || "", Actif: (x.fields.Actif || "oui").toLowerCase(), Sortants: x.fields.Sortants || "", Entrants: x.fields.Entrants || "" }));
+    ecrire("kd_ref", ref);
+    const c = await toutLire(L_CONFIG); conf = {}; c.forEach(x => conf[x.fields.Title] = { v: x.fields.Valeur, id: x.id }); ecrire("kd_conf", conf);
+  } catch(e) { console.warn(e); }
+}
+function debutFenetre(){ const d = new Date(Date.now()); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 10); }
+async function tirer(){
+  const s = await site();
+  // journal : au premier chargement les 2 derniers mois, ensuite seulement ce qui a changé
+  const depuis = derniereSync ? new Date(new Date(derniereSync).getTime() - 120000).toISOString() : null;
+  const debut = new Date().toISOString();
+  const lst = await toutLire(L_SAISIES, depuis ? "fields/Modified ge '" + depuis + "'" : "fields/DatePoste ge '" + debutFenetre() + "'");
+  lst.forEach(x => {
+    const f = x.fields, cle = f.Cle || ("sp" + x.id);
+    const loc = items[cle];
+    if (loc && loc.sale) return;                // une modif locale pas encore envoyée garde la main
+    const o = {}; [...TEXTES, ...NOMBRES, ...LONGS].forEach(k => { if (f[k] !== undefined && f[k] !== null) o[k] = f[k]; }); o.Type = f.Title;
+    items[cle] = { cle, id: x.id, f: o, cree: f.Created || (loc && loc.cree) };
+  });
+  const et = await toutLire(L_ETAT);
+  et.forEach(x => { const k = x.fields.Title; if (etat[k] && etat[k].sale) return; let v = null; try { v = JSON.parse(x.fields.Valeur || "null"); } catch(e) {} etat[k] = { v, id: x.id }; });
+  derniereSync = debut; sauver();
+}
+async function pousser(){
+  const s = await site();
+  while (file.length) {
+    const op = file[0];
+    if (op.op === "saisie") {
+      const it = items[op.cle]; if (!it) { file.shift(); continue; }
+      const fields = propre(Object.assign({}, it.f, { Title: it.f.Type, Cle: it.cle })); delete fields.Type;
+      if (!it.id) { const lid = await liste(L_SAISIES); const r = await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields }); it.id = r.id; }
+      else { const lid = await liste(L_SAISIES); await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + it.id + "/fields", fields); }
+      it.sale = false;
+    } else if (op.op === "etat") {
+      const e = etat[op.cle]; const lid = await liste(L_ETAT);
+      if (!e.id) { const r = await toutLire(L_ETAT, "fields/Title eq '" + op.cle + "'"); if (r.length) e.id = r[0].id; }
+      const val = JSON.stringify(e.v);
+      if (!e.id) { const r = await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields: { Title: op.cle, Valeur: val } }); e.id = r.id; }
+      else await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "/fields", { Valeur: val });
+      e.sale = false;
+    } else if (op.op === "config") {
+      const lid = await liste(L_CONFIG); const c = conf[op.cle];
+      if (c && c.id) await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + c.id + "/fields", { Valeur: c.v });
+      else { const r = await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields: { Title: op.cle, Valeur: c.v } }); conf[op.cle].id = r.id; ecrire("kd_conf", conf); }
+    }
+    file.shift(); sauver(); majStatut({});
+  }
+}
+let enCours = false;
+async function synchroniser(){
+  if (enCours) return; enCours = true;
+  try {
+    await init();
+    if (!statut.connecte) { majStatut({ enLigne: navigator.onLine }); return; }
+    await pousser(); await tirer(); lirePlanning();
+    if (!ref) await chargerRef();
+    majStatut({ enLigne: true, erreur: "", derniere: new Date() });
+  } catch(e) {
+    console.warn(e); majStatut({ enLigne: navigator.onLine && e.status !== undefined, erreur: e.message });
+  } finally { enCours = false; }
+}
+
+/* ---------- planning de production ----------
+   Repère le bloc « Programme de production du … », puis lit, pour chaque ligne (Ligne 2 à 5),
+   les cases de gauche à droite (ordre de passage) ; la 1re ligne de texte de chaque case = la campagne prévue. */
+let planning = lire("kd_planning", null), planningMaj = 0, planningFichier = lire("kd_planning_fichier", null);
+function analyserPlanning(values){
+  const txt = v => String(v ?? "").trim();
+  let r0 = -1, c0 = -1, titre = "";
+  values.forEach((row, r) => row.forEach((v, c) => { if (r0 < 0 && /Programme de production du/i.test(txt(v))) { r0 = r; c0 = c; titre = txt(v); } }));
+  if (r0 < 0) return null;
+  let cFin = values[r0].length, rDer = r0;
+  for (let r = r0; r < values.length; r++) if (/^Ligne\s*\d/i.test(txt(values[r][c0]))) rDer = r;
+  for (let r = r0; r <= rDer; r++) values[r].forEach((v, c) => { if (c > c0 && /^Astreinte/i.test(txt(v)) && c < cFin) cFin = c; });
+  values[r0].forEach((v, c) => { if (c > c0 && /Programme de production/i.test(txt(v)) && c < cFin) cFin = c; });
+  const lignes = {};
+  for (let r = r0; r < values.length; r++) {
+    const m = /^Ligne\s*(\d)/i.exec(txt(values[r][c0])); if (!m) continue;
+    const L = m[1] === "1" ? "L0/1" : "L" + m[1]; const liste = [];
+    for (let c = c0 + 1; c < cFin; c++) { const t = txt(values[r][c]); if (!t) continue;
+      const prem = t.split("\n").map(x => x.trim()).filter(Boolean)[0] || ""; if (prem) liste.push({ texte: prem, detail: t, col: c }); }
+    lignes[L] = liste;
+  }
+  const d = /(\d{1,2})\s+(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+(\d{4})/i.exec(titre);
+  const mois = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  return { titre, date: d ? d[3] + "-" + String(mois.indexOf(d[2].toLowerCase()) + 1).padStart(2, "0") + "-" + d[1].padStart(2, "0") : "", lignes };
+}
+async function fichierPlanning(){
+  if (planningFichier) return planningFichier;
+  const P = CONFIG.planning;
+  try { const enc = "u!" + btoa(P.lien).replace(/=+$/, "").replace(/\//g, "_").replace(/\+/g, "-");
+    const it = await graph("GET", "/shares/" + enc + "/driveItem?$select=id,parentReference"); planningFichier = { drive: it.parentReference.driveId, item: it.id }; }
+  catch(e) {
+    const s = (await graph("GET", "/sites/" + CONFIG.host + ":" + P.sitePath + "?$select=id")).id;
+    const r = await graph("GET", "/sites/" + s + "/drive/root/search(q='" + encodeURIComponent(P.fichier.replace(/'/g, "''")) + "')?$select=id,name,parentReference");
+    const it = r.value.find(x => x.name === P.fichier) || r.value[0];
+    if (!it) throw new Error("Planning introuvable : " + P.fichier);
+    planningFichier = { drive: it.parentReference.driveId, item: it.id };
+  }
+  ecrire("kd_planning_fichier", planningFichier); return planningFichier;
+}
+async function lirePlanning(force){
+  if (!statut.connecte || (!force && Date.now() - planningMaj < 10 * 60000)) return planning;
+  planningMaj = Date.now();
+  try {
+    const f = await fichierPlanning();
+    const r = await graph("GET", "/drives/" + f.drive + "/items/" + f.item + "/workbook/worksheets('" + encodeURIComponent(CONFIG.planning.feuille) + "')/usedRange(valuesOnly=true)?$select=values,address");
+    const pl = analyserPlanning(r.values || []);
+    if (pl) { pl.lu = new Date().toISOString(); planning = pl; ecrire("kd_planning", planning); prevenir(); }
+    statut.planningErreur = "";
+  } catch(e) { console.warn("planning", e); statut.planningErreur = e.message; }
+  return planning;
+}
+
+/* ---------- écriture (toujours locale d'abord, puis envoyée) ---------- */
+function ajouter(type, champs){
+  const cle = uid(); items[cle] = { cle, f: Object.assign({ Type: type }, champs), cree: new Date().toISOString(), sale: true };
+  file.push({ op: "saisie", cle }); sauver(); prevenir(); synchroniser(); return cle;
+}
+function modifier(cle, champs){
+  const it = items[cle]; if (!it) return;
+  Object.assign(it.f, champs); it.sale = true;
+  if (!file.some(o => o.op === "saisie" && o.cle === cle)) file.push({ op: "saisie", cle });
+  sauver(); prevenir(); synchroniser();
+}
+const supprimer = (cle, par) => modifier(cle, { Supprime: "oui · " + (par || "") + " · " + new Date().toTimeString().slice(0, 5) });
+function poserEtat(cle, v){
+  etat[cle] = Object.assign(etat[cle] || {}, { v, sale: true });
+  file = file.filter(o => !(o.op === "etat" && o.cle === cle)); file.push({ op: "etat", cle });
+  sauver(); prevenir(); synchroniser();
+}
+function poserConfig(cle, v){ conf[cle] = Object.assign(conf[cle] || {}, { v }); ecrire("kd_conf", conf); file.push({ op: "config", cle }); sauver(); synchroniser(); }
+
+window.KD = {
+  init, connecter, deconnecter, synchroniser, preparer, alignerRef, chargerRef,
+  ajouter, modifier, supprimer, poserEtat, poserConfig,
+  items: () => Object.values(items), item: cle => items[cle],
+  etat: cle => (etat[cle] || {}).v, planning: () => planning, lirePlanning, analyserPlanning, ref: () => ref || window.KIT_REF_INITIAL || [], config: cle => (conf[cle] || {}).v,
+  statut: () => statut, surChangement: f => ecouteurs.push(f),
+  viderLocal: () => { items = {}; etat = {}; file = []; derniereSync = null; sauver(); prevenir(); },
+  lire, ecrire
+};
+window.addEventListener("online", () => synchroniser());
+window.addEventListener("offline", () => majStatut({ enLigne: false }));
+setInterval(synchroniser, 15000);
+})();
