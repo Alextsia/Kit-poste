@@ -610,16 +610,24 @@ if (logo) { const z = logo.closest(".lg") || logo; let t;      // appui long, ou
 }
 
 /* ---------- configuration (Alex) ---------- */
-let CF = null;
+let CF = null, OUV = null;      // OUV : page de réglages déverrouillée (10 min), avec le code en vigueur
+const codeConnu = () => KD.config("code_admin") || KD.lire("kd_code_local", null);
+const ouvert = () => !!OUV && Date.now() - OUV.t < 10*60000 && OUV.h === codeConnu();
+function vCode(){
+  const nouveau = !codeConnu();
+  return '<div class="page doux">'+marque("RÉGLAGES","DE LA TABLETTE","Réservé à l'administratrice", TAB ? '<button class="petit" data-a="cfAnnuler">Annuler</button>' : "")+
+  '<main style="justify-content:center"><section class="carte sect" style="width:100%;max-width:460px;margin:0 auto;padding:26px 22px"><label class="champ"><span class="lab">'+(nouveau ? "Choisissez le code administrateur" : "Code administrateur")+'</span><input type="password" inputmode="numeric" id="cfCode" autocomplete="off" placeholder="••••" style="font-size:26px;letter-spacing:8px;text-align:center"></label>'+
+  (nouveau ? '<label class="champ"><span class="lab">Le même code encore une fois</span><input type="password" inputmode="numeric" id="cfCode2" autocomplete="off" placeholder="••••" style="font-size:26px;letter-spacing:8px;text-align:center"></label><small style="color:var(--gris)">Le même code que sur les autres tablettes, s’il y en a déjà.</small>' : "")+
+  '<div class="err" id="cfErr"></div><button class="btn" data-a="cfOuvrir">Continuer</button></section></main></div>';
+}
 function vConfig(){
+  if (!ouvert()) return vCode();
   if (!CF) CF = Object.assign({role:"ce", equipe:"1", code:""}, TAB || {}, {code:""});
   const s = KD.statut();
   const role = (v, ic, a, b) => '<button class="tuile" data-a="cfRole" data-v="'+v+'" style="'+(CF.role===v?"outline:3px solid var(--petrole)":"")+'"><div class="ico" style="background:#f1eee8;color:var(--texte)">'+svg(ic)+'</div><b>'+deux(a, b)+'</b><div class="trait" style="background:var(--cuivre)"></div></button>';
   return '<div class="page">'+marque("CONFIGURER","LA TABLETTE","Réservé à l'administratrice", TAB ? '<button class="petit" data-a="cfAnnuler">Annuler</button>' : "")+
   '<main><div class="grille g2">'+role("ce","perso","Chef","d’équipe")+role("op","pesee","Opérateurs","pesées")+'</div>'+
   '<section class="carte sect"><div class="lab">Équipe</div>'+chips("g5", EQUIPES, CF.equipe, "cfEq")+'</section>'+
-  '<section class="carte sect"><label class="champ"><span class="lab">Code administrateur</span><input type="password" inputmode="numeric" id="cfCode" autocomplete="off" placeholder="••••"></label>'+
-  '<small style="color:var(--gris)">'+(KD.config("code_admin") || KD.lire("kd_code_local", null) ? "Tapez votre code." : "Aucun code encore : celui que vous tapez devient le code administrateur.")+'</small><div class="err" id="cfErr"></div></section>'+
   '<section class="carte sect"><div class="lab">SharePoint</div><div>'+(s.connecte ? "Connectée : <b>"+esc(s.compte)+"</b>" : "Pas connectée : l'appli tourne en mode démo (rien n'est partagé).")+'</div>'+
   (s.erreur ? '<div class="err">'+esc(s.erreur)+'</div>' : "")+
   '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(s.connecte ? '<button class="petit" data-a="cfPrep">Préparer SharePoint (une seule fois)</button><button class="petit" data-a="cfRef">Mettre à jour la liste des campagnes</button><button class="petit" data-a="cfSync">Synchroniser</button><button class="petit" data-a="cfDeco">Se déconnecter</button>' : '<button class="petit" data-a="cfCo">Se connecter (compte Maintenance)</button><button class="petit" style="color:var(--arret)" data-a="cfVider">Effacer les essais du mode démo</button>')+'</div><div class="journal" id="cfLog" hidden></div><div style="font-size:15px;color:var(--gris)">Planning : '+(KD.planning() ? esc(KD.planning().titre)+" · lu à "+esc((KD.planning().lu||"").slice(11,16)) : "pas encore lu")+(s.planningErreur ? ' <span class="err">'+esc(s.planningErreur)+'</span>' : "")+'</div></section>'+
@@ -988,7 +996,7 @@ const A = {
 
   /* configuration */
   cfRole: d => { CF.role = d.v; afficher(); }, cfEq: d => { CF.equipe = d.v; afficher(); },
-  cfAnnuler: () => { CF = null; accueil(); },
+  cfAnnuler: () => { CF = null; OUV = null; accueil(); },
   ouvrirConfig: () => { pile.length = 0; R = {v: "config"}; afficher(); window.scrollTo(0, 0); },
   cfCo: () => { if (R.v === "config") KD.ecrire("kd_retour_config", Date.now()); return KD.connecter(); },
   cfVider: () => { if (!confirm("Effacer tout ce qui a été saisi sur cette tablette en mode démo ? (rien n'est envoyé à SharePoint)")) return; KD.viderLocal(); toast("Essais effacés"); afficher(); },
@@ -998,13 +1006,19 @@ const A = {
     try { await KD.preparer(p); toast("SharePoint prêt"); } catch(e) { p("ERREUR : " + e.message); } },
   cfRef: async () => { const lg = document.getElementById("cfLog"); lg.hidden = false; const p = m => { lg.textContent += m + "\n"; };
     try { await KD.alignerRef(p); toast("Liste des campagnes à jour"); } catch(e) { p("ERREUR : " + e.message); } },
-  cfSave: async () => {
-    const code = val("cfCode").trim(), err = document.getElementById("cfErr");
-    if (code.length < 4) { err.textContent = "Tapez le code administrateur (4 chiffres ou plus)."; return; }
-    const h = await sha(code), connu = KD.config("code_admin") || KD.lire("kd_code_local", null);
-    if (connu && connu !== h) { err.textContent = "Code incorrect."; return; }
-    if (!connu) KD.ecrire("kd_code_local", h);
-    if (KD.statut().connecte && !KD.config("code_admin")) KD.poserConfig("code_admin", h);   // le code choisi en mode démo devient celui de toutes les tablettes
+  cfOuvrir: async () => {
+    const code = val("cfCode").trim(), dire = t => { const e = document.getElementById("cfErr"), c = document.getElementById("cfCode"); if (e) e.textContent = t; if (c) { c.value = ""; c.focus(); } }, es = KD.lire("kd_code_essais", {n: 0, t: 0});
+    if (es.n >= 5 && Date.now() - es.t < 60000) return dire("Trop d’essais. Attendez une minute.");
+    if (code.length < 4) return dire("4 chiffres ou plus.");
+    if (!KD.config("code_admin") && KD.statut().connecte) await KD.chargerRef();      // le code commun d'abord
+    const h = await sha(code), connu = codeConnu();
+    if (!connu) { if (val("cfCode2").trim() !== code) return dire("Les deux codes sont différents."); KD.ecrire("kd_code_local", h); }
+    else if (connu !== h) { KD.ecrire("kd_code_essais", {n: (es.n >= 5 ? 0 : es.n)+1, t: Date.now()}); return dire("Code incorrect."); }
+    KD.ecrire("kd_code_essais", {n: 0, t: 0}); OUV = {t: Date.now(), h}; CF = null; afficher();
+  },
+  cfSave: () => {
+    const h = codeConnu(); if (KD.statut().connecte && !KD.config("code_admin")) KD.poserConfig("code_admin", h);   // le code choisi avant la connexion devient celui de toutes les tablettes
+    OUV = null;
     TAB = {role: CF.role, equipe: CF.equipe}; KD.ecrire("kd_tablette", TAB); CF = null; toast("Tablette réglée : " + nomTablette()); accueil();
   },
 
@@ -1203,7 +1217,9 @@ function saisirEV(){ if (!EV) return; const c = document.getElementById("evC"); 
 function saisirEG(){ if (!EG) return; EG.cond = val("egC") || EG.cond; const t = document.getElementById("egD"); if (t) EG.det = t.value; }
 function saisirFP(){ if (!FP) return; const q = document.getElementById("fpQd"); if (q) FP.qd = q.value; FP.der = val("fpDer"); FP.ent = val("fpEnt"); }
 
-document.addEventListener("click", ev => { const b = ev.target.closest("[data-a]"); if (!b || b.disabled) return; const f = A[b.dataset.a]; if (f) f(b.dataset, b, ev); });
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-a]"); if (!b || b.disabled) return; const f = A[b.dataset.a];
+  if (/^cf(Role|Eq|Vider|Prep|Ref|Sync|Deco|Save)$/.test(b.dataset.a) && !ouvert()) return afficher();      // rien dans les réglages sans le code
+  if (f) f(b.dataset, b, ev); });
 document.addEventListener("change", ev => { const id = ev.target.id;
   if (id === "ncH") { saisirNC(); afficher(); } if (["evC","evH","evF"].includes(id)) { saisirEV(); afficher(); } if (id === "fpQd") { saisirFP(); afficher(); } });
 document.addEventListener("input", ev => { if (ev.target.id === "ncSurT") { saisirNC(); const b = document.querySelector('[data-a="ncGo"]'); if (b) b.classList.toggle("off", !NC.sur); ev.target.closest(".champ").classList.toggle("ko", !NC.sur); } if (ev.target.id === "fpQd") { saisirFP(); const b = document.querySelector('[data-a="fpGo"]'); if (b) b.classList.toggle("off", !(FP.q && (FP.q === "OK" || FP.qd.trim()))); } });
@@ -1216,12 +1232,13 @@ KD.surChangement(() => {
   if (estOp() && KD.statut().connecte && KD.statut().enLigne && KD.statut().derniere && Date.now() - battement > 5*60000) { battement = Date.now(); KD.poserEtat("vu:"+TAB.equipe, {t: new Date(Date.now()).toISOString()}); }      // « dernière réception » vue par le chef d'équipe
   // ne pas redessiner pendant une saisie au clavier ou dans une feuille ouverte
   const actif = document.activeElement; if (voile || (actif && /INPUT|TEXTAREA|SELECT/.test(actif.tagName))) { clearTimeout(attenteRendu); attenteRendu = setTimeout(() => KD.synchroniser(), 4000); return; }
+  if (document.getElementById("cfCode2") && codeConnu() && !val("cfCode")) return afficher();      // le code des autres tablettes vient d'arriver
   if (["pesee","nc","evenement","engin","cloture","config"].includes(R.v) || (!TAB) || (TAB.role === "ce" && !posteActif())) { const s = document.querySelector(".sync"); if (s) s.outerHTML = chipSync(); return; }
   afficher();
 });
 (async () => {
   try { await KD.init(); } catch(e) { console.warn(e); }
-  if (TAB && Date.now() - KD.lire("kd_retour_config", 0) < 10*60000) R = {v: "config"};      // retour de la connexion Microsoft : on revient aux réglages
+  if (TAB && Date.now() - KD.lire("kd_retour_config", 0) < 10*60000) { R = {v: "config"}; OUV = {t: Date.now(), h: codeConnu()}; }      // retour de la connexion Microsoft : on revient aux réglages
   KD.ecrire("kd_retour_config", 0);
   afficher(); KD.synchroniser(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});      // les saisies gardées ne sont pas effacées par Android
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
