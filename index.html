@@ -372,7 +372,7 @@ function posteActif(){ const P = etatEquipe();
   if (estOp() && !(P && !P.fin && enCoursP(P))) { const l = KD.lire("kd_poste_op", null); return l && l.equipe === TAB.equipe && enCoursP(l) ? l : null; }     // l'opérateur a commencé sans attendre la déclaration
   if (!P || P.fin) return null; return enCoursP(P) ? P : null; }
 const enCoursP = P => Date.now() < finTheorique(P.date, P.poste).getTime() + 4*3600000;
-const estOp = () => TAB && TAB.role === "op", enDirect = () => { const s = KD.statut(); return !s.connecte || s.enLigne; };
+const estOp = () => TAB && TAB.role === "op", enDirect = () => { const s = KD.statut(); return !s.connecte || (s.enLigne && !s.pb && !s.reconnecter); };
 const donn = x => { try { return JSON.parse(x.f.Donnees || "{}") || {}; } catch(e) { return {}; } };
 /* L'opérateur peut changer de campagne lui-même, même sans réseau : c'est une « demande » que le chef d'équipe valide quand il la reçoit.
    Sa tablette travaille tout de suite avec la nouvelle campagne ; l'état officiel de la ligne n'est changé que par le chef d'équipe. */
@@ -407,8 +407,11 @@ function toast(t){ const el = document.getElementById("toast"); el.textContent =
 /* ---------- blocs communs ---------- */
 function chipSync(){ const s = KD.statut();
   if (!s.connecte) return '<button class="sync demo" data-a="ouvrirConfig"><i></i>Mode démo · connecter</button>';
-  if (s.reconnecter) return '<button class="sync hors" data-a="cfCo"><i></i>Se reconnecter'+(s.attente ? " · "+s.attente : "")+'</button>';
-  if (s.attente || !s.enLigne) return '<div class="sync hors"><i></i>'+(s.enLigne ? "Envoi…"+(s.attente ? " "+s.attente : "") : "Sans réseau"+(s.attente ? " · "+s.attente+" gardée"+(s.attente > 1 ? "s" : "") : ""))+'</div>';
+  const n = s.attente ? " · "+s.attente+" gardée"+(s.attente > 1 ? "s" : "") : "", b = t => '<button class="sync hors" data-a="voirEtat"><i></i>'+t+'</button>';
+  if (s.reconnecter) return b("Se reconnecter"+n);
+  if (!s.enLigne) return b("Sans réseau"+n);
+  if (s.pb) return b((s.pb === "listes" ? "SharePoint à préparer" : s.pb === "refus" || s.pb === "introuvable" ? "Accès refusé" : "Problème d’envoi")+n);
+  if (s.attente) return b("Envoi… "+s.attente);
   return '<div class="sync"><i></i>En direct</div>'; }
 function marque(t1, t2, sous, droite){ return '<header class="marque"><img src="logo_cyclamen.png" alt="Cyclamen" id="logo"><div class="sep"></div><div><h1>'+esc(t1)+' <span>'+esc(t2)+'</span></h1><div class="sous">'+sous+'</div></div><div class="droite">'+(droite||"")+'</div></header>'; }
 function tete(titre, sous, droite, ferme){ const [a, ...b] = titre.split(" ");
@@ -997,20 +1000,28 @@ const A = {
   /* configuration */
   cfRole: d => { CF.role = d.v; afficher(); }, cfEq: d => { CF.equipe = d.v; afficher(); },
   cfAnnuler: () => { CF = null; OUV = null; accueil(); },
+  /* toucher l'état en haut à droite : ce qui se passe et quoi faire */
+  voirEtat: () => { const s = KD.statut(), pb = s.reconnecter ? "session" : !s.enLigne ? "reseau" : s.pb || "", g = s.attente ? "<br>"+s.attente+" saisie"+(s.attente > 1 ? "s" : "")+" en sécurité dans la tablette." : "";
+    const T = {reseau: ["Sans réseau", "Vous pouvez continuer à travailler. Tout partira au retour du réseau."], listes: ["SharePoint à préparer", "La connexion marche, mais les listes n’existent pas encore. Dans les réglages, touchez « Préparer SharePoint »."],
+      session: ["Se reconnecter", "Microsoft demande de se connecter à nouveau."], refus: ["Accès refusé", "Le compte connecté n’a pas le droit d’ouvrir le site KitProduction."], introuvable: ["Accès refusé", "Le site KitProduction est introuvable avec ce compte."], autre: ["Problème d’envoi", "SharePoint a répondu par une erreur."], "": ["Envoi en cours", "Les saisies partent."]}[pb];
+    feuille('<h2>'+T[0]+'</h2><div style="font-size:18px;line-height:1.45">'+T[1]+g+'</div>'+(s.erreur && pb !== "reseau" ? '<small style="color:var(--gris);overflow-wrap:anywhere">'+esc(s.erreur.slice(0, 260))+'</small>' : "")+
+      '<div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap"><button class="btn sec" data-a="fermerF">Fermer</button><button class="btn sec" data-a="etatReglages">Réglages</button>'+(pb === "session" ? '<button class="btn" data-a="cfCo">Se connecter</button>' : '<button class="btn" data-a="reessayer">Réessayer</button>')+'</div>'); },
+  reessayer: async (d, el) => { el.textContent = "Essai…"; el.disabled = true; await KD.synchroniser(); const s = KD.statut(); if (s.enLigne && !s.pb && !s.reconnecter) { fermerFeuille(); toast("En direct"); afficher(); } else { A.voirEtat(); } },
+  etatReglages: () => { fermerFeuille(); A.ouvrirConfig(); },
   ouvrirConfig: () => { pile.length = 0; R = {v: "config"}; afficher(); window.scrollTo(0, 0); },
   cfCo: () => { if (R.v === "config") KD.ecrire("kd_retour_config", Date.now()); return KD.connecter(); },
   cfVider: () => { if (!confirm("Effacer tout ce qui a été saisi sur cette tablette en mode démo ? (rien n'est envoyé à SharePoint)")) return; KD.viderLocal(); toast("Essais effacés"); afficher(); },
   cfDeco: () => KD.deconnecter(),
   cfSync: async () => { await KD.synchroniser(); await KD.chargerRef(); await KD.lirePlanning(true); toast("Synchronisé"); afficher(); },
   cfPrep: async () => { const lg = document.getElementById("cfLog"); lg.hidden = false; const p = m => { lg.textContent += m + "\n"; lg.scrollTop = 1e9; };
-    try { await KD.preparer(p); toast("SharePoint prêt"); } catch(e) { p("ERREUR : " + e.message); } },
+    try { await KD.preparer(p); toast("SharePoint prêt"); await KD.synchroniser(); } catch(e) { p("ERREUR : " + e.message); } },
   cfRef: async () => { const lg = document.getElementById("cfLog"); lg.hidden = false; const p = m => { lg.textContent += m + "\n"; };
     try { await KD.alignerRef(p); toast("Liste des campagnes à jour"); } catch(e) { p("ERREUR : " + e.message); } },
   cfOuvrir: async () => {
     const code = val("cfCode").trim(), dire = t => { const e = document.getElementById("cfErr"), c = document.getElementById("cfCode"); if (e) e.textContent = t; if (c) { c.value = ""; c.focus(); } }, es = KD.lire("kd_code_essais", {n: 0, t: 0});
     if (es.n >= 5 && Date.now() - es.t < 60000) return dire("Trop d’essais. Attendez une minute.");
     if (code.length < 4) return dire("4 chiffres ou plus.");
-    if (!KD.config("code_admin") && KD.statut().connecte) await KD.chargerRef();      // le code commun d'abord
+    if (!KD.config("code_admin") && KD.statut().connecte) await Promise.race([KD.chargerRef(), new Promise(r => setTimeout(r, 4000))]);      // le code commun d'abord
     const h = await sha(code), connu = codeConnu();
     if (!connu) { if (val("cfCode2").trim() !== code) return dire("Les deux codes sont différents."); KD.ecrire("kd_code_local", h); }
     else if (connu !== h) { KD.ecrire("kd_code_essais", {n: (es.n >= 5 ? 0 : es.n)+1, t: Date.now()}); return dire("Code incorrect."); }

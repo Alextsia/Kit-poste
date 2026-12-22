@@ -197,6 +197,17 @@ async function pousser(){
     file = file.filter(o => o !== op); sauver(); majStatut({});
   }
 }
+/* d'où vient l'échec : vrai manque de réseau, ou SharePoint pas prêt / accès refusé / session finie */
+function probleme(e){
+  const m = String((e && (e.errorCode || e.code)) || "") + " " + String((e && e.message) || "");
+  if (e.code === "liste") return "listes";
+  if (e.status === 401 || statut.reconnecter || /interaction_required|login_required|monitor_window|timed_out|block_iframe|no_tokens|invalid_grant/i.test(m)) { statut.reconnecter = true; return "session"; }
+  if (e.status === 403) return "refus";
+  if (e.status === 404) return "introuvable";
+  if (e.status) return "autre";
+  if (!navigator.onLine || e.name === "TypeError" || e.name === "TimeoutError" || e.name === "AbortError" || /network|failed to fetch|post_request|get_request|endpoints_resolution|openid_config/i.test(m)) return "reseau";
+  return "autre";
+}
 let enCours = false;
 async function synchroniser(){
   if (enCours) return; enCours = true;
@@ -205,9 +216,9 @@ async function synchroniser(){
     if (!statut.connecte) { majStatut({ enLigne: navigator.onLine }); return; }
     await pousser(); await tirer(); lirePlanning();
     if (!ref) await chargerRef();
-    majStatut({ enLigne: true, reconnecter: false, erreur: "", derniere: new Date() });
+    majStatut({ enLigne: true, reconnecter: false, pb: "", erreur: "", derniere: new Date() });
   } catch(e) {
-    console.warn(e); majStatut({ enLigne: navigator.onLine && e.status !== undefined, erreur: e.message });
+    console.warn(e); const pb = probleme(e); majStatut({ enLigne: pb !== "reseau", pb, erreur: e.message || String(e) });
   } finally { enCours = false; }
   if (file.length && !statut.erreur) setTimeout(synchroniser, 300);
 }
