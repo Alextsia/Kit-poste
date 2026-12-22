@@ -15,11 +15,11 @@
   --texte:#111d21;--gris:#4d595d;--creme:#f4f2ed;--bord:#e2ddd3;--ligne:#f0ede6;--ciel:#ddedf3;--ok:#1f6b47;
   --c:var(--prod);--teinte:#eaf0f1;--doux:#d6e4e7}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#cfd6d8}
+html,body{margin:0;min-height:100%;background:#f4f2ed}
 body{font-family:"Century Gothic",CenturyGothic,Poppins,sans-serif;color:var(--texte);font-size:17px}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer}
-#app{max-width:900px;margin:0 auto;min-height:100%;background:var(--creme);display:flex;flex-direction:column}
+#app{width:100%;margin:0;min-height:100%;background:var(--creme);display:flex;flex-direction:column}
 .page{flex:1;display:flex;flex-direction:column;min-height:100vh;background:var(--creme)}
 .page[data-s=prod]{--c:var(--prod);--teinte:#eaf0f1;--doux:#d6e4e7}
 .page[data-s=arret]{--c:var(--arret);--teinte:#f7ecea;--doux:#f3d9d5}
@@ -144,7 +144,7 @@ footer .info{flex:1;font-size:16px;color:var(--gris)}footer .info b{color:var(--
 .pave button.f{background:#f7f5f0;color:var(--c)}
 /* feuille modale */
 .voile{position:fixed;inset:0;background:rgba(17,29,33,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.feuille{background:#fff;width:100%;max-width:900px;border-radius:26px 26px 0 0;padding:22px 26px 26px;display:flex;flex-direction:column;gap:16px;max-height:92vh;overflow:auto}
+.feuille{background:#fff;width:100%;border-radius:26px 26px 0 0;padding:22px 26px 26px;display:flex;flex-direction:column;gap:16px;max-height:92vh;overflow:auto}
 .feuille h2{margin:0;font-size:24px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--texte);color:#fff;padding:14px 22px;border-radius:14px;font-size:17px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.vu{opacity:1}
@@ -155,8 +155,140 @@ td{text-align:right;padding:12px 4px;border-bottom:1px solid var(--ligne)}
 th:first-child,td:first-child{text-align:left;white-space:nowrap}
 td:last-child,th:last-child{font-weight:700;color:var(--c)}
 .pied{position:sticky;bottom:0;z-index:6}.pied footer,.pied nav{position:static}
+.onglets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.onglets button{border:2px solid var(--c);background:#fff;color:var(--c);border-radius:16px;padding:15px 10px;font-size:18px;font-weight:700;box-shadow:0 4px 14px rgba(26,60,69,.08)}
+.onglets button.on{background:var(--c);color:#fff}
+.onglets button.on::before{content:"✓ "}
+.cont{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--doux);border-radius:12px;padding:8px 12px}.cont span{flex:1;font-size:17px}
 .journal{font-size:13px;white-space:pre-wrap;background:#f7f5f0;border-radius:12px;padding:10px;max-height:200px;overflow:auto}
-@media (max-width:640px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.marque h1{font-size:24px}.marque img{height:52px}.bonjour{display:none}}
+html,body{overflow-x:clip}
+.marque{flex-wrap:wrap}.marque>div:not(.sep):not(.droite){min-width:0}
+@media (max-width:700px){
+  body{font-size:16px}
+  main{padding:16px 14px 22px;gap:13px}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.g5{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .marque{padding:14px 14px;gap:12px}.marque img{height:46px}.marque .sep{display:none}.marque h1{font-size:23px;white-space:normal}.marque .sous{font-size:14px}
+  .marque .droite{gap:8px}.avatar,.bonjour{display:none}.sync{font-size:12.5px;padding:6px 10px}
+  .tete{padding:14px 14px;gap:10px;flex-wrap:wrap}.tete .sep{display:none}.tete h1{font-size:21px}.tete .sous{font-size:14px}.tete .droite{flex-basis:100%;text-align:left;margin-left:0}
+  .tete .droite .filtres{display:inline-flex;flex-wrap:nowrap}.rond{width:44px;height:44px}
+  .module{padding:14px 6px 12px}.module .ico{width:58px;height:58px}.module .ico svg{width:30px;height:30px}.module b{font-size:14px}.module small{font-size:13px}
+  .bande{margin:2px -14px 0;padding:10px 14px}.bande b{font-size:15px;letter-spacing:1px}.pill{font-size:14px;padding:8px 12px}
+  .lcarte .haut{padding:12px 12px 8px;gap:10px;align-items:flex-start}.num{min-width:50px;height:42px;font-size:18px;border-radius:12px}
+  .lcarte .nom{font-size:16.5px}.lcarte .dep{font-size:13px}.lcarte .bas{font-size:13.5px;padding:9px 12px}
+  .valeurs{gap:8px;font-size:11.5px;letter-spacing:1px;flex-wrap:wrap;padding:10px 6px}
+  nav{padding:8px 6px 12px;gap:2px}nav button{font-size:12.5px;padding:6px 2px}nav button svg{width:23px;height:23px}
+  .tuile{padding:14px 6px 12px}.tuile .ico{width:56px;height:56px}.tuile .ico svg{width:28px;height:28px}.tuile b{font-size:13.5px}.tuile small{font-size:12.5px}
+  .arretband{padding:12px 14px;flex-wrap:wrap}.arretband b{font-size:20px}.blanc{padding:12px 16px;font-size:16px}
+  .liste{padding:4px 14px}.rang{gap:10px}.rang .h{width:44px;font-size:14px}.rang .l{min-width:40px;font-size:14px}.rang .t b{font-size:16px}.rang .t small{font-size:13px}.rang .kg{font-size:17px}
+  .petit{padding:8px 12px;font-size:14px}.crayon{width:40px;height:40px}
+  footer{padding:12px 14px 14px;gap:10px;flex-wrap:wrap}.btn{padding:14px 20px;font-size:17px}
+  .chip{padding:13px 6px;font-size:16px}.champ input,.champ select,.champ textarea{font-size:19px;padding:10px 12px}
+  .sect{padding:14px 14px}.manque{flex-wrap:wrap}.manque .q{min-width:70px}
+  .pave button{padding:13px 0;font-size:24px}.ecran b{font-size:38px}
+  table{font-size:14px}th{font-size:12.5px;padding:9px 2px}td{padding:10px 2px}
+  .feuille{padding:18px 16px 20px}
+}
+/* ---------- style doux (accueil CE + adoucissement général) ---------- */
+.lab{text-transform:none;letter-spacing:0;font-size:15.5px;font-weight:600}
+.tete h1{text-transform:none;letter-spacing:0;font-weight:600}
+.carte,.tuile{box-shadow:0 1px 2px rgba(26,60,69,.05),0 4px 16px rgba(26,60,69,.05)}
+.tuile b{text-transform:none;letter-spacing:0;font-weight:600}.tuile .trait{display:none}
+nav{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid #ebe7df}
+nav button{color:#66747a}
+nav button.on{box-shadow:none;font-weight:600}
+.doux{background:#faf9f6}
+.hello{display:flex;align-items:flex-start;gap:14px;padding:24px 26px 4px}
+.hello h1{margin:0;font-size:32px;font-weight:600;letter-spacing:-.4px;color:var(--petrole)}
+.hello p{margin:4px 0 0;font-size:16px;color:var(--gris)}
+.hello .hd{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.hello img{height:42px;-webkit-touch-callout:none;user-select:none}
+.hello .sync{background:none;padding:0;font-size:13.5px;font-weight:500}
+.doux main{padding:18px 26px 26px;gap:16px}
+.bord{background:#fff;border-radius:26px;padding:22px 24px 18px;box-shadow:0 1px 2px rgba(26,60,69,.05),0 10px 30px rgba(26,60,69,.07)}
+.b1{display:flex;align-items:center;gap:24px}.benne{width:190px;flex-shrink:0}
+.b2{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.b2>span{font-size:16px;color:var(--gris)}.b2>b{font-size:54px;font-weight:600;letter-spacing:-1.5px;line-height:1.15;color:var(--petrole);white-space:nowrap}
+.b2>b small{font-size:20px;font-weight:400;letter-spacing:0;color:var(--gris)}
+.b2 em{font-style:normal;font-size:15.5px;font-weight:600;border-radius:999px;padding:6px 14px;margin-top:4px}
+.b2 em.haut{background:#e4f3ea;color:var(--ok)}.b2 em.bas{background:#fdf0dc;color:#8a4a06}
+.temps{margin-top:18px}.piste{height:10px;border-radius:5px;background:#ece8e0;overflow:hidden}.piste div{height:100%;border-radius:5px;background:var(--cuivre)}
+.th{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:15px;color:var(--gris)}.th b{font-size:17px;font-weight:600;color:var(--texte)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.duo button{background:#fff;border:0;border-radius:22px;padding:15px 18px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;text-align:left;box-shadow:0 1px 2px rgba(26,60,69,.05),0 4px 16px rgba(26,60,69,.05)}
+.dt{font-size:17px;font-weight:600}.ds{grid-column:1;font-size:14.5px;color:var(--gris)}
+.pts{display:flex;gap:5px;grid-row:1/3;grid-column:2}.pts i{width:13px;height:13px;border-radius:50%;border:2px solid #cbb98f}.pts i.f{background:var(--ok);border-color:var(--ok)}
+.dn{grid-row:1/3;grid-column:2;min-width:42px;height:42px;border-radius:50%;background:#eeeef6;color:var(--saisies);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600}.dn.ok{background:#e4f3ea;color:var(--ok)}
+.lt0{display:flex;align-items:center;margin:4px 4px -6px}.lt0 h2{margin:0;font-size:20px;font-weight:600;color:var(--petrole)}
+.lt0 button{margin-left:auto;border:0;background:#fbeeec;color:var(--arret);border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
+.llist{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 1px 2px rgba(26,60,69,.05),0 4px 16px rgba(26,60,69,.05)}
+.lrang{width:100%;border:0;background:none;display:flex;align-items:center;gap:14px;padding:0 20px;min-height:66px;text-align:left;border-bottom:1px solid #f3f0ea}.lrang:last-child{border-bottom:0}
+.lrang:active{background:#f7f5f0}
+.pt{width:12px;height:12px;border-radius:50%;background:#d5d8d8;flex-shrink:0}.pt.v{background:#3f9d6b}.pt.r{background:var(--arret)}
+.lnum{font-size:18px;font-weight:600;width:50px;color:var(--petrole);flex-shrink:0}
+.lnom{flex:1;min-width:0;font-size:18px}.lnom.vide{color:#66747a}.lnom small{display:block;font-size:14.5px;font-weight:600;color:var(--arret)}
+.lt{font-size:20px;font-weight:600;white-space:nowrap}.lt small{font-size:14px;font-weight:400;color:var(--gris)}
+.dem{font-size:15px;font-weight:600;color:var(--prod);background:#eaf0f1;border-radius:999px;padding:9px 15px}
+.lrang.stop{background:#fbeeec}.lrang.mq{box-shadow:inset 0 0 0 2.5px var(--arret)}
+.lrang.mq:first-child{border-radius:24px 24px 0 0}.lrang.mq:last-child{border-radius:0 0 24px 24px}
+@media (max-width:700px){.hello{padding:18px 18px 2px}.hello h1{font-size:26px}.hello p{font-size:14.5px}.hello img{height:34px}
+  .doux main{padding:12px 14px 14px;gap:11px}.bord{padding:16px 18px 14px}.b1{gap:18px}.benne{width:150px}.b2>b{font-size:44px}.b2>b small{font-size:17px}.temps{margin-top:12px}
+  .duo{gap:10px}.duo button{padding:12px 14px}.pts{gap:4px}.pts i{width:11px;height:11px}.dt{font-size:16px}.ds{font-size:13.5px}
+  .lrang{min-height:52px;padding:0 16px;gap:12px}.lnum{font-size:16.5px;width:44px}.lnom{font-size:16.5px}.lab{font-size:15px}}
+/* couleurs par sujet sur l'accueil */
+.heros{background:radial-gradient(120% 90% at 100% 0,#2f7180 0,#1d4f5c 48%,#173f4b 100%);color:#fff;border-radius:0 0 34px 34px;padding:22px 28px 22px;box-shadow:0 14px 34px rgba(20,55,66,.28)}
+.heros .hello{padding:0 0 16px;align-items:center}.heros .hello h1{color:#fff}.heros .hello p{color:#cfe3e7}
+.lg{background:#fff;border-radius:16px;padding:7px 11px;display:flex}.lg img{height:38px}
+.benne{width:205px}
+.b2>span,.b2>b small,.th{color:#cfe3e7}.b2>b,.th b{color:#fff}
+.piste{background:rgba(255,255,255,.18)}.piste div{background:linear-gradient(90deg,#f0a25c,#ffc58f)}
+.duo button{box-shadow:none;grid-template-columns:auto 1fr auto;column-gap:12px}
+.di{grid-row:1/3;grid-column:1;width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#fff}
+.dt,.ds{grid-column:2}.pts,.dn{grid-column:3}
+.d-eng{background:#f6e6c4!important}.d-eng .di{background:var(--engin)}.d-eng .dt{color:#5f3f06}.d-eng .ds{color:#6e5220}.pts i{border-color:#a8761c}
+.d-fin{background:#dcdcf1!important}.d-fin .di{background:var(--saisies)}.d-fin .dt{color:#34386b}.d-fin .ds{color:#4a4e78}.dn{background:#fff;color:var(--saisies)}.dn.ok{background:var(--ok);color:#fff}
+.zlignes{background:#cfe5ee;border-radius:26px;padding:12px}
+.zlignes .lt0{margin:0 4px 10px 8px;gap:12px}.zlignes .llist{border-radius:18px;box-shadow:none}
+.zlignes .lt0 button{background:var(--arret);color:#fff}
+.heros .sync{color:#a6e8c0}.heros .sync.hors{color:#ffc58f}.heros .sync.demo{color:#cfe3e7}
+.lrang{gap:14px;padding:0 14px 0 12px}
+.lnum{width:58px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#e9ebeb;color:#5c686d}
+.lnum.v{background:#dcf0e4;color:#1b6140}.lnum.r{background:var(--arret);color:#fff}
+.chev{color:#a9b3b6;display:flex;transform:rotate(180deg);margin-left:-6px}
+.lrang.mq:first-child{border-radius:18px 18px 0 0}.lrang.mq:last-child{border-radius:0 0 18px 18px}
+.duo button,.lrang,.lt0 button,.btn,.tuile{transition:transform .12s,background .12s}.duo button:active,.lt0 button:active,.btn:active,.tuile:active{transform:scale(.97)}
+@keyframes monte{from{transform:translateY(80px)}}@keyframes avance{from{transform:scaleX(0)}}@keyframes arrive{from{opacity:0;transform:translateY(14px)}}
+.entree .tas{animation:monte .9s cubic-bezier(.2,.8,.2,1)}.piste div{transform-origin:left}.entree .piste div{animation:avance .9s cubic-bezier(.2,.8,.2,1)}
+.entree .duo,.entree .zlignes{animation:arrive .45s ease-out}.entree .zlignes{animation-duration:.6s}
+@media (prefers-reduced-motion:reduce){.entree *{animation:none!important}}
+@media (max-width:700px){.heros{padding:15px 20px 15px;border-radius:0 0 28px 28px}.heros .hello{padding-bottom:8px}.lg{padding:6px 9px;border-radius:13px}.lg img{height:29px}.benne{width:178px}.b1{gap:22px}.temps{margin-top:10px}.heros .hello .hd{gap:6px}.heros .sync{font-size:12.5px}
+  .duo button{padding:10px 12px;column-gap:10px}.di{width:40px;height:40px;border-radius:13px}.pts{display:grid;grid-template-columns:repeat(3,11px)}.dn{min-width:36px;height:36px;font-size:18px}
+  .zlignes{padding:9px}.zlignes .lt0{margin-bottom:8px}.lrang{min-height:50px}.lnum{width:52px;height:36px;font-size:16px}.doux main{gap:10px;padding:12px 12px 10px}}
+.perso{width:58px;height:58px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;align-self:center}
+.etq{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}.etq span{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.16);color:#fff;border-radius:20px;padding:3px 11px;font-size:14px;font-weight:600}
+.ceq{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ceq button{border:2px solid #cddadd;background:#f1f6f7;color:var(--petrole);border-radius:20px;padding:18px 12px;font:inherit;font-size:18px;font-weight:600}.ceq small{display:block;font-size:14px;font-weight:400;color:var(--gris);margin-top:4px}.ceq .on{background:var(--petrole);border-color:var(--petrole);color:#fff}.ceq .on small{color:#cfe3e7}
+@media (max-width:700px){.heros{padding-top:10px}.heros .hello{padding-bottom:0}.heros .hello h1{line-height:1.2}.heros .hello p{margin-top:0}.etq{margin-top:5px}}
+.heros.op{padding-bottom:20px}.heros.op .hello{padding-bottom:0}span.perso{background:var(--cuivre);border-color:transparent}
+.att{width:112px;height:112px;border-radius:50%;background:#cfe5ee;color:var(--petrole);display:flex;align-items:center;justify-content:center}
+.pes{background:var(--prod);color:#fff;border-radius:999px;padding:10px 16px;font-size:16px;font-weight:600;white-space:nowrap}
+.zop .lrang{min-height:64px}.zdern{background:#f6e2cf}.zdern .lt0 h2{color:#7a4316}.zdern .lnum{background:#fbf1e7;color:#7a4316}.lnom small.g{color:var(--gris);font-weight:400}.rien{padding:18px;color:var(--gris);font-size:16px}
+.pied .pave{background:#fff;border-top:1px solid #ece8e0;box-shadow:0 -4px 16px rgba(26,60,69,.08)}.pied .pave button{padding:0;height:54px;font-size:25px}.pied .pave button:active{background:#dfeaed}
+.prow.actif .poids{font-size:30px}.poids small{font-size:16px;font-weight:400;color:var(--gris)}
+.aval{border:0;border-radius:22px;background:#f6d9a8;color:#5c3a05;display:flex;align-items:center;gap:12px;padding:10px 14px;font:inherit;font-size:18px;text-align:left}.aval b{flex:1;font-weight:600}.aval .di{width:40px;height:40px;border-radius:12px;background:#b06a12;color:#fff;display:flex;align-items:center;justify-content:center}.aval .dn{background:#fff;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.vcarte>b{font-size:20px;line-height:1.35}.vcarte s{color:var(--gris);font-weight:400;font-size:17px}.vcarte small{color:var(--gris);font-size:15px}.vt{display:flex;align-items:center;gap:12px}.vb{display:flex;gap:10px;flex-wrap:wrap}.vb .btn{flex:1 1 auto}
+.campop{padding:14px 16px;display:flex;align-items:center;gap:12px}.campop>div{flex:1;min-width:0}.campop b{font-size:20px;display:block}.campop small{color:#1b6140;font-size:15px}.campop .petit{flex:none;max-width:150px;white-space:normal;line-height:1.2}
+.campop small.att1,.lnom small.att1{color:#a35a00}.recu{text-align:right;font-size:13.5px;color:#cfe3e7;margin:-14px 0 5px}
+.retourw{background:#f6d9a8;color:#5c3a05;border-radius:20px;padding:12px 16px;font-size:16px}.retourw b{display:block;font-size:18px}.attente .chips{width:100%;max-width:440px}button.sync{border:0;font:inherit;font-size:13px}
+.ou{display:flex;flex-direction:column;gap:6px;padding:0 14px 12px;border-bottom:1px solid #f3f0ea}.ou>div{display:flex;gap:10px;border-radius:14px;padding:8px 12px;align-items:flex-start}.ou>div>div{flex:1;min-width:0}
+.oupl{color:#a35a00;font-size:14px}.oup{background:#e3f1f6}.oud{background:#fbeedd}.ou i{font-style:normal;font-weight:600;font-size:14px;width:66px;flex:none;padding-top:3px}.oup i{color:#1d5a6b}.oud i{color:#8a4a12}
+.our{display:flex;gap:12px;font-size:16px;padding:1px 0;align-items:baseline}.our span{flex:1;min-width:0}.our b{font-size:18px;text-align:right}.our b.vide{font-size:14px;font-weight:600;color:var(--arret)}
+.zop .lrang{border-bottom:0}.zop .llist>.lrang:not(:first-child){border-top:1px solid #e6eef0}.zop .ou{border-bottom:0}.ouc .ou{padding-top:8px;border-bottom:0}
+.ouch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ouch span{flex:1 1 150px;font-size:17px;font-weight:600}.ouch input{flex:1 1 130px;min-width:0;font:inherit;font-size:18px;font-weight:600;border:2px solid var(--bord);border-radius:12px;padding:10px 12px}
+.opo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.opo button{border:0;border-radius:18px;height:72px;background:#fff;color:var(--petrole);font:inherit;font-size:20px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:0;box-shadow:0 2px 8px rgba(26,60,69,.07)}
+.opo i{width:10px;height:10px;border-radius:50%;background:#c9cfd1}.opo .v i{background:#3aa56b}.opo .r i{background:var(--arret)}.opo .r{color:var(--arret)}.opo .on{background:var(--petrole);color:#fff}.opo .on.r{background:var(--arret);color:#fff}.opo .on.r i{background:#fff}
+.opchoix{flex:1;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;color:var(--petrole);min-height:300px}
+.opl{background:#fff;border-radius:26px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 18px rgba(26,60,69,.08)}.opt{display:flex;align-items:center;gap:14px}.opt>div{flex:1;min-width:0}.opt b{font-size:22px;line-height:1.25;display:block}.opt small{color:#1b6140;font-size:15px}.opt small.att1{color:#a35a00}.opt .petit{max-width:140px;white-space:normal;line-height:1.2;flex:none}
+.opn{font-size:34px;font-weight:700;color:var(--petrole)}.oparr{background:var(--arret);color:#fff;border-radius:16px;padding:11px 16px;font-size:18px;font-weight:600}.opb{font-size:21px;padding:18px}
+.opl .ou{padding:0;border:0;gap:10px}.opl .ou>div{padding:12px 14px;border-radius:18px;flex-direction:column;gap:6px}.opl .ou>div>div{width:100%}.opl .ou i{width:auto;font-size:16px;padding:0}.opl .our{font-size:18px;padding:4px 0}.opl .our b{font-size:22px}.opl .our b.vide{font-size:16px}
 </style>
 </head>
 <body>
@@ -176,7 +308,7 @@ const POINTS = [["Soufflage / dépoussiérage","Cabine, radiateur, filtres, mote
 const CAUSES = ["Panne","Défaut machine","Bourrage","Attente engin","Attente matière","Nettoyage / décolmatage","Coupure électrique","Intervention maintenance","Autre"];
 const PASSAGES = ["1er passage","2e passage","3e passage","Sans objet"];
 const EQUIPES = [["1","1"],["2","2"],["3","3"],["4","4 VSD"],["5","5 VSD"]];
-const SANS_CAMPAGNE = {"L0/1":"Trémie", ZZ:"Cyclones"};
+const SANS_CAMPAGNE = {"L0/1":"NF IBA", ZZ:"Cyclones"};
 
 /* ---------- icônes ---------- */
 const I = {
@@ -186,6 +318,7 @@ const I = {
   saisies:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', prod:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
   prod2:'<path d="M4 20h16"/><rect x="5" y="12" width="3" height="7"/><rect x="10.5" y="8" width="3" height="11"/><rect x="16" y="10" width="3" height="9"/>',
   fin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', engin:'<path d="M3 17V9h7l3 4h4v4"/><circle cx="7" cy="18" r="2"/><circle cx="16" cy="18" r="2"/><path d="M17 13V6l4 7"/>',
+  perso:'<circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c.6-4.2 3.8-6.5 8-6.5s7.4 2.3 8 6.5"/>', soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>', lune:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
   liste:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/>', eclair:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   pesee:'<path d="M12 3v3M5 9h14l-2 11H7z"/><path d="M9 13h6"/>', drapeau:'<path d="M4 22V4h12l-2 4 2 4H4"/>', perso:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/>',
   stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>'
@@ -202,14 +335,25 @@ const maintenant = () => { const d = new Date(Date.now()); return pad(d.getHours
 const estWE = s => { const j = new Date(s+"T12:00:00").getDay(); return j===0 || j===6; };
 const JOURS = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
 const jourFr = s => JOURS[new Date(s+"T12:00:00").getDay()]+" "+fr(s);
-function posteCourant(){ const d = new Date(Date.now()), h = d.getHours()+d.getMinutes()/60, j = new Date(d); if (h < 6) j.setDate(j.getDate()-1); const dj = iso(j);
+const HORAIRES = {Matin:[6, 8.5], Midi:[14, 8.5], Nuit:[22, 8.5], Jour:[6, 12], NuitWE:[18, 12]}, CHEVAUCHEMENT = 30;
+const horaire = (date, poste) => HORAIRES[poste === "Nuit" && estWE(date) ? "NuitWE" : poste] || HORAIRES.Matin;
+const chev = date => estWE(date) ? 0 : CHEVAUCHEMENT;
+/* poste proposé à la déclaration : dès 30 min avant l'heure, c'est le poste qui arrive (13 h 40 → Après-midi) */
+function posteCourant(){ const d = new Date(Date.now()+30*60000), h = d.getHours()+d.getMinutes()/60, j = new Date(d); if (h < 6) j.setDate(j.getDate()-1); const dj = iso(j);
   const p = estWE(dj) ? ((h>=6 && h<18) ? "Jour" : "Nuit") : ((h>=6 && h<14) ? "Matin" : (h>=14 && h<22) ? "Midi" : "Nuit"); return {date: dj, poste: p}; }
+function dateDuPoste(p){ const d = new Date(Date.now()); if (p === "Nuit" && d.getHours() < 12) d.setDate(d.getDate()-1); return iso(d); }
 const postesDuJour = s => estWE(s) ? ["Jour","Nuit"] : ["Matin","Midi","Nuit"];
 const libPoste = p => p === "Midi" ? "Après-midi" : p;
-function finTheorique(date, poste){ const d = new Date(date+"T00:00:00"), we = estWE(date); const deb = {Matin:6, Midi:14, Jour:6, Nuit: we?18:22}[poste] ?? 6; d.setHours(deb+(we?12:8), 0, 0, 0); return d; }
-function heureVersDate(hhmm, date){ const [h, m] = hhmm.split(":").map(Number); const d = new Date(date+"T00:00:00"); d.setHours(h, m, 0, 0); if (h < 6) d.setDate(d.getDate()+1); return d; }
+function debTheorique(date, poste){ const d = new Date(date+"T00:00:00"); d.setHours(horaire(date, poste)[0]); return d; }
+function finTheorique(date, poste){ return new Date(debTheorique(date, poste).getTime() + horaire(date, poste)[1]*3600000); }
+/* heure tapée → moment exact. j = le poste {date, poste} ou une saisie {DatePoste, Poste} : à 6 h 20, l'équipe de nuit est le lendemain, l'équipe du matin le jour même */
+function heureVersDate(hhmm, j){ const [h, m] = hhmm.split(":").map(Number), date = typeof j === "string" ? j : j.date || j.DatePoste, poste = typeof j === "string" ? "" : j.poste || j.Poste || "";
+  const d = new Date(date+"T00:00:00"); d.setHours(h, m, 0, 0); if (poste === "Nuit" ? h < 12 : (poste === "Matin" || poste === "Jour") ? false : h < 6) d.setDate(d.getDate()+1); return d; }
 const dansLeFutur = (hhmm, date) => hhmm && heureVersDate(hhmm, date) > new Date(Date.now()+5*60000);
-const minutes = (a, b, date) => Math.max(0, Math.round((heureVersDate(b, date) - heureVersDate(a, date)) / 60000));
+const depuisMin = a => Math.max(0, Math.round((Date.now() - heureVersDate(a.heure, a)) / 60000));      // arrêt en cours {heure, date, poste}
+function minArret(f){ if (!f.HeureFin) return depuisMin({heure: f.Heure, date: f.DatePoste, poste: f.Poste});
+  try { const d = JSON.parse(f.Donnees || "{}"); if (d.minutes !== undefined) return d.minutes; } catch(e) {}
+  const v = t => { const [h, m] = t.split(":").map(Number); return h*60+m; }; return (v(f.HeureFin) - v(f.Heure) + 1440) % 1440; }
 const duree = m => m >= 60 ? Math.floor(m/60)+" h "+pad(m%60) : m+" min";
 
 /* ---------- nombres ---------- */
@@ -223,8 +367,26 @@ const tonnes = n => (n/1000).toLocaleString("fr-FR", {minimumFractionDigits:1, m
 let TAB = KD.lire("kd_tablette", null);              // {role:"ce"|"op", equipe:"1"}
 const nomTablette = () => TAB ? (TAB.role === "ce" ? "tablette CE" : "tablette opérateurs") + " éq. " + TAB.equipe : "";
 const etatEquipe = () => TAB ? KD.etat("equipe:"+TAB.equipe) : null;
-function posteActif(){ const P = etatEquipe(); if (!P || P.fin) return null; return Date.now() < finTheorique(P.date, P.poste).getTime() + 4*3600000 ? P : null; }
-const etatLigne = L => KD.etat("ligne:"+L) || {};
+function posteActif(){ const P = etatEquipe();
+  if (estOp() && !(P && !P.fin && enCoursP(P))) { const l = KD.lire("kd_poste_op", null); return l && l.equipe === TAB.equipe && enCoursP(l) ? l : null; }     // l'opérateur a commencé sans attendre la déclaration
+  if (!P || P.fin) return null; return enCoursP(P) ? P : null; }
+const enCoursP = P => Date.now() < finTheorique(P.date, P.poste).getTime() + 4*3600000;
+const estOp = () => TAB && TAB.role === "op", enDirect = () => { const s = KD.statut(); return !s.connecte || s.enLigne; };
+const donn = x => { try { return JSON.parse(x.f.Donnees || "{}") || {}; } catch(e) { return {}; } };
+/* L'opérateur peut changer de campagne lui-même, même sans réseau : c'est une « demande » que le chef d'équipe valide quand il la reçoit.
+   Sa tablette travaille tout de suite avec la nouvelle campagne ; l'état officiel de la ligne n'est changé que par le chef d'équipe. */
+const DEMANDE = "Changement de campagne";
+const demandes = L => { const lim = new Date(Date.now()-48*3600000).toISOString(); return KD.items().filter(x => x.f.Type === DEMANDE && !x.f.Supprime && !x.f.Resultat && (!L || x.f.Ligne === L) && (x.cree || "") > lim).sort((a, b) => (a.cree||"").localeCompare(b.cree||"")); };
+const campDe = d => ({matiere: d.f.Matiere, granulo: d.f.Granulo || "", passage: d.f.Passage || "", sur: d.f.Sur || "", alveole: d.f.Alveole || "", heure: d.f.Heure, date: d.f.DatePoste, poste: d.f.Poste, equipe: d.f.Equipe, nom: d.f.Campagne, cle: d.cle, cree: d.cree});
+const etatBrut = L => KD.etat("ligne:"+L) || {};
+function etatLigne(L){ let e = etatBrut(L); if (!estOp()) return e;
+  const d = demandes(L).filter(x => x.f.Equipe === TAB.equipe).pop(); if (d) e = Object.assign({}, e, {camp: Object.assign(campDe(d), {dem: true})});
+  return enDirect() ? e : Object.assign({}, e, {arret: null}); }      // sans réseau, un arrêt affiché serait peut-être déjà terminé
+/* une pesée est attachée à sa campagne (Donnees.camp) ; « vers » : demande refusée ou déjà faite par le chef d'équipe */
+function lienCamp(x){ const k = donn(x).camp, c = k && KD.item(k); return (c && donn(c).vers) || k; }
+const debutC = (cree, heure, j) => { const t = heure ? heureVersDate(heure, j).toISOString() : ""; return t && (!cree || t < cree) ? t : cree || ""; };
+const peseesCamp = (L, nom, cle, deb, fin) => actifs().filter(x => { if (x.f.Type !== "Pesée" || x.f.Ligne !== L) return false; const k = lienCamp(x); return k ? k === cle : x.f.Campagne === nom && (x.cree||"") >= deb && (x.cree||"") < (fin || "9"); });
+const instant = x => heureVersDate(x.f.Heure, x.f).getTime();
 const base = P => ({ DatePoste: P.date, Poste: P.poste, Equipe: TAB.equipe, CE: P.ce, Tablette: nomTablette() });
 const actifs = () => KD.items().filter(x => !x.f.Supprime);
 const duPoste = (P, tous) => (tous ? KD.items() : actifs()).filter(x => x.f.DatePoste === P.date && x.f.Poste === P.poste && x.f.Equipe === TAB.equipe);
@@ -244,14 +406,15 @@ function toast(t){ const el = document.getElementById("toast"); el.textContent =
 /* ---------- blocs communs ---------- */
 function chipSync(){ const s = KD.statut();
   if (!s.connecte) return '<div class="sync demo"><i></i>Mode démo</div>';
-  if (s.attente || !s.enLigne) return '<div class="sync hors"><i></i>'+(s.enLigne ? "Envoi…" : "Hors ligne")+(s.attente ? " · "+s.attente+" en attente" : "")+'</div>';
+  if (s.reconnecter) return '<button class="sync hors" data-a="cfCo"><i></i>Se reconnecter'+(s.attente ? " · "+s.attente : "")+'</button>';
+  if (s.attente || !s.enLigne) return '<div class="sync hors"><i></i>'+(s.enLigne ? "Envoi…"+(s.attente ? " "+s.attente : "") : "Sans réseau"+(s.attente ? " · "+s.attente+" gardée"+(s.attente > 1 ? "s" : "") : ""))+'</div>';
   return '<div class="sync"><i></i>En direct</div>'; }
 function marque(t1, t2, sous, droite){ return '<header class="marque"><img src="logo_cyclamen.png" alt="Cyclamen" id="logo"><div class="sep"></div><div><h1>'+esc(t1)+' <span>'+esc(t2)+'</span></h1><div class="sous">'+sous+'</div></div><div class="droite">'+(droite||"")+'</div></header>'; }
 function tete(titre, sous, droite, ferme){ const [a, ...b] = titre.split(" ");
   return '<header class="tete"><button class="rond" data-a="'+(ferme ? "fermer" : "retour")+'" aria-label="'+(ferme ? "Fermer" : "Retour")+'">'+svg(ferme ? "croix" : "retour")+'</button><div class="sep"></div><div><h1>'+deux(a, b.join(" "))+'</h1>'+(sous ? '<div class="sous">'+sous+'</div>' : "")+'</div><div class="droite">'+(droite||"")+'</div></header>'; }
 function navCE(actif){ const t = [["accueil","Lignes","lignes"],["arrets","Arrêts","arrets"],["saisies","Saisies","saisies"],["production","Production","prod"],["finposte","Fin de poste","fin"]];
-  const coul = {accueil:"var(--prod)", arrets:"var(--arret)", saisies:"var(--saisies)", production:"var(--production)", finposte:"var(--saisies)"};
-  return '<nav>'+t.map(([v, l, ic]) => '<button data-a="nav" data-v="'+v+'" class="'+(v===actif?"on":"")+'" style="'+(v===actif?"background:"+coul[v]:"")+'">'+svg(ic)+l+'</button>').join("")+'</nav>'; }
+  const coul = {accueil:"var(--prod)", arrets:"var(--arret)", saisies:"var(--saisies)", production:"var(--production)", finposte:"var(--saisies)"}, fond = {accueil:"#e4edef", arrets:"#f8e6e3", saisies:"#e8e8f4", production:"#f3e7da", finposte:"#e8e8f4"};
+  return '<nav>'+t.map(([v, l, ic]) => '<button data-a="nav" data-v="'+v+'" class="'+(v===actif?"on":"")+'" style="'+(v===actif?"color:"+coul[v]+";background:"+fond[v]:"")+'">'+svg(ic)+l+'</button>').join("")+'</nav>'; }
 const chips = (cls, liste, sel, act, extra) => '<div class="chips '+cls+'">'+liste.map(x => { const [v, l, dis] = Array.isArray(x) ? x : [x, x]; return '<button class="chip'+(v===sel?" on":"")+(extra||"")+'" data-a="'+act+'" data-v="'+esc(v)+'"'+(dis?" disabled":"")+'>'+esc(l)+'</button>'; }).join("")+'</div>';
 
 /* ---------- règles métier ---------- */
@@ -264,22 +427,121 @@ function sortantsDe(L, camp){
 }
 function nomCamp(c){ if (!c) return ""; return c.matiere + (c.passage && c.passage !== "Sans objet" ? " "+c.passage : "") + (c.granulo ? " · "+c.granulo : "") + (c.sur ? " sur "+c.sur : ""); }
 function entrantsDe(L, mat, gra){ const r = KD.ref().find(x => x.Ligne === L && x.Matiere === mat && x.Granulo === (gra || "")); return r && r.Entrants ? r.Entrants.split(/\s*;\s*/).filter(Boolean) : []; }
-function depuisTxt(c, P){ if (!c) return ""; let t = "depuis "; if (c.date !== P.date) t += (new Date(P.date+"T12:00") - new Date(c.date+"T12:00") === 864e5 ? "hier " : fr(c.date)+" "); t += c.heure;
+function depuisTxt(c, P){ if (!c) return ""; const q = iso(heureVersDate(c.heure, c)), auj = new Date(Date.now()), hier = new Date(Date.now()); hier.setDate(hier.getDate()-1);
+  let t = "depuis " + (q === iso(auj) ? "" : q === iso(hier) ? "hier " : fr(q)+" ") + c.heure;
   if (c.equipe && c.equipe !== TAB.equipe) t += " · équipe "+c.equipe; return t; }
 function peseesLigne(P, L){ return duPoste(P).filter(x => x.f.Type === "Pesée" && x.f.Ligne === L); }
-function campagneDuPoste(P, L){ const e = etatLigne(L); if (e.camp) return true; return duPoste(P).some(x => x.f.Ligne === L && (x.f.Type === "Campagne" || x.f.Type === "Fin de campagne")); }
+function campagneDuPoste(P, L){
+  const k = chev(P.date)*60000, a = debTheorique(P.date, P.poste).getTime()+k, b = finTheorique(P.date, P.poste).getTime()-k, dans = (d, f) => d < b && f > a;
+  const t = x => heureVersDate(x.f.Heure, x.f).getTime(), j = actifs().filter(x => x.f.Ligne === L && x.f.Heure && (x.f.Type === "Campagne" || x.f.Type === "Fin de campagne"));
+  const fins = j.filter(x => x.f.Type === "Fin de campagne"), camp = etatLigne(L).camp;
+  if (camp && dans(heureVersDate(camp.heure, camp).getTime(), Infinity)) return true;
+  return j.some(x => { if (x.f.Type !== "Campagne" || (camp && camp.cle === x.cle)) return false; const d = t(x), f = Math.min(...fins.filter(y => y.f.Campagne === x.f.Campagne && t(y) >= d).map(t)); return f !== Infinity && dans(d, f); });
+}
+/* ce que le chef d'équipe doit regarder : changements signalés par les opérateurs, pesées faites sur une campagne terminée, campagnes laissées par l'équipe d'avant */
+function pesDouteuses(){
+  const lim = new Date(Date.now()-48*3600000).toISOString(), j = actifs().filter(x => x.f.Heure && (x.f.Type === "Campagne" || x.f.Type === "Fin de campagne")), out = [];
+  actifs().forEach(x => { if (x.f.Type !== "Pesée" || !x.f.Campagne || SANS_CAMPAGNE[x.f.Ligne] || (x.cree||"") < lim || donn(x).ok) return;
+    const t = new Date(x.cree).getTime(), l = j.filter(y => y.f.Ligne === x.f.Ligne);
+    const f = Math.max(...l.filter(y => y.f.Type === "Fin de campagne" && y.f.Campagne === x.f.Campagne && instant(y) < t - 30*60000).map(instant)); if (f === -Infinity) return;
+    const act = l.filter(y => y.f.Type === "Campagne" && instant(y) <= t).sort((a, b) => instant(b) - instant(a))[0];
+    if (act && act.f.Campagne !== x.f.Campagne && instant(act) >= f - 60000) out.push({x, act}); });
+  return out;
+}
+function aValider(P){
+  const out = [], vues = new Set();
+  demandes().forEach(d => { if (!vues.has(d.f.Ligne)) { vues.add(d.f.Ligne); out.push({t: "dem", l: d.f.Ligne, d}); } });      // une à la fois par ligne, dans l'ordre
+  pesDouteuses().forEach(o => out.push({t: "doute", l: o.x.f.Ligne, x: o.x, act: o.act}));
+  LIGNES.forEach(L => { const c = etatLigne(L).camp; if (c && L !== "L0/1" && !vues.has(L) && (P.vu || {})[L] !== (c.cle || c.nom)) out.push({t: "her", l: L, c}); else if (c && L !== "L0/1" && !vues.has(L) && !c.ou) out.push({t: "ou", l: L, c}); });
+  return out;
+}
+const marquerVue = (L, c) => { const P = posteActif(); if (P && !estOp()) KD.poserEtat("equipe:"+TAB.equipe, Object.assign({}, P, {vu: Object.assign({}, P.vu, {[L]: c.cle || c.nom})})); };
+const vuOp = () => (KD.etat("vu:"+TAB.equipe) || {}).t || "", hIso = t => { const d = new Date(t); return (iso(d) === iso(new Date(Date.now())) ? "" : fr(iso(d))+" ")+d.getHours()+" h "+pad(d.getMinutes()); };
+const opAbsent = () => KD.statut().connecte && (!vuOp() || Date.now() - new Date(vuOp()) > 10*60000);
+
+/* rangement automatique (tablette du chef d'équipe), quand les saisies faites sans réseau arrivent */
+let enRangement = false;
+function ranger(){
+  if (enRangement || !TAB || TAB.role !== "ce") return; enRangement = true;
+  try {
+    const P = etatEquipe(), vues = new Set();
+    demandes().forEach(d => { const L = d.f.Ligne; if (vues.has(L)) return; vues.add(L); const c = etatLigne(L).camp;
+      if (!c || nomCamp(c) !== d.f.Campagne) return;                       // le chef d'équipe avait déjà fait le changement de son côté
+      KD.modifier(d.cle, {Resultat: "Déjà faite", Donnees: JSON.stringify({vers: c.cle})});
+      if (c.date === d.f.DatePoste && c.poste === d.f.Poste && heureVersDate(d.f.Heure, d.f) < heureVersDate(c.heure, c)) { if (KD.item(c.cle)) KD.modifier(c.cle, {Heure: d.f.Heure}); KD.poserEtat("ligne:"+L, Object.assign({}, etatLigne(L), {camp: Object.assign({}, c, {heure: d.f.Heure})})); } });
+    const lim = new Date(Date.now()-72*3600000).toISOString(), chg = P ? duPoste(P).filter(x => x.f.Type === "Changement de CE").sort((a, b) => (a.cree||"").localeCompare(b.cree||"")) : [];
+    KD.items().forEach(x => { if ((x.cree||"") < lim) return; const m = {};
+      if (x.f.Type === "Pesée" && !x.f.Supprime) { const k = lienCamp(x), c = k && KD.item(k); if (c && c.f.Campagne && c.f.Campagne !== x.f.Campagne) Object.assign(m, {Campagne: c.f.Campagne, Matiere: c.f.Matiere || "", Granulo: c.f.Granulo || ""}); }
+      if (P && x.f.DatePoste === P.date && x.f.Poste === P.poste && x.f.Equipe === TAB.equipe && x.f.Type !== "Changement de CE") {
+        let ce = x.f.CE || (chg[0] ? chg[0].f.Description.split(" → ")[0] : P.ce);
+        chg.forEach(c => { const [a, b] = c.f.Description.split(" → "); if (ce === a && (c.f.Cause === "Erreur" || (x.cree||"") > c.cree)) ce = b; });
+        if (ce !== (x.f.CE || "")) m.CE = ce; }
+      if (Object.keys(m).length) KD.modifier(x.cle, m); });
+  } finally { enRangement = false; }
+}
+/* le chef d'équipe valide (ou corrige) un changement signalé : la demande devient la campagne, à l'heure donnée par l'opérateur */
+function validerDemande(cle, corr){
+  const P = posteActif(), x = KD.item(cle), f = Object.assign({}, x.f, corr || {}), L = f.Ligne, e = etatLigne(L), anc = e.camp, j = {DatePoste: f.DatePoste, Poste: f.Poste, Equipe: f.Equipe};
+  const fin = (c, h, jj) => KD.ajouter("Fin de campagne", Object.assign(base(P), jj, {Ligne: L, Heure: h, Campagne: c.nom || nomCamp(c), Matiere: c.matiere, Granulo: c.granulo}));
+  KD.modifier(cle, Object.assign({}, corr || {}, {Type: "Campagne", Resultat: corr ? "Corrigée" : "Validée", Description: "Signalée par l’opérateur"+(corr ? " ("+x.f.Campagne+")" : "")+" · "+(corr ? "corrigée" : "validée")+" par "+P.ce+" à "+maintenant()}));
+  const c = campDe(KD.item(cle));
+  if (anc && heureVersDate(anc.heure, anc) > heureVersDate(f.Heure, f)) return fin(c, anc.heure, {DatePoste: anc.date || f.DatePoste, Poste: anc.poste || f.Poste});     // une autre campagne a déjà pris la suite
+  if (anc) fin(anc, f.Heure, j);
+  KD.poserEtat("ligne:"+L, Object.assign({}, e, {camp: c}, anc ? {clos: {nom: anc.nom || nomCamp(anc), heure: f.Heure, date: f.DatePoste}} : {})); marquerVue(L, c);
+}
 function manques(P){
   const out = [], s = duPoste(P);
   LIGNES.forEach(L => {
     const concerne = L === "L0/1" || campagneDuPoste(P, L);
     if (!concerne) return;
     const ent = s.some(x => x.f.Type === "Pesée" && x.f.Ligne === L && x.f.Flux === "Entrant");
-    const sans = s.some(x => x.f.Type === "Pas de pesée" && x.f.Ligne === L);
+    const sans = s.some(x => (x.f.Type === "Pas de pesée" || x.f.Type === "Pesée à venir") && x.f.Ligne === L);
     if (!ent && !sans) out.push({q: L, d: "Aucun entrant pesé ce poste", ligne: L});
   });
+  const v = aValider(P).filter(x => x.t !== "doute" && x.t !== "ou").length; if (v) out.push({q: "Campagnes", d: v+" à valider", valider: true});
   ENGINS.forEach(E => { if (!s.some(x => (x.f.Type === "Contrôle engin" || x.f.Type === "Engin non utilisé") && x.f.Engin === E)) out.push({q: E, d: "Contrôle d'engin non fait", engin: E}); });
   return out;
 }
+
+/* ---------- contenants : alvéole (gardée d'une pesée à l'autre) ou benne (demandée à chaque fois) ---------- */
+const AVEC_CONTENANT = L => true, CONTENANT_OBLIGATOIRE = L => L !== "L0/1";
+/* Où prendre l'entrant, où déposer les sortants : renseigné par le chef d'équipe (camp.ou), sinon dernier endroit utilisé, sinon planning */
+const fluxDe = (L, camp) => [...(L === "ZZ" ? [] : ["Entrant"]), ...(L === "L0/1" ? [] : sortantsDe(L, camp))];
+const ouDe = (L, camp) => camp ? {ou: camp.ou, t: camp.ouT || ""} : {ou: etatLigne(L).ou, t: etatLigne(L).ouT || ""};
+function itemPlanning(L, camp){ const pl = KD.planning(), l = pl && pl.lignes && pl.lignes[L]; if (!l || !camp) return null;
+  return l.find(x => x.texte === camp.planning) || l.find(x => { const r = reconnaitre(L, x.texte); return r.campagne && r.campagne.Matiere === camp.matiere && (r.campagne.Granulo || "") === (camp.granulo || ""); }) || null; }
+function ouPlanning(L, camp){
+  const it = itemPlanning(L, camp), out = {}; if (!it) return out;
+  const l = (it.bloc || it.detail || "").split("\n").map(x => x.trim()).filter(Boolean), joli = t => { t = t.replace(/^(en|vers|sur)\s+/i, "").replace(/\b(alv[ée]oles?|alv)\b\.?\s*/gi, "").replace(/\s+/g, " ").trim(); return t.charAt(0).toUpperCase()+t.slice(1).replace(/\b([a-z])(\d)/g, (m, a, b) => a.toUpperCase()+b); };
+  const suite = i => { const o = []; for (let k = i+1; k < l.length && /^(en|puis|vers|sur|benne|bb)\b/i.test(l[k]) && !/:/.test(l[k]); k++) o.push(l[k]); return o; };
+  const mots = t => sansAccent(t).replace(/^(ejecte|passant|entrant)\s*:?/, "").split(/[^a-z0-9-]+/).filter(w => w && !/^(l\d|brut|ligne|de)$/.test(w)).map(w => w.replace(/s$/, ""));
+  // sortants : la ligne du planning qui porte le même nom, puis « en… / vers… / puis… »
+  sortantsDe(L, camp).forEach(f => { let best = -1, sc = 0; const mf = mots(f);
+    l.forEach((x, i) => { if (i === 0 || /^(entrant|en|puis|vers|sur|programme)\b/i.test(x)) return; const nom = x.split(/\s(?:en|vers|puis)\s/i)[0], mx = mots(nom); if (!mx.length || !mf.length || !(sansAccent(f) === sansAccent(x.split(":")[0]) || mx[0] === mf[0]) || mf.some(w => /^r-?\d/.test(w) && !mx.includes(w))) return;
+      const n = mf.filter(w => mx.includes(w)).length - mx.filter(w => !mf.includes(w)).length*.5 + (sansAccent(f) === sansAccent(x.split(":")[0]) ? 5 : 0); if (n > sc) { sc = n; best = i; } });
+    if (best < 0) return; const m = /\s((?:en|vers|puis)\s.*)$/i.exec(l[best]), t = [m ? m[1] : "", ...suite(best)].filter(Boolean).join(" "); if (t) out[f] = joli(t); });
+  const e = l.findIndex(x => /^entrant/i.test(x)); let t = e >= 0 ? suite(e).join(" ") : ""; if (!t) { const m = /\bsur\s+((?:alv\S*\s+)?[a-z]\d{0,2}(?:\s+droite?|\s+gauche)?)\s*$/i.exec(l[0] || ""); if (m) t = m[1]; } if (t) out.Entrant = joli(t);
+  return out;
+}
+/* « D2 puis travée » → alvéole D2 ; « Benne puis L1 » → benne */
+function lireLieu(t){ const x = String(t||"").split(/\bpuis\b/i)[0].trim(); if (/\b(benne|bb)\b/i.test(x)) return {type: "benne"};
+  const m = /^(?:en\s+|alv\S*\s+)?([a-z]\d{0,2}(?:\s+droite?|\s+gauche)?)$/i.exec(x); return m ? {type: "alv", code: m[1].toUpperCase()} : null; }
+const lieuMem = m => m.type === "alv" ? m.code : "Benne";
+function lieu(L, flux, camp){ const o = ouDe(L, camp), t = (o.ou || {})[flux], m = memContenants(L)[flux]; if (t && !(m && (m.t || "") > o.t)) return t; if (m) return lieuMem(m); return ouPlanning(L, camp)[flux] || ""; }
+function memContenants(L){ const e = etatLigne(L); return (e.camp ? (KD.lire("kd_cont", {})[e.camp.cle] || e.camp.cont) : e.cont) || {}; }
+function alveolesPlanning(L){
+  const e = etatLigne(L), pl = KD.planning(); if (!pl || !pl.lignes || !pl.lignes[L]) return [];
+  const items = pl.lignes[L], txtCamp = e.camp && e.camp.planning;
+  const it = (txtCamp && items.find(x => x.texte === txtCamp)) || (e.camp ? null : items[0]);
+  const t = it ? (it.bloc || it.detail || "") : "", out = [];
+  const pousse = x => { x = x.toUpperCase(); if (!out.includes(x)) out.push(x); };
+  let m; const r1 = /\b(?:alv(?:[ée]oles?)?|en|puis|sur|vers)\s+([A-Za-z]\d{0,2})\b/gi; while ((m = r1.exec(t))) pousse(m[1]);
+  const r2 = /(?:^|\n|\/)\s*([A-Za-z]\d{1,2})\s*(?=[:\/]|$|\n)/g; while ((m = r2.exec(t))) pousse(m[1]);
+  const c = e.camp, o = ouDe(L, c).ou || {}; Object.keys(o).forEach(f => { const m = lireLieu(o[f]); if (m && m.code) pousse(m.code); });
+  return out;
+}
+function contenantInitial(L, flux){ const camp = etatLigne(L).camp, m0 = memContenants(L)[flux], t = lieu(L, flux, camp), m = m0 && lieuMem(m0) === t ? m0 : lireLieu(t) || (t ? null : m0); if (!m) return {ct: "", alv: "", benne: ""}; return m.type === "alv" ? {ct: "alv", alv: m.code, benne: ""} : {ct: "benne", alv: "", benne: ""}; }
+const contTxt = f => f.Alveole && f.Type === "Pesée" ? "alvéole " + f.Alveole : f.Benne ? "benne " + f.Benne + (f.Type === "Pesée" ? (f.Flux === "Entrant" ? " déchargée" : " chargée") : "") : "";
 
 /* ---------- planning ---------- */
 const sansAccent = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\bligne\s*(\d)/g, "l$1").replace(/\s+/g, " ").trim();
@@ -318,24 +580,27 @@ function reconnaitre(L, texte){
    ÉCRANS
    ========================================================================= */
 function afficher(){
+  if (R.v !== "accueil") VUE_AV = R.v;
   const app = document.getElementById("app");
   if (!TAB || R.v === "config") { app.innerHTML = vConfig(); return lier(); }
   const P = posteActif();
   if (TAB.role === "op") {
     if (!P) app.innerHTML = vAttente();
     else if (R.v === "pesee") app.innerHTML = vPesee(P);
+    else if (R.v === "nc") app.innerHTML = vNouvelleCampagne(P);
     else app.innerHTML = vOperateur(P);
     return lier();
   }
   if (!P && R.v === "production" && R.apresFin) { app.innerHTML = vProduction(null); return lier(); }
   if (!P) { app.innerHTML = vDeclarer(); return lier(); }
-  const V = {accueil: vAccueil, ligne: vLigne, pesee: vPesee, nc: vNouvelleCampagne, evenement: vEvenement, arrets: vArrets, saisies: vSaisies, finposte: vSaisies, cloture: vCloture, production: vProduction, engins: vEngins, engin: vEngin}[R.v] || vAccueil;
+  const V = {accueil: vAccueil, ligne: vLigne, pesee: vPesee, nc: vNouvelleCampagne, evenement: vEvenement, arrets: vArrets, saisies: vSaisies, finposte: vSaisies, cloture: vCloture, production: vProduction, engins: vEngins, engin: vEngin, valider: vValider, ou: vOu}[R.v] || vAccueil;
   app.innerHTML = V(P); lier();
 }
 function lier(){
   const logo = document.getElementById("logo");
   if (logo) { let t; const go = () => { t = setTimeout(() => { pile.length = 0; R = {v:"config"}; afficher(); }, 900); };
     logo.addEventListener("pointerdown", go); ["pointerup","pointerleave","pointercancel"].forEach(ev => logo.addEventListener(ev, () => clearTimeout(t))); }
+  if (R.v === "pesee" && PZ) { const a = document.querySelector(".prow.actif"), bas = document.querySelector(".pied"); if (a && bas) { const d = a.getBoundingClientRect().bottom + 12 - bas.getBoundingClientRect().top; if (d > 0) window.scrollBy(0, d); } }   // la ligne qu'on remplit reste au-dessus du pavé
   (R.apres || []).forEach(f => f()); R.apres = [];
 }
 
@@ -352,15 +617,15 @@ function vConfig(){
   '<small style="color:var(--gris)">'+(KD.config("code_admin") || KD.lire("kd_code_local", null) ? "Tapez votre code." : "Aucun code encore : celui que vous tapez devient le code administrateur.")+'</small><div class="err" id="cfErr"></div></section>'+
   '<section class="carte sect"><div class="lab">SharePoint</div><div>'+(s.connecte ? "Connectée : <b>"+esc(s.compte)+"</b>" : "Pas connectée : l'appli tourne en mode démo (rien n'est partagé).")+'</div>'+
   (s.erreur ? '<div class="err">'+esc(s.erreur)+'</div>' : "")+
-  '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(s.connecte ? '<button class="petit" data-a="cfPrep">Préparer SharePoint (une seule fois)</button><button class="petit" data-a="cfRef">Mettre à jour la liste des campagnes</button><button class="petit" data-a="cfSync">Synchroniser</button><button class="petit" data-a="cfDeco">Se déconnecter</button>' : '<button class="petit" data-a="cfCo">Se connecter (compte Maintenance)</button>')+'</div><div class="journal" id="cfLog" hidden></div><div style="font-size:15px;color:var(--gris)">Planning : '+(KD.planning() ? esc(KD.planning().titre)+" · lu à "+esc((KD.planning().lu||"").slice(11,16)) : "pas encore lu")+(s.planningErreur ? ' <span class="err">'+esc(s.planningErreur)+'</span>' : "")+'</div></section>'+
+  '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(s.connecte ? '<button class="petit" data-a="cfPrep">Préparer SharePoint (une seule fois)</button><button class="petit" data-a="cfRef">Mettre à jour la liste des campagnes</button><button class="petit" data-a="cfSync">Synchroniser</button><button class="petit" data-a="cfDeco">Se déconnecter</button>' : '<button class="petit" data-a="cfCo">Se connecter (compte Maintenance)</button><button class="petit" style="color:var(--arret)" data-a="cfVider">Effacer les essais du mode démo</button>')+'</div><div class="journal" id="cfLog" hidden></div><div style="font-size:15px;color:var(--gris)">Planning : '+(KD.planning() ? esc(KD.planning().titre)+" · lu à "+esc((KD.planning().lu||"").slice(11,16)) : "pas encore lu")+(s.planningErreur ? ' <span class="err">'+esc(s.planningErreur)+'</span>' : "")+'</div></section>'+
   '</main><footer><div class="info">'+(TAB ? "Actuellement : "+esc(nomTablette()) : "")+'</div><button class="btn" style="--c:var(--petrole)" data-a="cfSave">Enregistrer</button></footer><div style="background:var(--petrole);height:18px"></div></div>';
 }
 async function sha(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kit-"+t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
 
 /* ---------- déclaration du poste (CE) ---------- */
-let DE = null;
+let DE = null, CC = "";
 function vDeclarer(){
-  if (!DE) { const pc = posteCourant(); DE = {date: pc.date, poste: pc.poste, ce: KD.lire("kd_dernier_ce", ""), qual: "", detail: ""}; }
+  if (!DE || Date.now() - DE.t > 20*60000) { const pc = posteCourant(); DE = {t: Date.now(), date: pc.date, poste: pc.poste, ce: KD.lire("kd_dernier_ce", ""), qual: "", detail: ""}; }
   const P = etatEquipe();
   return '<div class="page">'+marque("DÉBUT","DE POSTE","Équipe "+esc(TAB.equipe)+" · "+jourFr(DE.date), chipSync())+'<main>'+
   (P && !P.fin ? '<div class="manques"><b>Le poste '+libPoste(P.poste)+' du '+fr(P.date)+' n\'a pas été terminé.</b><div>Il est fermé automatiquement. Vous pouvez déclarer le nouveau poste.</div></div>' : "")+
@@ -372,86 +637,141 @@ function vDeclarer(){
 }
 
 /* ---------- accueil CE ---------- */
+const entrants = l => l.filter(x => x.f.Type === "Pesée" && x.f.Flux === "Entrant" && LIGNES.includes(x.f.Ligne)).reduce((a, x) => a + (+x.f.Poids||0), 0);
+const hTxt = d => d.getHours()+" h"+(d.getMinutes() ? " "+pad(d.getMinutes()) : "");
+/* La benne : simple dessin, toujours remplie pareil (aucune comparaison avec un objectif ou une habitude) */
+function dessinBenne(){
+  const h = 53;
+  // un tas de morceaux de métal, pas un liquide
+  const tas = 'M0 '+(h+9)+'L14 '+(h+3)+'L27 '+(h+6)+'L41 '+(h-3)+'L56 '+(h+1)+'L70 '+(h-7)+'L86 '+(h-4)+'L101 '+(h-9)+'L117 '+(h-2)+'L131 '+(h-4)+'L146 '+(h+3)+'L160 '+(h+1)+'L176 '+(h+8)+'L190 '+(h+5)+'V130H0Z';
+  const eclats = [[38,16,0],[66,10,1],[92,22,2],[120,12,0],[146,20,1],[54,34,2],[84,42,0],[112,36,1],[138,44,2],[70,58,1],[104,58,0]].map(([x, d, c]) => '<path d="M'+x+' '+(h+d)+'l9 -5 7 5 -5 7z" fill="'+["#ffd9ab","#c9e8ee","#6fb3c1"][c]+'" opacity=".75"/>').join("");
+  return '<svg class="benne" viewBox="0 0 190 128" role="img" aria-label="Benne de ferraille"><defs><clipPath id="cuve"><path d="M12 30H178L158 106H32Z"/></clipPath><linearGradient id="mat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5dbe5"/><stop offset="1" stop-color="#4f97a7"/></linearGradient></defs>'+
+    '<path d="M12 30H178L158 106H32Z" fill="#fff" opacity=".1"/><g clip-path="url(#cuve)"><g class="tas"><path d="'+tas+'" fill="url(#mat)"/>'+eclats+'</g></g>'+
+    '<path d="M58 30L68 106M95 30V106M132 30L122 106" stroke="#fff" stroke-width="2.5" opacity=".35"/>'+
+    '<path d="M12 30H178L158 106H32Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M5 30H185" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28 114H162" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/></svg>';
+}
+let VUE_AV = "";
 function vAccueil(P){
-  const s = duPoste(P), m = manques(P), arrets = s.filter(x => x.f.Type === "Arrêt");
-  const enCours = LIGNES.filter(L => etatLigne(L).arret).length;
-  const dur = arrets.reduce((a, x) => a + minutes(x.f.Heure, x.f.HeureFin || maintenant(), P.date), 0);
-  const engFaits = ENGINS.filter(E => s.some(x => (x.f.Type === "Contrôle engin" || x.f.Type === "Engin non utilisé") && x.f.Engin === E)).length;
-  const mod = (v, ic, a, b, sous, badge, rouge, c) => '<button class="module" style="--m:'+c+'" data-a="nav" data-v="'+v+'">'+(badge ? '<span class="badge'+(rouge?" rouge":"")+'">'+badge+'</span>' : "")+'<div class="ico">'+svg(ic)+'</div><b>'+deux(a, b)+'</b><div class="trait"></div><small>'+sous+'</small></button>';
-  const cartes = TOUTES.map(L => {
-    const e = etatLigne(L), ps = peseesLigne(P, L), ent = ps.filter(x => x.f.Flux === "Entrant").reduce((a, x) => a + (+x.f.Poids||0), 0);
-    const sort = ps.filter(x => x.f.Flux !== "Entrant").reduce((a, x) => a + (+x.f.Poids||0), 0);
-    const mq = m.find(x => x.ligne === L);
-    const sans = SANS_CAMPAGNE[L];
-    let nom = sans || (e.camp ? nomCamp(e.camp) : "Aucune campagne"), dep = sans ? (L === "ZZ" ? "FAM · 0-3 · 70+ · cyclones" : "Poids mis en trémie") : (e.camp ? depuisTxt(e.camp, P) : (e.clos ? e.clos.nom+" clôturée à "+e.clos.heure : "Pas de campagne en cours"));
-    let bas = L === "ZZ" ? tonnes(sort)+" t sorties · "+ps.length+" pesée"+(ps.length>1?"s":"") : tonnes(ent)+" t entrées · "+ps.length+" pesée"+(ps.length>1?"s":""), cls = "";
-    if (!sans && !e.camp) bas = "+ Démarrer une campagne";
-    if (mq) { bas = mq.d; cls = "manque"; }
-    if (e.arret) { bas = "■ LIGNE À L’ARRÊT depuis "+e.arret.heure; cls = "arret"; }
-    return '<button class="lcarte'+(mq || e.arret ? " rouge" : "")+'" data-a="ligne" data-l="'+L+'"><div class="haut"><div class="num">'+L+'</div><div style="min-width:0"><div class="nom">'+esc(nom)+'</div><div class="dep">'+esc(dep)+'</div></div></div><div class="bas '+cls+'">'+esc(bas)+'</div></button>';
+  const s = duPoste(P), m = manques(P), tot = entrants(s);
+  const fin = finTheorique(P.date, P.poste), deb = debTheorique(P.date, P.poste);
+  const av = Math.max(0, Math.min(1, (Date.now()-deb)/(fin-deb))), reste = Math.round((fin-Date.now())/60000);
+  const rappel = R.rappel || KD.lire("kd_essai_fin", "") === P.date+P.poste || reste <= 60;      // les manques passent en rouge en fin de poste, pas dès le matin
+  const engFait = E => s.some(x => (x.f.Type === "Contrôle engin" || x.f.Type === "Engin non utilisé") && x.f.Engin === E);
+  const jour = new Date(P.date+"T12:00:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
+  const rangs = TOUTES.map(L => {
+    const e = etatLigne(L), ps = peseesLigne(P, L), sans = SANS_CAMPAGNE[L];
+    const t = ps.filter(x => L === "ZZ" ? x.f.Flux !== "Entrant" : x.f.Flux === "Entrant").reduce((a, x) => a + (+x.f.Poids||0), 0);
+    const mq = rappel && m.find(x => x.ligne === L), marche = sans || e.camp;
+    const nom = sans || (e.camp ? nomCamp(Object.assign({}, e.camp, {sur:""})) : "Pas de campagne");
+    const etat = e.arret ? "À l’arrêt · "+duree(depuisMin(Object.assign({date: P.date}, e.arret))) : mq ? "Pesée manquante" : "";
+    return '<button class="lrang'+(e.arret ? " stop" : mq ? " mq" : "")+'" data-a="ligne" data-l="'+L+'"><span class="lnum'+(e.arret ? " r" : marche ? " v" : "")+'">'+L+'</span><span class="lnom'+(marche ? "" : " vide")+'">'+esc(nom)+(etat ? '<small>'+esc(etat)+'</small>' : "")+'</span>'+
+      (marche ? '<span class="lt">'+tonnes(t)+' <small>t</small></span>' : '<span class="dem">Démarrer</span>')+'<span class="chev">'+svg("retour", 18)+'</span>'+'</button>';
   }).join("");
-  return '<div class="page">'+marque("SUIVI","PRODUCTION", libPoste(P.poste)+" · Équipe "+esc(TAB.equipe)+" · "+jourFr(P.date), '<div class="avatar">'+svg("perso", 26)+'</div><div class="bonjour"><b>Bonjour '+esc(P.ce)+'</b><small>Chef d’équipe</small></div>'+chipSync())+
-  '<main><div class="grille g4">'+
-    mod("arrets","arret","Saisie","arrêts", arrets.length+" arrêt"+(arrets.length>1?"s":"")+" · "+duree(dur), enCours ? enCours+" en cours" : "", false, "var(--arret)")+
-    mod("engins","engin","Contrôle","engins", engFaits+" sur "+ENGINS.length+" faits", engFaits < ENGINS.length ? (ENGINS.length-engFaits)+" à faire" : "", false, "var(--engin)")+
-    mod("saisies","liste","Saisies","du poste","toutes tablettes", m.length ? m.length+" manque"+(m.length>1?"s":"") : "", true, "var(--saisies)")+
-    mod("production","prod2","Ma","production","mois en cours","",false,"var(--production)")+
-  '</div><div class="bande"><b>Saisie <span>production</span></b><button class="pill" style="margin-left:auto" data-a="evtToutes"><span style="color:var(--arret)">'+svg("eclair", 20)+'</span>Toutes les lignes</button></div>'+
-  '<div class="grille g2">'+cartes+'</div></main>'+
-  '<div class="valeurs"><span>SÉCURITÉ</span><i>·</i><span>QUALITÉ</span><i>·</i><span>PERFORMANCE</span><i>·</i><span>ENGAGEMENT</span></div>'+navCE("accueil")+'</div>';
+  const nE = ENGINS.filter(engFait).length, nV = aValider(P).length;
+  const entree = VUE_AV !== "accueil"; VUE_AV = "accueil";      // l'animation joue à l'arrivée sur l'accueil, pas à chaque mise à jour
+  return '<div class="page doux'+(entree ? " entree" : "")+'"><header class="heros"><div class="hello"><button class="perso" data-a="ceChanger" aria-label="Changer le chef d’équipe">'+svg("perso", 28)+'</button><div class="qui"><h1>Bonjour '+esc(P.ce)+'</h1><p>'+esc(jour.charAt(0).toUpperCase()+jour.slice(1))+'</p><div class="etq"><span>'+svg(P.poste === "Nuit" ? "lune" : "soleil", 15)+libPoste(P.poste)+'</span><span>Équipe '+esc(TAB.equipe)+'</span></div></div><div class="hd"><span class="lg"><img src="logo_cyclamen.png" alt="Cyclamen" id="logo"></span>'+chipSync()+'</div></div>'+
+    '<div class="b1">'+dessinBenne()+'<div class="b2"><span>Passé sur les lignes</span><b>'+tonnes(tot)+' <small>tonnes</small></b></div></div>'+
+    '<div class="temps">'+(KD.statut().connecte && vuOp() && opAbsent() ? '<div class="recu">pesées des opérateurs reçues à '+hIso(vuOp())+'</div>' : "")+'<div class="piste"><div style="width:'+Math.round(av*100)+'%"></div></div><div class="th"><span>'+hTxt(deb)+'</span><b>'+(reste > 0 ? "Encore "+duree(reste) : "Fin de poste")+'</b><span>'+hTxt(fin)+'</span></div></div></header>'+
+  '<main>'+
+  (nV ? '<button class="aval" data-a="nav" data-v="valider"><span class="di">'+svg("drapeau", 22)+'</span><b>À valider</b><span class="dn">'+nV+'</span></button>' : "")+
+  '<div class="duo"><button class="d-eng" data-a="nav" data-v="engins"><span class="di">'+svg("engin", 24)+'</span><span class="dt">Engins</span><span class="pts">'+ENGINS.map(E => '<i class="'+(engFait(E) ? "f" : "")+'"></i>').join("")+'</span><span class="ds">'+(nE === ENGINS.length ? "Tous contrôlés" : (ENGINS.length-nE)+" à contrôler")+'</span></button>'+
+    '<button class="d-fin" data-a="nav" data-v="finposte"><span class="di">'+svg("liste", 24)+'</span><span class="dt">Avant de partir</span><span class="dn'+(m.length ? "" : " ok")+'">'+(m.length || "✓")+'</span><span class="ds">'+(m.length ? "à compléter" : "Tout est prêt")+'</span></button></div>'+
+  '<section class="zlignes"><div class="lt0"><h2>Mes lignes</h2><button data-a="evtToutes">'+svg("eclair", 17)+'Déclarer une panne générale</button></div><div class="llist">'+rangs+'</div></section></main>'+navCE("accueil")+'</div>';
+}
+
+/* ---------- où prendre, où déposer ---------- */
+function vOu(P){
+  const L = R.l, camp = etatLigne(L).camp, o = ouDe(L, camp).ou, pl = ouPlanning(L, camp), sug = !o && Object.keys(pl).length;
+  return '<div class="page" data-s="prod">'+tete("Emplacements · "+L, SANS_CAMPAGNE[L] || esc(nomCamp(camp)), "", true)+'<main>'+(sug ? '<div class="retourw"><b>Repris du planning</b>Vérifiez avant d’enregistrer.</div>' : "")+
+    fluxDe(L, camp).map((f, i) => (f === "Entrant" ? '<section class="carte sect"><div class="lab">Prendre l’entrant</div>' : i === (L === "ZZ" ? 0 : 1) ? '<section class="carte sect"><div class="lab">Déposer les sortants</div>' : "")+
+      '<div class="ouch"><span>'+esc(f === "Entrant" ? (camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant" : sortieLib(L, f, camp))+'</span><input class="ouI" data-f="'+esc(f)+'" placeholder="Alvéole" value="'+esc((o || pl)[f] || "")+'"><button class="petit" data-a="ouBenne">Benne</button></div>'+(f === "Entrant" ? "</section>" : "")).join("")+
+    (L === "L0/1" ? "" : "</section>")+'</main><footer><div class="info"></div><button class="btn sec" data-a="fermer">Plus tard</button><button class="btn" data-a="ouGo" data-l="'+L+'">Enregistrer</button></footer></div>';
+}
+/* ce que voit l'opérateur : matière + endroit, pour l'entrant et chaque sortant */
+function blocOu(L, camp){
+  const l = fluxDe(L, camp).map(f => [f, f === "Entrant" ? (camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant" : sortieLib(L, f, camp), lieu(L, f, camp)]);
+  const rang = ([f, n, t]) => '<div class="our"><span>'+esc(n)+'</span><b class="'+(t ? "" : "vide")+'">'+esc(t || (camp ? "à demander" : ""))+'</b></div>';
+  const l2 = camp ? l : l.filter(x => x[2]); if (!l2.length) return ""; const e = l2.filter(x => x[0] === "Entrant"), so = l2.filter(x => x[0] !== "Entrant");
+  const pl = camp && !camp.ou && l2.some(x => x[2]) && Object.keys(ouPlanning(L, camp)).length;
+  return '<div class="ou">'+(pl ? '<small class="oupl">Selon le planning, pas encore confirmé</small>' : "")+(e.length ? '<div class="oup"><i>Prendre</i><div>'+e.map(rang).join("")+'</div></div>' : "")+(so.length ? '<div class="oud"><i>Déposer</i><div>'+so.map(rang).join("")+'</div></div>' : "")+'</div>';
+}
+
+/* ---------- à valider ---------- */
+function vValider(P){
+  const l = aValider(P), btn = (a, t, x, sec) => '<button class="btn'+(sec ? " sec" : "")+'" data-a="'+a+'" '+x+'>'+t+'</button>';
+  const carte = (L, quoi, titre, det, b) => '<section class="carte sect vcarte"><div class="vt"><span class="lnum v">'+L+'</span><small>'+esc(quoi)+'</small></div><b>'+titre+'</b>'+(det ? '<small>'+det+'</small>' : "")+'<div class="vb">'+b+'</div></section>';
+  return '<div class="page" data-s="production">'+tete("À valider", l.length ? l.length+" point"+(l.length > 1 ? "s" : "") : "")+'<main>'+(l.length ? l.map(o => {
+    if (o.t === "dem") { const f = o.d.f, c = etatLigne(o.l).camp, k = 'data-c="'+o.d.cle+'"';
+      return carte(o.l, "Changement signalé à "+f.Heure+(f.Equipe !== TAB.equipe || f.DatePoste !== P.date ? " · équipe "+f.Equipe+", "+fr(f.DatePoste) : ""), (c ? '<s>'+esc(nomCamp(c))+'</s><br>' : "")+'→ '+esc(f.Campagne), "", btn("demOk","Valider",k)+btn("demCorr","Corriger",k,1)+(c ? btn("demNon","Pas de changement",k,1) : "")); }
+    if (o.t === "doute") { const f = o.x.f, k = 'data-c="'+o.x.cle+'" data-k="'+o.act.cle+'"';
+      return carte(o.l, "Pesée de "+f.Heure+" · "+kg(+f.Poids||0)+" · "+(f.Flux || ""), "Notée sur "+esc(f.Campagne), "Cette campagne était déjà terminée.", btn("douteChg","Mettre sur "+esc(o.act.f.Campagne),k)+btn("douteOk","C’est bien ça",k,1)); }
+    if (o.t === "ou") return carte(o.l, esc(nomCamp(o.c)), "Où prendre, où déposer ?", "Les opérateurs le verront sur leur tablette.", btn("ouvrirOu","Renseigner",'data-l="'+o.l+'"'));
+    return carte(o.l, depuisTxt(o.c, P), esc(nomCamp(o.c)), "", btn("herOk","Toujours en cours",'data-l="'+o.l+'"')+btn("cloturer","Changer",'data-l="'+o.l+'"',1));
+  }).join("") : '<div class="complet">✓ Tout est validé.</div>')+'</main><footer><div class="info"></div><button class="btn" data-a="accueilCE">Mes lignes</button></footer></div>';
 }
 
 /* ---------- une ligne / la campagne en cours ---------- */
 function vLigne(P){
   const L = R.l, e = etatLigne(L), sans = SANS_CAMPAGNE[L];
-  let ps = sans ? peseesLigne(P, L) : actifs().filter(x => x.f.Type === "Pesée" && x.f.Ligne === L && e.camp && (x.cree || "") >= (e.camp.cree || ""));
-  ps.sort(parHeure);
+  let ps = sans ? peseesLigne(P, L) : e.camp ? peseesCamp(L, nomCamp(e.camp), e.camp.cle, debutC(e.camp.cree, e.camp.heure, e.camp)) : [];
+  ps.sort((a, b) => (a.cree || "").localeCompare(b.cree || ""));
   const sorties = ps.filter(x => x.f.Flux !== "Entrant").reduce((a, x) => a + (+x.f.Poids||0), 0);
   const titre = L + " · " + (sans || nomCamp(Object.assign({}, e.camp, {sur: ""})));
   const tuile = (a, ic, t, sous, dis) => '<button class="tuile" data-a="'+a+'" data-l="'+L+'"'+(dis?" disabled":"")+'><div class="ico">'+svg(ic)+'</div><b>'+deux(t.split(" ")[0], t.split(" ").slice(1).join(" "))+'</b><div class="trait"></div><small>'+sous+'</small></button>';
   const cpg = !sans ? actifs().filter(x => x.f.Ligne === L && x.f.DatePoste === P.date && (x.f.Type === "Campagne" || x.f.Type === "Fin de campagne")).sort((a, b) => (a.cree||"").localeCompare(b.cree||"")) : [];
   return '<div class="page" data-s="prod">'+tete(titre, sans ? "Poste en cours" : (e.camp && e.camp.sur ? "sur "+esc(e.camp.sur)+" · " : "")+depuisTxt(e.camp, P), '<div style="font-size:30px;font-weight:700">'+tonnes(sorties)+' t</div><div class="sous">sorties</div>')+
-  (e.arret ? '<section class="arretband"><div class="rond" style="background:rgba(255,255,255,.18);border:0">'+svg("stop")+'</div><div><b>Ligne à l’arrêt · '+duree(minutes(e.arret.heure, maintenant(), e.arret.date || P.date))+'</b><small>depuis '+esc(e.arret.heure)+' · '+esc(e.arret.cause)+'</small></div><button class="blanc" style="margin-left:auto" data-a="redemarrer" data-l="'+L+'">Ligne redémarrée</button></section>' : "")+
+  (e.arret ? '<section class="arretband"><div class="rond" style="background:rgba(255,255,255,.18);border:0">'+svg("stop")+'</div><div><b>Ligne à l’arrêt · '+duree(depuisMin(Object.assign({date: P.date}, e.arret)))+'</b><small>depuis '+esc(e.arret.heure)+' · '+esc(e.arret.cause)+'</small></div><button class="blanc" style="margin-left:auto" data-a="redemarrer" data-l="'+L+'">Ligne redémarrée</button></section>' : "")+
   '<main><div class="grille g3">'+tuile("peser","pesee","Ajouter une pesée", L === "ZZ" ? "FAM · 0-3 · cyclones" : "entrant · sortants")+tuile("arreter","arret","Déclarer un arrêt", e.arret ? "arrêt en cours" : "la ligne s'arrête", !!e.arret)+tuile("evenement","eclair","Signaler un événement","sans arrêt")+'</div>'+
+  '<section class="carte ouc"><div style="display:flex;align-items:center;padding:12px 16px 2px"><div class="lab">Où prendre, où déposer</div><button class="petit" style="margin-left:auto" data-a="ouvrirOu" data-l="'+L+'">Modifier</button></div>'+(blocOu(L, e.camp) || '<div class="rien">Rien d’indiqué</div>')+'</section>'+
   '<section class="carte"><div style="display:flex;padding:14px 20px 4px"><div class="lab">Pesées '+(sans ? "du poste" : "de la campagne")+'</div><div style="margin-left:auto;font-size:14.5px;color:var(--gris)">toutes tablettes</div></div><div class="liste">'+
   (ps.length ? ps.map(x => rangPesee(x, e.camp)).join("") : '<div class="rang"><div class="t"><small>Aucune pesée pour l’instant.</small></div></div>')+'</div></section>'+
   (cpg.length ? '<section class="carte"><div class="lab" style="padding:14px 20px 4px">Campagnes du jour</div><div class="liste">'+cpg.map(x => '<div class="rang"><div class="h">'+esc(x.f.Heure)+'</div><div class="t"><b>'+(x.f.Type === "Campagne" ? "Début · " : "Fin · ")+esc(x.f.Campagne)+'</b><small>équipe '+esc(x.f.Equipe)+'</small></div></div>').join("")+'</div></section>' : "")+
   '</main>'+(sans ? "" : '<footer><div class="info"></div><button class="btn" style="background:var(--texte)" data-a="cloturer" data-l="'+L+'">'+svg("drapeau", 20)+' Fin de campagne</button></footer>')+'</div>';
 }
-function rangPesee(x, camp){ const f = x.f; return '<div class="rang"><div class="h">'+esc(f.Heure)+'</div><div class="t"><b>'+esc(f.Flux === "Entrant" ? "Entrant" : sortieLib(f.Ligne, f.Flux, camp))+'</b><small>'+(f.Benne ? "Benne "+esc(f.Benne)+" · " : "")+esc(f.Tablette||"")+'</small></div><div class="kg">'+kg(+f.Poids||0)+'</div><button class="crayon" data-a="editPesee" data-c="'+x.cle+'" aria-label="Modifier">'+svg("crayon", 18)+'</button></div>'; }
+function rangPesee(x, camp){ const f = x.f; return '<div class="rang"><div class="h">'+esc(f.Heure)+'</div><div class="t"><b>'+esc(f.Flux === "Entrant" ? "Entrant" : sortieLib(f.Ligne, f.Flux, camp))+'</b><small>'+(contTxt(f) ? esc(contTxt(f))+" · " : "")+esc(f.Tablette||"")+'</small></div><div class="kg">'+kg(+f.Poids||0)+'</div><button class="crayon" data-a="editPesee" data-c="'+x.cle+'" aria-label="Modifier">'+svg("crayon", 18)+'</button></div>'; }
 
 /* ---------- pesée ---------- */
 let PZ = null;
+const candidats = (L, x) => { const lim = new Date(new Date(x.cree || Date.now()).getTime()-5*86400000).toISOString(), vus = new Set(), act = campActuelle(x);
+  return actifs().filter(c => c.f.Type === "Campagne" && c.f.Ligne === L && ((c.cree||"") > lim || c.cle === act)).sort((a, b) => instant(b)-instant(a)).filter(c => c.cle === act || (c.f.Campagne !== x.f.Campagne && !vus.has(c.f.Campagne) && vus.add(c.f.Campagne))).slice(0, 6); };
+const campActuelle = x => lienCamp(x) || (actifs().filter(c => c.f.Type === "Campagne" && c.f.Ligne === x.f.Ligne && c.f.Campagne === x.f.Campagne && debutC(c.cree, c.f.Heure, c.f) <= (x.cree||"9")).sort((a, b) => instant(b)-instant(a))[0] || {}).cle || "";
+const statutCamp = (P, L, c) => !c ? "" : c.dem ? "À valider par le chef d’équipe" : (P.vu || {})[L] === (c.cle || c.nom) ? "✓ Validée par "+esc(P.ce) : "Pas encore confirmée";
 function nouvellePesee(L, cle){
   const e = etatLigne(L);
-  if (cle) { const x = KD.item(cle); PZ = {L, edit: cle, rows: [{kind: x.f.Flux === "Entrant" ? "e" : "s", flux: x.f.Flux, expr: x.f.Expression || String(x.f.Poids || ""), benne: x.f.Benne || ""}], act: 0}; return; }
-  const alv = L === "L5" && e.camp ? (e.camp.alveole || "") : "";
-  PZ = {L, rows: L === "ZZ" ? [{kind:"s", flux:"FAM", expr:"", benne:""}] : [{kind:"e", flux:"Entrant", expr:"", benne: alv}], act: 0};
+  if (cle) { const x = KD.item(cle); PZ = {L, edit: cle, rows: [{kind: x.f.Flux === "Entrant" ? "e" : "s", flux: x.f.Flux, expr: x.f.Expression || String(x.f.Poids || ""), ct: x.f.Alveole ? "alv" : x.f.Benne ? "benne" : "", alv: x.f.Alveole || "", benne: x.f.Benne || ""}], act: 0}; return; }
+  const r0 = L === "ZZ" ? {kind:"s", flux:"FAM", expr:""} : {kind:"e", flux:"Entrant", expr:""};
+  PZ = {L, camp: e.camp || null, rows: [Object.assign(r0, contenantInitial(L, r0.flux))], act: 0};
 }
 function vPesee(P){
   if (!PZ || PZ.L !== R.l) nouvellePesee(R.l, R.edit);
-  const L = PZ.L, e = etatLigne(L), camp = e.camp, avecBenne = L === "L3" || L === "L5";
+  const L = PZ.L, e = etatLigne(L), op = estOp(), camp = PZ.edit ? e.camp : PZ.camp || e.camp, avecCont = AVEC_CONTENANT(L), codes = avecCont ? alveolesPlanning(L) : [];
   const ligneRow = (r, i) => {
     const k = totalExpr(r.expr), ko = PZ.ko && PZ.ko.includes(i);
-    let h = '<div class="prow'+(i === PZ.act ? " actif" : "")+(ko ? " ko" : "")+'" data-a="pzRow" data-i="'+i+'"><div class="ligne1"><b>'+(r.kind === "e" ? "Entrant" : esc(r.flux ? sortieLib(L, r.flux, camp) : "Choisir le sortant"))+'</b><span class="poids">'+(r.expr ? kg(k) : "— kg")+'</span>'+(PZ.rows.length > 1 && !PZ.edit ? '<button class="x" data-a="pzDel" data-i="'+i+'" aria-label="Retirer">✕</button>' : "")+'</div>';
+    let h = '<div class="prow'+(i === PZ.act ? " actif" : "")+(ko ? " ko" : "")+'" data-a="pzRow" data-i="'+i+'"><div class="ligne1"><b>'+(r.kind === "e" ? esc((camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant") : esc(r.flux ? sortieLib(L, r.flux, camp) : "Choisir le sortant"))+'</b><span class="poids">'+(/[+×]/.test(r.expr) ? '<small>'+esc(r.expr)+' = </small>' : "")+(r.expr ? kg(k) : "0 kg")+'</span>'+(PZ.rows.length > 1 && !PZ.edit ? '<button class="x" data-a="pzDel" data-i="'+i+'" aria-label="Retirer">✕</button>' : "")+'</div>';
     if (r.kind === "s" && i === PZ.act && !PZ.edit) { const liste = sortantsDe(L, camp), autre = r.autre || (r.flux && !liste.includes(r.flux));
-      h += chips("g3", [...liste.map(s => [s, sortieLib(L, s, camp)]), ["__autre", "Autre…"]], autre ? "__autre" : r.flux, "pzFlux");
+      h += chips("g3", [...liste.map(s => [s, sortieLib(L, s, camp)+(lieu(L, s, camp) ? " → "+lieu(L, s, camp) : "")]), ["__autre", "Autre…"]], autre ? "__autre" : r.flux, "pzFlux");
       if (autre) h += '<input data-i="'+i+'" class="pzAutre" placeholder="Nom du sortant" value="'+esc(r.flux)+'">'; }
-    if (avecBenne && i === PZ.act) h += '<input data-i="'+i+'" class="pzBenne" placeholder="N° benne ou N° alvéole'+(L === "L3" ? " (obligatoire)" : "")+'" value="'+esc(r.benne)+'">';
-    else if (r.benne) h += '<small style="color:var(--gris)">Benne / alvéole '+esc(r.benne)+'</small>';
+    if (avecCont && (r.kind === "e" || r.flux)) {
+      if (i !== PZ.act) h += '<small style="color:'+(r.ct === "alv" && r.alv || r.ct === "benne" && r.benne ? "var(--gris)" : "var(--arret)")+'">'+(r.ct === "alv" && r.alv ? "Alvéole "+esc(r.alv) : r.ct === "benne" && r.benne ? "Benne "+esc(r.benne) : CONTENANT_OBLIGATOIRE(L) ? "Alvéole ou benne à indiquer" : "Sans alvéole ni benne")+'</small>';
+      else if (r.ct === "alv" && r.alv && !r.changer) h += '<div class="cont"><span>Alvéole <b>'+esc(r.alv)+'</b></span><button class="petit" data-a="pzChanger" data-i="'+i+'">Changer d’alvéole</button><button class="petit" data-a="pzCt" data-v="benne" data-i="'+i+'">Benne</button></div>';
+      else { const liste = [...codes.map(c => ["alv:"+c, "Alvéole "+c]), ["benne", r.kind === "e" ? "Benne déchargée" : "Benne chargée"], ["autre","Autre alvéole…"]];
+        const sel = r.ct === "benne" ? "benne" : r.ct === "alv" && codes.includes(r.alv) && !r.autre ? "alv:"+r.alv : r.ct === "alv" ? "autre" : "";
+        h += '<div class="lab" style="font-size:12px">'+(r.kind === "e" ? "L’entrant vient de" : "Ce sortant va dans")+'</div>'+chips("g3", liste, sel, "pzCt");
+        if (r.ct === "benne") h += '<input data-i="'+i+'" class="pzBenne" inputmode="numeric" placeholder="N° de la benne '+(r.kind === "e" ? "déchargée" : "chargée")+'" value="'+esc(r.benne)+'">';
+        if (sel === "autre") h += '<input data-i="'+i+'" class="pzAlv" placeholder="Alvéole (ex. D1)" value="'+esc(r.alv)+'" style="text-transform:uppercase">'; }
+    }
     return h + '</div>';
   };
   const ent = PZ.rows.map((r, i) => [r, i]).filter(([r]) => r.kind === "e"), sor = PZ.rows.map((r, i) => [r, i]).filter(([r]) => r.kind === "s");
-  const act = PZ.rows[PZ.act] || PZ.rows[0];
   const tE = PZ.rows.filter(r => r.kind === "e").reduce((a, r) => a + totalExpr(r.expr), 0), tS = PZ.rows.filter(r => r.kind === "s").reduce((a, r) => a + totalExpr(r.expr), 0);
   const touches = ["7","8","9","⌫","4","5","6","+","1","2","3","×","0","000",",","C"];
-  return '<div class="page" data-s="prod">'+tete((PZ.edit ? "Modifier " : "Pesée · ")+L, SANS_CAMPAGNE[L] || nomCamp(camp), "", true)+'<main>'+
-  (L !== "ZZ" && (ent.length || !PZ.edit) ? '<section class="carte sect"><div class="lab">Entrant</div>'+ent.map(([r, i]) => ligneRow(r, i)).join("")+(PZ.edit ? "" : '<button class="ajout" data-a="pzAdd" data-k="e">+ Ajouter une benne</button>')+'</section>' : "")+
+  return '<div class="page" data-s="prod">'+tete((PZ.edit ? "Modifier " : "Pesée · ")+L, SANS_CAMPAGNE[L] || (op && !PZ.edit ? "" : nomCamp(camp)), "", true)+'<main>'+
+  (op && !PZ.edit && !SANS_CAMPAGNE[L] ? '<section class="carte campop"><div><b>'+esc(nomCamp(camp))+'</b><small class="'+(camp && camp.dem ? "att1" : "")+'">'+statutCamp(P, L, camp)+'</small></div><button class="petit" data-a="changerCamp" data-l="'+L+'">Changement de campagne</button></section>' : "")+
+  (PZ.edit && !op && !SANS_CAMPAGNE[L] ? '<section class="carte sect"><div class="lab">Campagne</div>'+chips("g2", candidats(L, KD.item(PZ.edit)).map(c => [c.cle, c.f.Campagne]), PZ.campCle || campActuelle(KD.item(PZ.edit)), "pzCamp")+'</section>' : "")+
+  (L !== "ZZ" && (ent.length || !PZ.edit) ? '<section class="carte sect"><div class="lab">Entrant</div>'+ent.map(([r, i]) => ligneRow(r, i)).join("")+(PZ.edit ? "" : '<button class="ajout" data-a="pzAdd" data-k="e">+ Ajouter</button>')+'</section>' : "")+
   (L !== "L0/1" && (sor.length || !PZ.edit) ? '<section class="carte sect"><div class="lab">Sortants</div>'+sor.map(([r, i]) => ligneRow(r, i)).join("")+(PZ.edit ? "" : '<button class="ajout" data-a="pzAdd" data-k="s">+ Ajouter un sortant</button>')+'</section>' : "")+
-  '<section class="carte" style="overflow:hidden"><div class="ecran"><small>'+esc(act.expr.includes("×") || act.expr.includes("+") ? act.expr : "")+'</small><b>'+(act.expr ? Math.round(totalExpr(act.expr)).toLocaleString("fr-FR") : "0")+'</b> <span style="color:var(--gris)">kg</span></div><div class="pave">'+
-  touches.map(t => '<button class="'+("⌫+×C".includes(t) ? "f" : "")+'" data-a="pzKey" data-v="'+t+'">'+t+'</button>').join("")+'</div></section>'+
-  '<div class="err">'+esc(PZ.err || "")+'</div></main><footer><div class="info"><b>'+PZ.rows.length+' pesée'+(PZ.rows.length>1?"s":"")+'</b>'+(tE ? " · entrant "+kg(tE) : "")+(tS ? " · sortant "+kg(tS) : "")+'</div>'+
-  (PZ.edit ? '<button class="btn sec" style="color:var(--arret)" data-a="pzSuppr">Supprimer</button>' : "")+'<button class="btn" data-a="pzSave">Enregistrer</button></footer></div>';
+  '<div class="err">'+esc(PZ.err || "")+'</div></main><div class="pied">'+(PZ.demande && e.camp ? "" : '<div class="pave">'+touches.map(t => '<button class="'+("⌫+×C".includes(t) ? "f" : "")+'" data-a="pzKey" data-v="'+t+'">'+t+'</button>').join("")+'</div>')+(PZ.demande && e.camp ? '<footer style="flex-direction:column;align-items:stretch;gap:12px"><b style="font-size:20px;text-align:center">Cette pesée est pour quelle campagne ?</b><button class="btn" data-a="pzPour" data-v="avant">'+esc(nomCamp(PZ.camp))+'</button><button class="btn" style="background:var(--cuivre)" data-a="pzPour" data-v="apres">'+esc(nomCamp(e.camp))+'</button></footer></div></div>' : '<footer><div class="info"><b>'+PZ.rows.length+' pesée'+(PZ.rows.length>1?"s":"")+'</b>'+(tE ? " · entrant "+kg(tE) : "")+(tS ? " · sortant "+kg(tS) : "")+'</div>'+
+  (PZ.edit ? '<button class="btn sec" style="color:var(--arret)" data-a="pzSuppr">Supprimer</button>' : "")+'<button class="btn" data-a="pzSave">Enregistrer</button></footer></div></div>');
 }
 
 /* ---------- nouvelle campagne ---------- */
@@ -459,7 +779,8 @@ let NC = null;
 function vNouvelleCampagne(P){
   const L = R.l, e = etatLigne(L);
   if (!NC || NC.L !== L) NC = {L, matiere:"", granulo:"", passage: (L==="L3"||L==="L5") ? "Sans objet" : "", heure: maintenant(), alveole:"", sur:"", surAutre:false};
-  if (e.camp) return '<div class="page" data-s="prod">'+tete("Nouvelle campagne · "+L, "", "", true)+'<main><div class="manques"><b>'+esc(nomCamp(e.camp))+' est encore en cours.</b><div>Clôturez d’abord cette campagne.</div><button class="btn" data-a="cloturer" data-l="'+L+'">Fin de campagne</button></div></main></div>';
+  const op = estOp(), corr = NC.corr; if (NC.jour) P = Object.assign({}, P, NC.jour);
+  if (e.camp && !op && !corr) return '<div class="page" data-s="prod">'+tete("Nouvelle campagne · "+L, "", "", true)+'<main><div class="manques"><b>'+esc(nomCamp(e.camp))+' est encore en cours.</b><div>Clôturez d’abord cette campagne.</div><button class="btn" data-a="cloturer" data-l="'+L+'">Fin de campagne</button></div></main></div>';
   const ref = KD.ref().filter(r => r.Ligne === L && r.Actif !== "non");
   const mats = [...new Set(ref.map(r => r.Matiere))];
   const grans = [...new Set(KD.ref().filter(r => r.Ligne === L).map(r => r.Granulo))].filter(Boolean).sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b));
@@ -468,22 +789,22 @@ function vNouvelleCampagne(P){
   const ents = NC.matiere && (NC.granulo || !grans.length) ? entrantsDe(L, NC.matiere, NC.granulo) : [];
   if (NC.sur && !NC.surAutre && !ents.includes(NC.sur)) NC.sur = "";
   const autre = NC.surAutre || (NC.matiere && (NC.granulo || !grans.length) && !ents.length);
-  const pret = NC.matiere && (!grans.length || NC.granulo) && NC.sur.trim() && NC.heure && !dansLeFutur(NC.heure, P.date);
-  const prop = proposition(L), rec = prop ? reconnaitre(L, prop.texte) : null;
+  const pret = NC.matiere && (!grans.length || NC.granulo) && NC.sur.trim() && NC.heure && !dansLeFutur(NC.heure, P);
+  const prop = corr ? null : proposition(L), rec = prop ? reconnaitre(L, prop.texte) : null;
   const carte = prop ? '<section class="carte sect" style="border:2.5px solid var(--cuivre)"><div class="lab" style="color:var(--cuivre)">Prévu au planning'+(prop.reste ? " · puis "+prop.reste+" autre"+(prop.reste>1?"s":"") : "")+'</div>'+
     '<b style="font-size:21px">'+esc(prop.texte)+'</b>'+(prop.detail.split("\n").slice(1, 4).filter(x => x.trim()).length ? '<small style="color:var(--gris);white-space:pre-line">'+esc(prop.detail.split("\n").slice(1, 4).filter(x => x.trim()).join("\n"))+'</small>' : "")+
     (rec.campagne ? '<div>→ '+esc(rec.campagne.Matiere)+' · '+esc(rec.campagne.Granulo)+(rec.sur ? " sur "+esc(rec.sur) : "")+'</div>' : '<div style="color:var(--gris)">Campagne à choisir ci-dessous'+(rec.sur ? " · sur "+esc(rec.sur) : "")+'</div>')+
-    '<div style="display:flex;gap:10px"><button class="btn" style="background:var(--cuivre)" data-a="ncPlan">'+(NC.planning === prop.texte ? "✓ Planning suivi" : "Suivre le planning")+'</button><button class="petit" data-a="ncSauter">Plus d’actualité</button></div></section>' : "";
-  return '<div class="page" data-s="prod">'+tete("Nouvelle campagne · "+L, e.clos ? esc(e.clos.nom)+" clôturée à "+esc(e.clos.heure) : "", "", true)+'<main>'+carte+
+    '<div style="display:flex;gap:10px"><button class="btn" style="background:var(--cuivre)" data-a="ncPlan">'+(NC.planning === prop.texte ? "✓ Planning suivi" : "Suivre le planning")+'</button>'+(op ? "" : '<button class="petit" data-a="ncSauter">Plus d’actualité</button>')+'</div></section>' : "";
+  return '<div class="page" data-s="prod">'+tete((corr ? "Corriger · " : op && e.camp ? "Changement de campagne · " : "Nouvelle campagne · ")+L, op && e.camp ? "après "+esc(nomCamp(e.camp)) : corr ? "" : e.clos ? esc(e.clos.nom)+" clôturée à "+esc(e.clos.heure) : "", "", true)+'<main>'+carte+
   '<section class="carte sect"><div class="lab">Matière</div>'+(mats.length ? chips("g3", mats, NC.matiere, "ncMat") : '<div class="err">Aucune campagne autorisée pour '+L+' dans le référentiel.</div>')+'</section>'+
   (grans.length ? '<section class="carte sect"><div class="lab">Granulométrie</div>'+chips("g5", grans.map(g => [g, g, NC.matiere && !okG(g)]), NC.granulo, "ncGra")+'</section>' : "")+
   (NC.matiere && (NC.granulo || !grans.length) ? '<section class="carte sect"><div class="lab">Sur <span>(ce qu’on passe dans la ligne)</span></div>'+
     (ents.length ? chips("g3", [...ents, ["__autre","Autre…"]], autre ? "__autre" : NC.sur, "ncSur") : "")+
     (autre ? '<label class="champ'+(NC.sur.trim()?"":" ko")+'"><span>Préciser l’entrant</span><input id="ncSurT" value="'+esc(NC.sur)+'" placeholder="ex. Lourds R-15-3C"></label>' : "")+'</section>' : "")+
   ((L==="L3"||L==="L5") ? '<section class="carte sect"><div class="lab">Passage</div>'+chips("g4", PASSAGES, NC.passage, "ncPas")+'</section>' : "")+
-  '<section class="carte sect"><div class="grille g2"><label class="champ'+(dansLeFutur(NC.heure, P.date)?" ko":"")+'"><span class="lab">Début</span><input type="time" id="ncH" value="'+esc(NC.heure)+'"></label>'+
-  (L === "L5" || L === "L3" ? '<label class="champ"><span class="lab">N° benne ou N° alvéole</span><input id="ncA" value="'+esc(NC.alveole)+'"></label>' : "")+'</div>'+(dansLeFutur(NC.heure, P.date) ? '<div class="err">Cette heure est dans le futur.</div>' : "")+'</section>'+
-  '</main><footer><div class="info"><b style="font-size:20px">'+esc(NC.matiere ? nomCamp(NC) : "")+(NC.alveole ? " · "+esc(NC.alveole) : "")+'</b></div><button class="btn'+(pret ? "" : " off")+'" data-a="ncGo">Démarrer la campagne</button></footer></div>';
+  '<section class="carte sect"><div class="grille g2"><label class="champ'+(dansLeFutur(NC.heure, P)?" ko":"")+'"><span class="lab">Début</span><input type="time" id="ncH" value="'+esc(NC.heure)+'"></label>'+
+  '<div></div></div>'+(dansLeFutur(NC.heure, P) ? '<div class="err">Cette heure est dans le futur.</div>' : "")+'</section>'+
+  '</main><footer><div class="info"><b style="font-size:20px">'+esc(NC.matiere ? nomCamp(NC) : "")+'</b></div><button class="btn'+(pret ? "" : " off")+'" data-a="ncGo">'+(corr ? "Valider" : op && e.camp ? "Changer" : "Démarrer la campagne")+'</button></footer></div>';
 }
 
 /* ---------- arrêt / événement (une ou plusieurs lignes) ---------- */
@@ -493,15 +814,15 @@ function vEvenement(P){
   const x = EV.edit ? KD.item(EV.edit) : null;
   const tout = TOUTES.every(L => EV.lignes.includes(L));
   const n = EV.lignes.length;
-  const futur = dansLeFutur(EV.heure, P.date) || (EV.fin && dansLeFutur(EV.fin, P.date)), avant = EV.fin && EV.heure && heureVersDate(EV.fin, P.date) < heureVersDate(EV.heure, P.date);
+  const futur = dansLeFutur(EV.heure, P) || (EV.fin && dansLeFutur(EV.fin, P)), avant = EV.fin && EV.heure && heureVersDate(EV.fin, P) < heureVersDate(EV.heure, P);
   const pret = n && EV.cause && EV.heure && !futur && !avant;
   return '<div class="page" data-s="arret">'+tete(EV.edit ? "Modifier l’"+(EV.type === "Arrêt" ? "arrêt" : "événement") : "Arrêt ou événement", EV.edit ? esc(x.f.Ligne) : (n > 1 ? n+" lignes" : n ? EV.lignes[0] : "Choisissez les lignes"), "", true)+'<main>'+
   (EV.edit ? "" : '<section class="carte sect"><div class="lab">Type</div>'+chips("g2", [["Arrêt","Arrêt"],["Événement","Événement sans arrêt"]], EV.type, "evType")+'</section>'+
   '<section class="carte sect"><div style="display:flex;align-items:center"><div class="lab">Lignes</div><button class="pill" style="margin-left:auto;background:'+(tout?"var(--texte)":"#fff")+';color:'+(tout?"#fff":"var(--texte)")+';border:1.5px solid var(--texte)" data-a="evTout">'+(tout ? "✓ " : "")+'Toutes les lignes</button></div>'+
   '<div class="chips g6">'+TOUTES.map(L => '<button class="chip'+(EV.lignes.includes(L)?" on":"")+'" data-a="evL" data-v="'+L+'">'+L+'</button>').join("")+'</div></section>')+
   '<section class="carte sect"><div class="lab">Détail</div><div class="grille" style="grid-template-columns:2fr 1fr 1fr"><label class="champ"><span>Cause</span><select id="evC"><option value="">Choisir…</option>'+CAUSES.map(c => '<option'+(c===EV.cause?" selected":"")+'>'+c+'</option>').join("")+'</select></label>'+
-  '<label class="champ'+(dansLeFutur(EV.heure, P.date)?" ko":"")+'"><span>Début</span><input type="time" id="evH" value="'+esc(EV.heure)+'"></label>'+
-  (EV.type === "Arrêt" ? '<label class="champ'+(avant || (EV.fin && dansLeFutur(EV.fin, P.date))?" ko":"")+'"><span>Fin (si terminé)</span><input type="time" id="evF" value="'+esc(EV.fin)+'"></label>' : '<div></div>')+'</div>'+
+  '<label class="champ'+(dansLeFutur(EV.heure, P)?" ko":"")+'"><span>Début</span><input type="time" id="evH" value="'+esc(EV.heure)+'"></label>'+
+  (EV.type === "Arrêt" ? '<label class="champ'+(avant || (EV.fin && dansLeFutur(EV.fin, P))?" ko":"")+'"><span>Fin (si terminé)</span><input type="time" id="evF" value="'+esc(EV.fin)+'"></label>' : '<div></div>')+'</div>'+
   (futur ? '<div class="err">Heure dans le futur.</div>' : avant ? '<div class="err">La fin est avant le début.</div>' : "")+
   '<label class="champ"><span>Description</span><textarea id="evD" rows="3">'+esc(EV.desc)+'</textarea></label></section></main>'+
   '<footer><div class="info"></div>'+(EV.edit ? '<button class="btn sec" style="color:var(--arret)" data-a="evSuppr">Supprimer</button>' : "")+
@@ -511,12 +832,12 @@ function vEvenement(P){
 /* ---------- arrêts du poste ---------- */
 function vArrets(P){
   const a = duPoste(P).filter(x => x.f.Type === "Arrêt").sort(parHeure);
-  const dur = a.reduce((s, x) => s + minutes(x.f.Heure, x.f.HeureFin || maintenant(), P.date), 0);
+  const dur = a.reduce((s, x) => s + minArret(x.f), 0);
   const enc = LIGNES.concat("ZZ").filter(L => etatLigne(L).arret);
   return '<div class="page" data-s="arret">'+tete("Arrêts du poste", libPoste(P.poste)+" · Équipe "+esc(TAB.equipe), '<button class="pill" style="color:var(--arret)" data-a="evNouveau">+ Ajouter un arrêt</button>')+'<main>'+
   '<div class="grille g3"><div class="carte sect"><div class="lab">Durée totale</div><b style="font-size:32px">'+duree(dur)+'</b></div><div class="carte sect"><div class="lab">Arrêts</div><b style="font-size:32px">'+a.length+'</b></div>'+
   '<div class="carte sect" style="background:'+(enc.length?"var(--arret)":"#fff")+';color:'+(enc.length?"#fff":"inherit")+'"><div class="lab" style="color:inherit;opacity:.85">En cours</div><b style="font-size:32px">'+(enc.join(", ") || "—")+'</b></div></div>'+
-  '<section class="carte liste">'+(a.length ? a.map(x => { const m = minutes(x.f.Heure, x.f.HeureFin || maintenant(), P.date);
+  '<section class="carte liste">'+(a.length ? a.map(x => { const m = minArret(x.f);
     return '<div class="rang"><div class="l" style="background:#e6eef0;border-radius:10px;padding:6px 8px;text-align:center">'+esc(x.f.Ligne)+'</div><div class="t"><b>'+esc(x.f.Cause)+'</b><small>'+esc(x.f.Heure)+(x.f.HeureFin ? " – "+esc(x.f.HeureFin) : " · en cours")+(x.f.Description ? " · "+esc(x.f.Description) : "")+'</small></div><div style="font-weight:700;border-radius:999px;padding:6px 12px;background:'+(x.f.HeureFin?"#f4f2ed":"#fbeeec")+';color:'+(x.f.HeureFin?"inherit":"var(--arret)")+'">'+duree(m)+'</div><button class="petit" data-a="editArret" data-c="'+x.cle+'">Modifier</button></div>'; }).join("") : '<div class="rang"><div class="t"><small>Aucun arrêt ce poste.</small></div></div>')+'</section></main>'+navCE("arrets")+'</div>';
 }
 
@@ -548,7 +869,7 @@ function vSaisies(P){
   const m = manques(P), tous = duPoste(P, true).sort(parHeure);
   const liste = tous.filter(x => FILTRE === "Tout" || (x.f.Ligne || "").split(", ").includes(FILTRE) || (FILTRE === "Engins" && x.f.Engin));
   const rang = x => { const f = x.f, sup = !!f.Supprime; let titre = f.Type, det = f.Tablette || "", cls = "";
-    if (f.Type === "Pesée") { titre = (f.Flux === "Entrant" ? "Entrant " : sortieLib(f.Ligne, f.Flux, etatLigne(f.Ligne).camp)+" ")+kg(+f.Poids||0); det = (f.Benne ? "benne "+f.Benne+" · " : "")+det; }
+    if (f.Type === "Pesée") { titre = (f.Flux === "Entrant" ? "Entrant " : sortieLib(f.Ligne, f.Flux, etatLigne(f.Ligne).camp)+" ")+kg(+f.Poids||0); det = (contTxt(f) ? contTxt(f)+" · " : "")+det; }
     else if (f.Type === "Arrêt") { titre = "Arrêt · "+f.Cause; det = (f.HeureFin ? "jusqu’à "+f.HeureFin : "en cours")+" · "+det; cls = " r"; }
     else if (f.Type === "Événement") { titre = "Événement · "+f.Cause; det = (f.Description || "")+" · "+det; cls = " o"; }
     else if (f.Type === "Campagne") { titre = "Campagne "+f.Campagne; det = (f.Alveole ? f.Alveole+" · " : "")+det; }
@@ -556,13 +877,15 @@ function vSaisies(P){
     else if (f.Type === "Contrôle engin") titre = "Contrôle "+f.Engin+" · "+f.Resultat;
     else if (f.Type === "Engin non utilisé") titre = f.Engin+" non utilisé";
     else if (f.Type === "Pas de pesée") titre = "Pas de pesée ce poste";
+    else if (f.Type === DEMANDE) { titre = "Changement signalé : "+f.Campagne; det = (f.Resultat || "à valider")+" · "+det; }
+    else if (f.Type === "Changement de CE") { titre = "CE : "+f.Description; det = f.Cause+" · "+det; }
     else if (f.Type === "Planning ignoré") { titre = "Planning ignoré"; det = (f.Description || "")+" · "+det; }
     if (sup) det = "supprimée · "+String(f.Supprime).replace(/^oui · /, "");
-    return '<div class="rang'+cls+(sup?" suppr":"")+'"><div class="h">'+esc(f.Heure||"")+'</div><div class="l">'+esc(f.Ligne || (f.Engin ? "Engin" : ""))+'</div><div class="t"><b>'+esc(titre)+'</b><small>'+esc(det)+'</small></div>'+(sup || f.Type === "Début de poste" ? "" : '<button class="petit" data-a="modif" data-c="'+x.cle+'">Modifier</button>')+'</div>'; };
+    return '<div class="rang'+cls+(sup?" suppr":"")+'"><div class="h">'+esc(f.Heure||"")+'</div><div class="l">'+esc(f.Ligne || (f.Engin ? "Engin" : ""))+'</div><div class="t"><b>'+esc(titre)+'</b><small>'+esc(det)+'</small></div>'+(sup || f.Type === "Début de poste" || f.Type === "Changement de CE" ? "" : '<button class="petit" data-a="modif" data-c="'+x.cle+'">Modifier</button>')+'</div>'; };
   const fin = R.v === "finposte" || R.essai;
   return '<div class="page" data-s="saisies">'+tete("Saisies du poste", libPoste(P.poste)+" · Équipe "+esc(TAB.equipe)+" · CE "+esc(P.ce))+'<main>'+
-  (m.length ? '<div class="manques" id="mq"><b>'+(fin ? "Impossible de terminer : " : "")+m.length+' point'+(m.length>1?"s":"")+' à compléter avant la fin de poste</b>'+m.map(x => '<div class="manque"><span class="q">'+esc(x.q)+'</span><span class="d">'+esc(x.d)+'</span>'+
-    (x.ligne ? '<button class="petit" data-a="peser" data-l="'+x.ligne+'">Saisir</button><button class="petit" data-a="sansPesee" data-l="'+x.ligne+'">Pas de pesée</button>' : '<button class="petit" data-a="engin" data-v="'+esc(x.engin)+'">Contrôler</button><button class="petit" data-a="egNonDirect" data-v="'+esc(x.engin)+'">Non utilisé</button>')+'</div>').join("")+'</div>'
+  (m.length ? '<div class="manques" id="mq"><b>'+(fin ? "Impossible de terminer : " : "")+m.length+' point'+(m.length>1?"s":"")+' à compléter avant la fin de poste</b>'+(opAbsent() && m.some(x => x.ligne) ? '<div>'+(vuOp() ? "Tablette opérateur : reçue à "+hIso(vuOp()) : "Tablette opérateur : rien reçu")+'. Rapprochez-la du réseau.</div>' : "")+m.map(x => '<div class="manque"><span class="q">'+esc(x.q)+'</span><span class="d">'+esc(x.d)+'</span>'+
+    (x.valider ? '<button class="petit" data-a="nav" data-v="valider">Voir</button>' : x.ligne ? '<button class="petit" data-a="peser" data-l="'+x.ligne+'">Saisir</button><button class="petit" data-a="sansPesee" data-l="'+x.ligne+'">Pas de pesée</button>'+(opAbsent() ? '<button class="petit" data-a="pesVenir" data-l="'+x.ligne+'">Sur l’autre tablette</button>' : "") : '<button class="petit" data-a="engin" data-v="'+esc(x.engin)+'">Contrôler</button><button class="petit" data-a="egNonDirect" data-v="'+esc(x.engin)+'">Non utilisé</button>')+'</div>').join("")+'</div>'
     : '<div class="complet">✓ Tout est complet : vous pouvez terminer le poste.</div>')+
   '<div class="filtres">'+["Tout", ...TOUTES, "Engins"].map(f => '<button class="'+(f===FILTRE?"on":"")+'" data-a="filtre" data-v="'+f+'" style="'+(m.some(x => x.ligne === f)?"border-color:var(--arret);color:var(--arret)":"")+'">'+f+(m.some(x => x.ligne === f)?" !":"")+'</button>').join("")+'</div>'+
   '<section class="carte liste">'+(liste.length ? liste.map(rang).join("") : '<div class="rang"><div class="t"><small>Rien de saisi.</small></div></div>')+'</section></main>'+
@@ -574,7 +897,8 @@ function vCloture(P){
   const pret = FP.q && (FP.q === "OK" || FP.qd.trim());
   return '<div class="page" data-s="saisies">'+tete("Fin de poste", libPoste(P.poste)+" · Équipe "+esc(TAB.equipe), "", true)+'<main>'+
   '<section class="carte sect"><div class="lab">Contrôle qualité fin de poste</div>'+chips("g2", ["OK","NOK"], FP.q, "fpQ")+(FP.q === "NOK" ? '<label class="champ'+(FP.qd.trim()?"":" ko")+'"><span>Ce qui n\'est pas OK</span><textarea id="fpQd" rows="3">'+esc(FP.qd)+'</textarea></label>' : "")+'</section>'+
-  '<section class="carte sect"><div class="grille g2"><div><div class="lab" style="margin-bottom:10px">Qualité alu L2</div>'+chips("g2", ["OK","NOK"], FP.a2, "fpA2")+'</div><div><div class="lab" style="margin-bottom:10px">Qualité alu L5</div>'+chips("g2", ["OK","NOK"], FP.a5, "fpA5")+'</div></div></section>'+
+  '<section class="carte sect"><div class="lab">Qualité alu <span style="font-size:18px">L2</span></div>'+chips("g2", ["OK","NOK"], FP.a2, "fpA2")+'</section>'+
+  '<section class="carte sect"><div class="lab">Qualité alu <span style="font-size:18px">L5</span></div>'+chips("g2", ["OK","NOK"], FP.a5, "fpA5")+'</section>'+
   '<section class="carte sect"><label class="champ"><span class="lab">Déroulé du poste</span><textarea id="fpDer" rows="4">'+esc(FP.der)+'</textarea></label><label class="champ"><span class="lab">Entretien fait / à prévoir</span><textarea id="fpEnt" rows="3">'+esc(FP.ent)+'</textarea></label></section>'+
   '</main><footer><div class="info"></div><button class="btn'+(pret?"":" off")+'" data-a="fpGo">Terminer le poste</button></footer></div>';
 }
@@ -593,39 +917,59 @@ function vProduction(P){
   if (PRT === "Postes") corps = '<section class="carte" style="padding:6px 20px 10px"><table><tr><th>Poste</th>'+LIGNES.map(L => '<th>'+L+'</th>').join("")+'<th>Total</th></tr>'+
     (cles.length ? cles.map(k => { const [d, p] = k.split("|"), r = postes[k]; return '<tr><td><b>'+jourFr(d)+' · '+libPoste(p)+'</b></td>'+LIGNES.map(L => '<td>'+(r[L] ? tonnes(r[L]) : "–")+'</td>').join("")+'<td>'+tonnes(LIGNES.reduce((a, L) => a + (r[L]||0), 0))+'</td></tr>'; }).join("") : '<tr><td colspan="7" style="text-align:left;color:var(--gris)">Aucune pesée ce mois-ci.</td></tr>')+'</table></section>';
   else { const cs = mois.filter(x => x.f.Type === "Campagne").sort(parHeure);
-    corps = '<section class="carte liste">'+(cs.length ? cs.map(c => { const ps = actifs().filter(x => x.f.Type === "Pesée" && x.f.Ligne === c.f.Ligne && x.f.Campagne === c.f.Campagne && (x.cree||"") >= (c.cree||""));
-      const fin = actifs().find(x => x.f.Type === "Fin de campagne" && x.f.Ligne === c.f.Ligne && x.f.Campagne === c.f.Campagne && (x.cree||"") >= (c.cree||""));
+    cs.reverse();
+    corps = '<section class="carte liste">'+(cs.length ? cs.map(c => { const suiv = actifs().filter(x => x.f.Type === "Campagne" && x.f.Ligne === c.f.Ligne && x.f.Campagne === c.f.Campagne && (x.cree||"") > (c.cree||"")).map(x => x.cree).sort()[0] || "9";
+      const ps = peseesCamp(c.f.Ligne, c.f.Campagne, c.cle, debutC(c.cree, c.f.Heure, c.f), suiv);
+      const fin = actifs().find(x => x.f.Type === "Fin de campagne" && x.f.Ligne === c.f.Ligne && x.f.Campagne === c.f.Campagne && (x.cree||"") >= (c.cree||"") && (x.cree||"") < suiv);
       const e = ps.filter(x => x.f.Flux === "Entrant").reduce((a, x) => a + (+x.f.Poids||0), 0), s = ps.filter(x => x.f.Flux !== "Entrant").reduce((a, x) => a + (+x.f.Poids||0), 0);
       return '<div class="rang"><div class="l">'+esc(c.f.Ligne)+'</div><div class="t"><b>'+esc(c.f.Campagne)+'</b><small>'+jourFr(c.f.DatePoste)+' '+esc(c.f.Heure)+(fin ? " → "+jourFr(fin.f.DatePoste)+" "+esc(fin.f.Heure) : " → en cours")+'</small></div><div style="text-align:right"><b>'+tonnes(e)+' t</b><br><small style="color:var(--gris)">sorties '+tonnes(s)+' t</small></div></div>'; }).join("") : '<div class="rang"><div class="t"><small>Aucune campagne démarrée par l’équipe ce mois-ci.</small></div></div>')+'</section>'; }
   return '<div class="page" data-s="production">'+tete("Production · Équipe "+TAB.equipe, '<button class="petit" style="padding:4px 12px" data-a="mois" data-v="-1">‹</button> '+nomMois+' <button class="petit" style="padding:4px 12px" data-a="mois" data-v="1">›</button>',
-    '<div class="filtres" style="background:rgba(255,255,255,.16);border-radius:999px;padding:4px">'+["Postes","Campagnes"].map(t => '<button data-a="prT" data-v="'+t+'" style="border:0;'+(t===PRT?"background:#fff;color:var(--c)":"background:none;color:#fff")+'">'+t+'</button>').join("")+'</div>')+'<main>'+
+    "")+'<main><div class="onglets">'+[["Postes","Par poste"],["Campagnes","Par campagne"]].map(([t, l]) => '<button data-a="prT" data-v="'+t+'" class="'+(t===PRT?"on":"")+'">'+l+'</button>').join("")+'</div>'+
   '<section class="carte sect" style="flex-direction:row;align-items:flex-end"><div><div class="lab">Total du mois · entrant</div><b style="font-size:58px;line-height:1">'+tonnes(tot)+' <small style="font-size:24px;color:var(--gris)">t</small></b></div><div style="margin-left:auto;text-align:right;color:var(--gris)">'+cles.length+' poste'+(cles.length>1?"s":"")+(cles.length ? '<br>'+tonnes(tot/cles.length)+' t par poste en moyenne' : "")+'</div></section>'+
   '<div class="grille g5">'+LIGNES.map(L => '<div class="carte" style="padding:14px"><div style="font-weight:700;color:var(--c)">'+L+'</div><b style="font-size:24px">'+tonnes(tl(L))+'</b><div style="height:6px;border-radius:3px;background:#ece8e0;margin-top:6px"><div style="height:6px;border-radius:3px;background:var(--c);width:'+Math.round(tl(L)/mx*100)+'%"></div></div></div>').join("")+'</div>'+
   corps+'</main>'+(P ? navCE("production") : '<footer><div class="info"><b>Poste terminé.</b></div><button class="btn" data-a="nouveauPoste">Nouveau poste</button></footer>')+'</div>';
 }
 
 /* ---------- tablette opérateurs ---------- */
+const etiquettes = l => '<div class="etq">'+l.map(x => '<span>'+x+'</span>').join("")+'</div>';
+const jourLong = d => { const j = new Date(d+"T12:00:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"}); return j.charAt(0).toUpperCase()+j.slice(1); };
+const enteteOp = (titre, sous, etq) => '<header class="heros op"><div class="hello"><span class="perso">'+svg("pesee", 28)+'</span><div class="qui"><h1>'+titre+'</h1><p>'+esc(sous)+'</p>'+(etq || "")+'</div><div class="hd"><span class="lg"><img src="logo_cyclamen.png" alt="Cyclamen" id="logo"></span>'+chipSync()+'</div></div></header>';
 function vAttente(){
-  return '<div class="page">'+marque("SAISIE","PESÉES","Équipe "+esc(TAB.equipe), chipSync())+'<div class="attente"><div class="avatar" style="width:90px;height:90px">'+svg("perso", 44)+'</div><b style="font-size:24px;color:var(--texte)">En attente du chef d’équipe</b>La tablette s’ouvrira dès que le chef d’équipe aura déclaré le poste sur sa tablette.</div></div>';
+  return '<div class="page doux">'+enteteOp("Équipe "+esc(TAB.equipe), jourLong(iso(new Date(Date.now()))))+'<div class="attente"><span class="att">'+svg("perso", 52)+'</span><b style="font-size:24px;color:var(--texte)">En attente du chef d’équipe</b>'+chips("g3", postesDuJour((OPD || posteCourant()).date).map(p => [p, libPoste(p)]), (OPD || posteCourant()).poste, "opPoste")+'<button class="btn" style="font-size:20px" data-a="opGo">Commencer sans attendre</button></div></div>';
 }
+/* une seule ligne à l'écran à la fois : l'opérateur choisit son onglet et ne peut pas lire l'alvéole d'une autre ligne */
+const cleP = P => P.date+P.poste;
+const ligneOp = P => { const o = KD.lire("kd_op_ligne", null); return o && o.p === cleP(P) && TOUTES.includes(o.l) ? o.l : ""; };      // à chaque nouveau poste, on rechoisit
 function vOperateur(P){
-  const mes = duPoste(P).filter(x => x.f.Type === "Pesée" && x.f.Tablette === nomTablette()).sort(parHeure).slice(0, 6);
-  return '<div class="page">'+marque("SAISIE","PESÉES", libPoste(P.poste)+" · Équipe "+esc(TAB.equipe)+" · CE "+esc(P.ce), chipSync())+'<main>'+
-  TOUTES.map(L => { const e = etatLigne(L), sans = SANS_CAMPAGNE[L], peut = sans || e.camp;
-    return '<div class="carte" style="border:2.5px solid '+(e.arret?"var(--arret)":"transparent")+';padding:14px 16px;display:flex;align-items:center;gap:16px"><div class="num" style="min-width:80px;height:60px">'+L+'</div><div style="flex:1;min-width:0"><b style="font-size:20px;display:block">'+esc(sans || (e.camp ? nomCamp(e.camp) : "Pas de campagne"))+'</b><small style="font-size:15px;color:'+(e.arret?"var(--arret)":"var(--gris)")+'">'+(e.arret ? "À l’arrêt depuis "+esc(e.arret.heure) : e.camp ? esc(depuisTxt(e.camp, P))+(e.camp.alveole ? " · "+esc(e.camp.alveole) : "") : "")+'</small></div>'+
-      (peut ? '<button class="btn" style="background:var(--prod)" data-a="peser" data-l="'+L+'">+ Pesée</button>' : "")+'</div>'; }).join("")+
-  '<section class="carte"><div class="lab" style="padding:14px 20px 4px">Mes <span style="color:var(--cuivre)">dernières pesées</span></div><div class="liste">'+(mes.length ? mes.map(x => '<div class="rang"><div class="h">'+esc(x.f.Heure)+'</div><div class="t"><b style="font-weight:400"><b style="display:inline">'+esc(x.f.Ligne)+'</b> · '+esc(x.f.Flux === "Entrant" ? "Entrant" : sortieLib(x.f.Ligne, x.f.Flux, etatLigne(x.f.Ligne).camp))+(x.f.Benne ? " · benne "+esc(x.f.Benne) : "")+'</b></div><div class="kg">'+kg(+x.f.Poids||0)+'</div><button class="crayon" data-a="editPesee" data-c="'+x.cle+'" aria-label="Modifier">'+svg("crayon", 18)+'</button></div>').join("") : '<div class="rang"><div class="t"><small>Aucune pesée pour l’instant.</small></div></div>')+'</div></section></main><div style="background:var(--petrole);height:18px"></div></div>';
+  const L = ligneOp(P), st = KD.statut();
+  const onglets = '<div class="opo">'+TOUTES.map(l => { const e = etatLigne(l), m = SANS_CAMPAGNE[l] || e.camp; return '<button data-a="opLigne" data-l="'+l+'" class="'+(l === L ? "on " : "")+(e.arret ? "r" : m ? "v" : "")+'">'+l+'<i></i></button>'; }).join("")+'</div>';
+  let corps = '<div class="opchoix">Choisissez votre ligne</div>';
+  if (L) {
+    const e = etatLigne(L), c = e.camp, sans = SANS_CAMPAGNE[L], peut = sans || c;
+    const mes = duPoste(P).filter(x => x.f.Type === "Pesée" && x.f.Ligne === L && x.f.Tablette === nomTablette()).sort(parHeure).slice(0, 5);
+    corps = '<section class="opl"><div class="opt"><span class="opn">'+L+'</span><div><b>'+esc(sans || (c ? nomCamp(Object.assign({}, c, {sur: ""})) : "Pas de campagne"))+'</b>'+(c ? '<small class="'+(c.dem ? "att1" : "")+'">'+statutCamp(P, L, c)+'</small>' : "")+'</div>'+(c ? '<button class="petit" data-a="changerCamp" data-l="'+L+'">Changement de campagne</button>' : "")+'</div>'+
+      (e.arret ? '<div class="oparr">Ligne à l’arrêt · '+duree(depuisMin(Object.assign({date: P.date}, e.arret)))+'</div>' : "")+
+      (peut ? blocOu(L, c) : "")+
+      '<button class="btn opb" data-a="peser" data-l="'+L+'">'+(peut ? "+ Pesée" : "Démarrer une campagne")+'</button></section>'+
+      (peut ? '<section class="zlignes zdern"><div class="lt0"><h2>Mes pesées · '+L+'</h2></div><div class="llist">'+(mes.length ? mes.map(x => '<button class="lrang" data-a="editPesee" data-c="'+x.cle+'" aria-label="Modifier"><span class="lnom">'+esc(x.f.Flux === "Entrant" ? "Entrant" : sortieLib(L, x.f.Flux, c))+'<small class="g">'+esc(x.f.Heure)+(contTxt(x.f) ? " · "+esc(contTxt(x.f)) : "")+'</small></span><span class="lt">'+kg(+x.f.Poids||0)+'</span><span class="chev">'+svg("crayon", 18)+'</span></button>').join("") : '<div class="rien">Rien pour l’instant</div>')+'</div></section>' : "");
+  }
+  return '<div class="page doux">'+enteteOp("Équipe "+esc(TAB.equipe), jourLong(P.date), etiquettes([svg(P.poste === "Nuit" ? "lune" : "soleil", 15)+libPoste(P.poste), ...(P.ce ? ["Chef d’équipe : "+esc(P.ce)] : [])]))+'<main>'+
+  (!enDirect() && st.attente && finTheorique(P.date, P.poste) - Date.now() < 60*60000 ? '<div class="retourw"><b>Avant de partir</b>Rapprochez la tablette du réseau : '+st.attente+' saisie'+(st.attente > 1 ? "s" : "")+' à envoyer.</div>' : "")+
+  onglets+corps+'</main></div>';
 }
 
 /* =========================================================================
    ACTIONS
    ========================================================================= */
 const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+const versCamp = c => ({Campagne: c.f.Campagne, Matiere: c.f.Matiere || "", Granulo: c.f.Granulo || "", Donnees: JSON.stringify({camp: c.cle, ok: 1})});
+const suiteValider = () => { const P = posteActif(); if (P && !aValider(P).length) accueil(); else afficher(); };
+let OPD = null;
 const A = {
   retour, fermer: retour,
   nav: d => { if (d.v === "accueil") return accueil(); pile.length = 0; pile.push({v:"accueil"}); R = {v: d.v}; if (d.v === "production") PRM = null; afficher(); },
   ligne: d => { const e = etatLigne(d.l); if (!SANS_CAMPAGNE[d.l] && !e.camp) { NC = null; aller("nc", {l: d.l}); } else aller("ligne", {l: d.l}); },
-  peser: d => { PZ = null; aller("pesee", {l: d.l}); },
+  peser: d => { PZ = null; if (estOp() && !SANS_CAMPAGNE[d.l] && !etatLigne(d.l).camp) { NC = null; return aller("nc", {l: d.l}); } aller("pesee", {l: d.l}); },
   editPesee: d => { const x = KD.item(d.c); PZ = null; aller("pesee", {l: x.f.Ligne, edit: d.c}); },
   arreter: d => { EV = {type:"Arrêt", lignes:[d.l], cause:"", heure: maintenant(), fin:"", desc:""}; aller("evenement"); },
   evenement: d => { EV = {type:"Événement", lignes:[d.l], cause:"", heure: maintenant(), fin:"", desc:""}; aller("evenement"); },
@@ -641,6 +985,7 @@ const A = {
   cfRole: d => { CF.role = d.v; afficher(); }, cfEq: d => { CF.equipe = d.v; afficher(); },
   cfAnnuler: () => { CF = null; accueil(); },
   cfCo: () => KD.connecter(),
+  cfVider: () => { if (!confirm("Effacer tout ce qui a été saisi sur cette tablette en mode démo ? (rien n'est envoyé à SharePoint)")) return; KD.viderLocal(); toast("Essais effacés"); afficher(); },
   cfDeco: () => KD.deconnecter(),
   cfSync: async () => { await KD.synchroniser(); await KD.chargerRef(); await KD.lirePlanning(true); toast("Synchronisé"); afficher(); },
   cfPrep: async () => { const lg = document.getElementById("cfLog"); lg.hidden = false; const p = m => { lg.textContent += m + "\n"; lg.scrollTop = 1e9; };
@@ -652,12 +997,13 @@ const A = {
     if (code.length < 4) { err.textContent = "Tapez le code administrateur (4 chiffres ou plus)."; return; }
     const h = await sha(code), connu = KD.config("code_admin") || KD.lire("kd_code_local", null);
     if (connu && connu !== h) { err.textContent = "Code incorrect."; return; }
-    if (!connu) { KD.ecrire("kd_code_local", h); if (KD.statut().connecte) KD.poserConfig("code_admin", h); }
+    if (!connu) KD.ecrire("kd_code_local", h);
+    if (KD.statut().connecte && !KD.config("code_admin")) KD.poserConfig("code_admin", h);   // le code choisi en mode démo devient celui de toutes les tablettes
     TAB = {role: CF.role, equipe: CF.equipe}; KD.ecrire("kd_tablette", TAB); CF = null; toast("Tablette réglée : " + nomTablette()); accueil();
   },
 
   /* déclaration */
-  dePoste: d => { DE.poste = d.v; DE.ce = val("deCe"); afficher(); },
+  dePoste: d => { DE.poste = d.v; DE.date = dateDuPoste(d.v); DE.ce = val("deCe"); afficher(); },
   deQual: d => { DE.qual = d.v; DE.ce = val("deCe"); afficher(); },
   deGo: () => {
     DE.ce = val("deCe").trim().toUpperCase(); DE.detail = val("deDet");
@@ -669,14 +1015,30 @@ const A = {
     const P = {date: DE.date, poste: DE.poste, ce: DE.ce, heure: h};
     KD.ajouter("Début de poste", Object.assign(base(P), {Heure: h, Resultat: DE.qual, Description: DE.detail}));
     KD.poserEtat("equipe:"+TAB.equipe, Object.assign({}, P, {fin: false}));
-    DE = null; FP = null; accueil();
+    DE = null; FP = null; pile.length = 0; pile.push({v: "accueil"}); R = {v: aValider(posteActif() || P).length ? "valider" : "accueil"}; afficher(); window.scrollTo(0, 0);
   },
+
+  /* changement de chef d'équipe : remplacement (les saisies déjà faites restent à l'ancien) ou erreur de trigramme (elles sont corrigées) */
+  ceChanger: () => { const P = posteActif(); CC = ""; feuille('<h2>Changer le chef d’équipe</h2><label class="champ"><span class="lab">Nouveau trigramme</span><input id="ccT" maxlength="3" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:4px"></label>'+
+    '<div class="ceq"><button data-a="ccMotif" data-v="Remplacement">Remplacement<small>un autre CE prend la suite</small></button><button data-a="ccMotif" data-v="Erreur">Erreur<small>'+esc(P.ce)+' n’est pas le bon</small></button></div>'+
+    '<div class="err" id="ccErr"></div><div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn sec" data-a="fermerF">Annuler</button><button class="btn" data-a="ccGo">Valider</button></div>'); },
+  ccMotif: d => { CC = d.v; document.querySelectorAll(".ceq button").forEach(b => b.classList.toggle("on", b.dataset.v === CC)); document.getElementById("ccErr").textContent = ""; },
+  ccGo: () => { const P = posteActif(), t = val("ccT").trim().toUpperCase(), err = document.getElementById("ccErr"); if (!P) { fermerFeuille(); return afficher(); }
+    if (!/^[A-Z]{2,4}$/.test(t)) { err.textContent = "Tapez le nouveau trigramme."; return; }
+    if (t === P.ce) { err.textContent = t+" est déjà le chef d’équipe."; return; }
+    if (!CC) { err.textContent = "Choisissez : remplacement ou erreur."; return; }
+    const P2 = Object.assign({}, P, {ce: t});
+    if (CC === "Erreur") { duPoste(P, true).filter(x => x.f.CE === P.ce).forEach(x => KD.modifier(x.cle, {CE: t})); KD.ecrire("kd_dernier_ce", t); }
+    KD.ajouter("Changement de CE", Object.assign(base(P2), {Heure: maintenant(), Cause: CC, Description: P.ce+" → "+t}));
+    KD.poserEtat("equipe:"+TAB.equipe, P2); fermerFeuille(); toast(CC === "Erreur" ? "Trigramme corrigé" : t+" prend la suite"); afficher(); },
 
   /* pesée */
   pzRow: (d, el, ev) => { if (ev.target.closest("input,button")) return; PZ.act = +d.i; afficher(); },
-  pzFlux: d => { saisirBennes(); const r = PZ.rows[PZ.act]; if (d.v === "__autre") { r.autre = true; r.flux = ""; } else { r.autre = false; r.flux = d.v; } afficher(); },
-  pzAdd: d => { saisirBennes(); const r = {kind: d.k, flux: d.k === "e" ? "Entrant" : "", expr: "", benne: ""};
-    const e = etatLigne(PZ.L); if (PZ.L === "L5" && e.camp) r.benne = e.camp.alveole || "";
+  pzFlux: d => { saisirBennes(); const r = PZ.rows[PZ.act]; if (d.v === "__autre") { r.autre = true; r.flux = ""; } else { r.autre = false; r.flux = d.v; Object.assign(r, contenantInitial(PZ.L, d.v), {changer: false}); } afficher(); },
+  pzCt: d => { saisirBennes(); const r = PZ.rows[d.i !== undefined ? +d.i : PZ.act]; if (d.v === "benne") { r.ct = "benne"; r.autre = false; }
+    else if (d.v === "autre") { r.ct = "alv"; r.autre = true; r.alv = ""; } else { r.ct = "alv"; r.autre = false; r.alv = d.v.slice(4); r.changer = false; } afficher(); },
+  pzChanger: d => { const r = PZ.rows[+d.i]; r.changer = true; afficher(); },
+  pzAdd: d => { saisirBennes(); const r = Object.assign({kind: d.k, flux: d.k === "e" ? "Entrant" : "", expr: ""}, d.k === "e" ? contenantInitial(PZ.L, "Entrant") : {ct: "", alv: "", benne: ""});
     PZ.rows.push(r); PZ.act = PZ.rows.length - 1; afficher(); },
   pzDel: d => { PZ.rows.splice(+d.i, 1); PZ.act = Math.min(PZ.act, PZ.rows.length - 1); afficher(); },
   pzKey: d => { saisirBennes(); const r = PZ.rows[PZ.act]; let v = r.expr; const t = d.v;
@@ -686,16 +1048,43 @@ const A = {
     else v += t;
     r.expr = v; PZ.err = ""; afficher(); },
   pzSuppr: () => { if (!confirm("Supprimer cette pesée ?")) return; KD.supprimer(PZ.edit, nomTablette()); toast("Pesée supprimée"); PZ = null; retour(); },
+  pzCamp: d => { saisirBennes(); PZ.campCle = d.v; afficher(); },
+  /* changement de campagne par l'opérateur, puis validation par le chef d'équipe */
+  changerCamp: d => { saisirBennes(); NC = null; aller("nc", {l: d.l}); },
+  demOk: d => { validerDemande(d.c); toast("Campagne validée"); suiteValider(); },
+  demCorr: d => { const f = KD.item(d.c).f; NC = {L: f.Ligne, corr: d.c, matiere: f.Matiere, granulo: f.Granulo || "", passage: f.Passage || "", heure: f.Heure, alveole: "", sur: f.Sur || "", surAutre: false, jour: {date: f.DatePoste, poste: f.Poste}};
+    NC.surAutre = !entrantsDe(NC.L, NC.matiere, NC.granulo).includes(NC.sur); aller("nc", {l: f.Ligne}); },
+  demNon: d => { const x = KD.item(d.c), c = etatLigne(x.f.Ligne).camp; KD.modifier(d.c, {Resultat: "Refusée", Description: "Demandé : "+x.f.Campagne+" · refusé par "+posteActif().ce+" à "+maintenant(), Campagne: nomCamp(c), Matiere: c.matiere, Granulo: c.granulo, Sur: c.sur || "", Donnees: JSON.stringify({vers: c.cle})}); ranger(); suiteValider(); },
+  douteChg: d => { KD.modifier(d.c, versCamp(KD.item(d.k))); toast("Pesée déplacée"); suiteValider(); },
+  douteOk: d => { KD.modifier(d.c, {Donnees: JSON.stringify(Object.assign(donn(KD.item(d.c)), {ok: 1}))}); suiteValider(); },
+  herOk: d => { marquerVue(d.l, etatLigne(d.l).camp); suiteValider(); },
+  accueilCE: () => accueil(),
+  ouvrirOu: d => aller("ou", {l: d.l}),
+  ouBenne: (d, el) => { const i = el.parentNode.querySelector("input"); i.value = "Benne"; },
+  ouGo: d => { const L = d.l, e = etatLigne(L), ou = {}, t = new Date(Date.now()).toISOString(); document.querySelectorAll(".ouI").forEach(i => { const v = i.value.trim(); if (v) ou[i.dataset.f] = /^[a-z]\d{0,2}$/i.test(v) ? v.toUpperCase() : v; });
+    if (e.camp) { KD.poserEtat("ligne:"+L, Object.assign({}, e, {camp: Object.assign({}, e.camp, {ou, ouT: t})})); const x = KD.item(e.camp.cle); if (x) KD.modifier(x.cle, {Donnees: JSON.stringify(Object.assign(donn(x), {ou}))}); } else KD.poserEtat("ligne:"+L, Object.assign({}, e, {ou, ouT: t}));
+    toast("Emplacements enregistrés"); retour(); },
+  opLigne: d => { KD.ecrire("kd_op_ligne", {l: d.l, p: cleP(posteActif())}); afficher(); },
+  opPoste: d => { OPD = {date: dateDuPoste(d.v), poste: d.v}; afficher(); },
+  opGo: () => { KD.ecrire("kd_poste_op", Object.assign({ce: "", equipe: TAB.equipe}, OPD || posteCourant())); OPD = null; accueil(); },
+  pzPour: d => { PZ.choix = d.v; A.pzSave(); },
   pzSave: () => {
     saisirBennes(); const P = posteActif(), L = PZ.L, e = etatLigne(L), ko = [];
-    PZ.rows.forEach((r, i) => { if (!(totalExpr(r.expr) > 0) || (r.kind === "s" && !r.flux) || (L === "L3" && !r.benne.trim())) ko.push(i); });
-    if (ko.length) { PZ.ko = ko; PZ.act = ko[0]; PZ.err = L === "L3" ? "Complétez le poids et le n° de benne des lignes en rouge." : "Complétez les lignes en rouge (sortant et poids)."; return afficher(); }
-    const camp = e.camp, h = maintenant();
-    if (PZ.edit) { const r = PZ.rows[0]; KD.modifier(PZ.edit, {Poids: Math.round(totalExpr(r.expr)), Expression: r.expr, Benne: r.benne, Flux: r.flux}); toast("Pesée modifiée"); }
+    const contOk = r => !CONTENANT_OBLIGATOIRE(L) || (r.ct === "alv" && r.alv) || (r.ct === "benne" && r.benne);
+    PZ.rows.forEach((r, i) => { if (!(totalExpr(r.expr) > 0) || (r.kind === "s" && !r.flux) || !contOk(r)) ko.push(i); });
+    if (ko.length) { PZ.ko = ko; PZ.act = ko[0]; PZ.err = "Complétez les lignes en rouge : poids, sortant, alvéole ou n° de benne."; return afficher(); }
+    let camp = e.camp; const h = maintenant();
+    // la ligne a changé de campagne pendant la saisie (l'autre équipe, pendant le chevauchement)
+    if (!PZ.edit && PZ.camp && (camp || {}).cle !== PZ.camp.cle) { if (!camp || PZ.choix === "avant") camp = PZ.camp; else if (!PZ.choix) { PZ.demande = true; return afficher(); } }
+    const actuelle = (camp || {}).cle === (e.camp || {}).cle;
+    const contChamps = r => r.ct === "alv" ? {Alveole: r.alv, Benne: ""} : r.ct === "benne" ? {Benne: r.benne, Alveole: ""} : {};
+    if (PZ.edit) { const r = PZ.rows[0]; KD.modifier(PZ.edit, Object.assign({Poids: Math.round(totalExpr(r.expr)), Expression: r.expr, Flux: r.flux}, contChamps(r), PZ.campCle && KD.item(PZ.campCle) ? versCamp(KD.item(PZ.campCle)) : {})); toast("Pesée modifiée"); }
     else { const g = Date.now().toString(36);
-      PZ.rows.forEach(r => KD.ajouter("Pesée", Object.assign(base(P), {Ligne: L, Heure: h, Flux: r.kind === "e" ? "Entrant" : r.flux, Poids: Math.round(totalExpr(r.expr)), Expression: r.expr, Benne: r.benne,
-        Campagne: SANS_CAMPAGNE[L] || nomCamp(camp), Matiere: camp ? camp.matiere : "", Granulo: camp ? camp.granulo : "", Alveole: camp ? camp.alveole : "", Groupe: g})));
-      if (L === "L5" && camp) { const alv = PZ.rows.find(r => r.benne); if (alv && alv.benne !== camp.alveole) KD.poserEtat("ligne:L5", Object.assign({}, e, {camp: Object.assign({}, camp, {alveole: alv.benne})})); }
+      PZ.rows.forEach(r => KD.ajouter("Pesée", Object.assign(base(P), {Ligne: L, Heure: h, Flux: r.kind === "e" ? "Entrant" : r.flux, Poids: Math.round(totalExpr(r.expr)), Expression: r.expr,
+        Campagne: SANS_CAMPAGNE[L] || nomCamp(camp), Matiere: camp ? camp.matiere : "", Granulo: camp ? camp.granulo : "", Groupe: g, Donnees: camp && camp.cle ? JSON.stringify({camp: camp.cle}) : ""}, contChamps(r))));
+      if (AVEC_CONTENANT(L) && actuelle) { const mem = Object.assign({}, memContenants(L)); PZ.rows.forEach(r => { mem[r.kind === "e" ? "Entrant" : r.flux] = r.ct === "alv" ? {type: "alv", code: r.alv, t: new Date(Date.now()).toISOString()} : r.ct === "benne" ? {type: "benne", t: new Date(Date.now()).toISOString()} : mem[r.kind === "e" ? "Entrant" : r.flux]; });
+        const e2 = etatBrut(L); if (camp && camp.cle) { const l = KD.lire("kd_cont", {}); l[camp.cle] = mem; Object.keys(l).slice(0, -30).forEach(k => delete l[k]); KD.ecrire("kd_cont", l); }
+        if (!(camp && camp.dem)) KD.poserEtat("ligne:"+L, e2.camp ? Object.assign({}, e2, {camp: Object.assign({}, e2.camp, {cont: mem})}) : Object.assign({}, e2, {cont: mem})); }
       toast(PZ.rows.length > 1 ? PZ.rows.length+" pesées enregistrées" : "Pesée enregistrée"); }
     PZ = null; retour();
   },
@@ -711,16 +1100,25 @@ const A = {
     KD.poserEtat("planning:"+NC.L, {texte: prop.texte}); NC.planning = ""; afficher(); },
   ncSur: d => { saisirNC(); if (d.v === "__autre") { NC.surAutre = true; NC.sur = ""; } else { NC.surAutre = false; NC.sur = d.v; } afficher(); }, ncGra: d => { saisirNC(); NC.granulo = d.v; NC.sur = ""; NC.surAutre = false; NC.planning = ""; afficher(); }, ncPas: d => { saisirNC(); NC.passage = d.v; afficher(); },
   ncGo: () => { saisirNC(); const P = posteActif(), L = NC.L;
+    if (estOp() || NC.corr) {
+      const f = {Ligne: L, Heure: NC.heure, Matiere: NC.matiere, Granulo: NC.granulo, Passage: NC.passage, Sur: NC.sur.trim(), Campagne: nomCamp({matiere: NC.matiere, granulo: NC.granulo, passage: NC.passage, sur: NC.sur.trim()})}, act = etatLigne(L).camp;
+      if (NC.corr) { const k = NC.corr; if (act && nomCamp(act) === f.Campagne) A.demNon({c: k}); else { validerDemande(k, f); toast("Campagne corrigée"); } NC = null; pile.pop(); R = {v: "valider"}; ranger(); return suiteValider(); }
+      if (act && nomCamp(act) === f.Campagne) return toast("C’est déjà la campagne en cours");
+      const der = act && act.dem ? act.cle : "";                                  // il s'est trompé et n'a encore rien pesé dessus : on corrige la même demande
+      if (der && !actifs().some(x => x.f.Type === "Pesée" && donn(x).camp === der)) KD.modifier(der, f); else KD.ajouter(DEMANDE, Object.assign(base(P), f));
+      NC = null; const av = pile.pop(); if (av && av.v === "pesee") { R = av; if (PZ && PZ.rows.some(r => r.expr)) PZ.camp = etatLigne(L).camp; else PZ = null; } else { pile.push(av || {v: "accueil"}); R = {v: "pesee", l: L}; PZ = null; }
+      toast("Le chef d’équipe est prévenu"+(enDirect() ? "" : " dès qu’il y a du réseau")); afficher(); window.scrollTo(0, 0); return;
+    }
     const c = {matiere: NC.matiere, granulo: NC.granulo, passage: NC.passage, sur: NC.sur.trim(), alveole: NC.alveole, heure: NC.heure, date: P.date, poste: P.poste, equipe: TAB.equipe};
     c.nom = nomCamp(c); c.cle = KD.ajouter("Campagne", Object.assign(base(P), {Ligne: L, Heure: NC.heure, Campagne: c.nom, Matiere: c.matiere, Granulo: c.granulo, Passage: c.passage, Sur: c.sur, Alveole: c.alveole}));
-    c.cree = KD.item(c.cle).cree;
-    const prop = proposition(L); if (prop) { const rec = reconnaitre(L, prop.texte); if (NC.planning === prop.texte || (rec.campagne && rec.campagne.Matiere === c.matiere && rec.campagne.Granulo === c.granulo)) { KD.poserEtat("planning:"+L, {texte: prop.texte}); KD.modifier(c.cle, {Description: "Planning : " + prop.texte}); } }
-    KD.poserEtat("ligne:"+L, Object.assign({}, etatLigne(L), {camp: c})); toast("Campagne "+c.nom+" démarrée"); NC = null; pile.pop(); R = {v:"ligne", l: L}; afficher(); },
+    c.cree = KD.item(c.cle).cree; if (NC.planning) c.planning = NC.planning;
+    const prop = proposition(L); if (prop) { const rec = reconnaitre(L, prop.texte); if (NC.planning === prop.texte || (rec.campagne && rec.campagne.Matiere === c.matiere && rec.campagne.Granulo === c.granulo)) { KD.poserEtat("planning:"+L, {texte: prop.texte}); c.planning = prop.texte; KD.modifier(c.cle, {Description: "Planning : " + prop.texte}); } }
+    KD.poserEtat("ligne:"+L, Object.assign({}, etatLigne(L), {camp: c})); marquerVue(L, c); toast("Campagne "+c.nom+" démarrée"); NC = null; pile.pop(); pile.push({v:"ligne", l: L}); R = {v:"ou", l: L}; afficher(); window.scrollTo(0, 0); },
   cloturer: d => { const L = d.l, e = etatLigne(L); if (!e.camp) return;
     feuille('<h2>Fin de campagne · '+L+'</h2><div>'+esc(nomCamp(e.camp))+' · '+esc(depuisTxt(e.camp, posteActif()))+'</div><label class="champ"><span class="lab">Heure de fin</span><input type="time" id="clH" value="'+maintenant()+'"></label><div class="err" id="clE"></div><div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn sec" data-a="fermerF">Annuler</button><button class="btn" style="background:var(--texte)" data-a="clGo" data-l="'+L+'">Clôturer la campagne</button></div>'); },
   fermerF: () => fermerFeuille(),
   clGo: d => { const P = posteActif(), L = d.l, e = etatLigne(L), h = val("clH");
-    if (!h || dansLeFutur(h, P.date)) { document.getElementById("clE").textContent = "Heure dans le futur."; return; }
+    if (!h || dansLeFutur(h, P)) { document.getElementById("clE").textContent = "Heure dans le futur."; return; }
     KD.ajouter("Fin de campagne", Object.assign(base(P), {Ligne: L, Heure: h, Campagne: e.camp.nom, Matiere: e.camp.matiere, Granulo: e.camp.granulo}));
     KD.poserEtat("ligne:"+L, Object.assign({}, e, {camp: null, clos: {nom: e.camp.nom, heure: h, date: P.date}}));
     fermerFeuille(); toast("Campagne clôturée"); NC = null; pile.pop(); R = {v:"nc", l: L}; afficher(); },
@@ -730,14 +1128,14 @@ const A = {
   evL: d => { saisirEV(); const i = EV.lignes.indexOf(d.v); i >= 0 ? EV.lignes.splice(i, 1) : EV.lignes.push(d.v); afficher(); },
   evTout: () => { saisirEV(); EV.lignes = TOUTES.every(L => EV.lignes.includes(L)) ? [] : [...TOUTES]; afficher(); },
   evGo: () => { saisirEV(); const P = posteActif();
-    if (EV.edit) { const x = KD.item(EV.edit); KD.modifier(EV.edit, {Cause: EV.cause, Heure: EV.heure, HeureFin: EV.fin, Description: EV.desc});
+    if (EV.edit) { const x = KD.item(EV.edit); KD.modifier(EV.edit, {Cause: EV.cause, Heure: EV.heure, HeureFin: EV.fin, Description: EV.desc, Donnees: ""});
       if (x.f.Type === "Arrêt") { const e = etatLigne(x.f.Ligne); if (e.arret && e.arret.cle === EV.edit) KD.poserEtat("ligne:"+x.f.Ligne, Object.assign({}, e, {arret: EV.fin ? null : Object.assign({}, e.arret, {heure: EV.heure, cause: EV.cause})})); }
       toast("Modifié"); EV = null; return retour(); }
     const g = Date.now().toString(36);
     if (EV.type === "Événement") { KD.ajouter("Événement", Object.assign(base(P), {Ligne: EV.lignes.join(", "), Heure: EV.heure, Cause: EV.cause, Description: EV.desc, Groupe: g})); toast("Événement enregistré"); }
     else { let n = 0; EV.lignes.forEach(L => { const e = etatLigne(L); if (e.arret && !EV.fin) return;
         const cle = KD.ajouter("Arrêt", Object.assign(base(P), {Ligne: L, Heure: EV.heure, HeureFin: EV.fin, Cause: EV.cause, Description: EV.desc, Groupe: g})); n++;
-        if (!EV.fin) KD.poserEtat("ligne:"+L, Object.assign({}, e, {arret: {cle, heure: EV.heure, cause: EV.cause, date: P.date, groupe: g}})); });
+        if (!EV.fin) KD.poserEtat("ligne:"+L, Object.assign({}, e, {arret: {cle, heure: EV.heure, cause: EV.cause, date: P.date, poste: P.poste, groupe: g}})); });
       toast(n ? "Arrêt déclaré sur "+n+" ligne"+(n>1?"s":"") : "Ces lignes sont déjà à l'arrêt"); }
     EV = null; retour(); },
   evSuppr: () => { if (!confirm("Supprimer ?")) return; const x = KD.item(EV.edit); KD.supprimer(EV.edit, nomTablette());
@@ -749,10 +1147,10 @@ const A = {
       (autres.length ? '<label style="display:flex;gap:10px;align-items:center;font-size:17px"><input type="checkbox" id="rdTous" checked style="width:26px;height:26px"> Redémarrer aussi '+autres.join(", ")+' (même arrêt)</label>' : "")+
       '<div class="err" id="rdE"></div><div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn sec" data-a="fermerF">Annuler</button><button class="btn" style="background:var(--ok)" data-a="rdGo" data-l="'+L+'">Redémarrer</button></div>'); },
   rdGo: d => { const P = posteActif(), h = val("rdH"), e0 = etatLigne(d.l);
-    if (!h || dansLeFutur(h, P.date) || heureVersDate(h, e0.arret.date || P.date) < heureVersDate(e0.arret.heure, e0.arret.date || P.date)) { document.getElementById("rdE").textContent = "Heure incorrecte (future ou avant le début)."; return; }
+    if (!h || dansLeFutur(h, P) || heureVersDate(h, P) < heureVersDate(e0.arret.heure, Object.assign({date: P.date}, e0.arret))) { document.getElementById("rdE").textContent = "Heure incorrecte (future ou avant le début)."; return; }
     const tous = document.getElementById("rdTous") && document.getElementById("rdTous").checked;
     const lignes = [d.l, ...(tous ? TOUTES.filter(x => x !== d.l && (etatLigne(x).arret || {}).groupe === e0.arret.groupe) : [])];
-    lignes.forEach(L => { const e = etatLigne(L); if (!e.arret) return; if (e.arret.cle && KD.item(e.arret.cle)) KD.modifier(e.arret.cle, {HeureFin: h}); KD.poserEtat("ligne:"+L, Object.assign({}, e, {arret: null})); });
+    lignes.forEach(L => { const e = etatLigne(L); if (!e.arret) return; if (e.arret.cle && KD.item(e.arret.cle)) KD.modifier(e.arret.cle, {HeureFin: h, Donnees: JSON.stringify({minutes: Math.max(0, Math.round((heureVersDate(h, P) - heureVersDate(e.arret.heure, Object.assign({date: P.date}, e.arret))) / 60000))})}); KD.poserEtat("ligne:"+L, Object.assign({}, e, {arret: null})); });
     fermerFeuille(); toast("Redémarrage enregistré"); afficher(); },
 
   /* engins */
@@ -764,6 +1162,7 @@ const A = {
     toast("Contrôle "+EG.E+" enregistré"); EG = null; retour(); },
   egNon: () => { const P = posteActif(); KD.ajouter("Engin non utilisé", Object.assign(base(P), {Engin: EG.E, Heure: maintenant()})); toast(EG.E+" : non utilisé"); EG = null; retour(); },
   egNonDirect: d => { const P = posteActif(); KD.ajouter("Engin non utilisé", Object.assign(base(P), {Engin: d.v, Heure: maintenant()})); afficher(); },
+  pesVenir: d => { const P = posteActif(); KD.ajouter("Pesée à venir", Object.assign(base(P), {Ligne: d.l, Heure: maintenant(), Description: "Sur la tablette opérateur, pas encore reçue"})); afficher(); },
   sansPesee: d => { const P = posteActif(); if (!confirm(d.l+" : aucune pesée d'entrant ce poste (ligne arrêtée ou pas alimentée) ?")) return; KD.ajouter("Pas de pesée", Object.assign(base(P), {Ligne: d.l, Heure: maintenant()})); afficher(); },
 
   /* saisies : modifier selon le type */
@@ -781,7 +1180,7 @@ const A = {
     fermerFeuille(); toast("Supprimé"); afficher(); },
 
   /* fin de poste */
-  terminer: () => { const P = posteActif(); if (manques(P).length) { R.essai = true; afficher(); const m = document.getElementById("mq"); if (m) { m.scrollIntoView({behavior:"smooth", block:"start"}); m.animate([{transform:"scale(1)"},{transform:"scale(1.02)"},{transform:"scale(1)"}], 400); } return; }
+  terminer: () => { const P = posteActif(); if (manques(P).length) { R.essai = true; KD.ecrire("kd_essai_fin", P.date+P.poste); afficher(); const m = document.getElementById("mq"); if (m) { m.scrollIntoView({behavior:"smooth", block:"start"}); m.animate([{transform:"scale(1)"},{transform:"scale(1.02)"},{transform:"scale(1)"}], 400); } return; }
     FP = null; aller("cloture"); },
   fpQ: d => { saisirFP(); FP.q = d.v; afficher(); }, fpA2: d => { saisirFP(); FP.a2 = d.v; afficher(); }, fpA5: d => { saisirFP(); FP.a5 = d.v; afficher(); },
   fpGo: () => { saisirFP(); const P = posteActif(), h = maintenant();
@@ -791,6 +1190,7 @@ const A = {
     FP = null; PRM = P.date.slice(0, 7); pile.length = 0; R = {v:"production", apresFin: true}; toast("Poste terminé. Bonne fin de journée !"); afficher(); }
 };
 function saisirBennes(){ document.querySelectorAll(".pzBenne").forEach(i => { if (PZ.rows[+i.dataset.i]) PZ.rows[+i.dataset.i].benne = i.value.trim(); });
+  document.querySelectorAll(".pzAlv").forEach(i => { if (PZ.rows[+i.dataset.i]) PZ.rows[+i.dataset.i].alv = i.value.trim().toUpperCase(); });
   document.querySelectorAll(".pzAutre").forEach(i => { if (PZ.rows[+i.dataset.i]) PZ.rows[+i.dataset.i].flux = i.value.trim(); }); }
 function saisirNC(){ if (!NC) return; const h = document.getElementById("ncH"), a = document.getElementById("ncA"), t = document.getElementById("ncSurT"); if (h) NC.heure = h.value; if (a) NC.alveole = a.value.trim(); if (t) NC.sur = t.value.trim(); }
 function saisirEV(){ if (!EV) return; const c = document.getElementById("evC"); if (c) EV.cause = c.value; EV.heure = val("evH") || EV.heure; const f = document.getElementById("evF"); if (f) EV.fin = f.value; EV.desc = val("evD"); }
@@ -804,7 +1204,10 @@ document.addEventListener("input", ev => { if (ev.target.id === "ncSurT") { sais
 
 /* ---------- rafraîchissement en direct ---------- */
 let attenteRendu = null;
+let battement = 0;
 KD.surChangement(() => {
+  ranger();
+  if (estOp() && KD.statut().connecte && KD.statut().enLigne && KD.statut().derniere && Date.now() - battement > 5*60000) { battement = Date.now(); KD.poserEtat("vu:"+TAB.equipe, {t: new Date(Date.now()).toISOString()}); }      // « dernière réception » vue par le chef d'équipe
   // ne pas redessiner pendant une saisie au clavier ou dans une feuille ouverte
   const actif = document.activeElement; if (voile || (actif && /INPUT|TEXTAREA|SELECT/.test(actif.tagName))) { clearTimeout(attenteRendu); attenteRendu = setTimeout(() => KD.synchroniser(), 4000); return; }
   if (["pesee","nc","evenement","engin","cloture","config"].includes(R.v) || (!TAB) || (TAB.role === "ce" && !posteActif())) { const s = document.querySelector(".sync"); if (s) s.outerHTML = chipSync(); return; }
@@ -812,7 +1215,7 @@ KD.surChangement(() => {
 });
 (async () => {
   try { await KD.init(); } catch(e) { console.warn(e); }
-  afficher(); KD.synchroniser();
+  afficher(); KD.synchroniser(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});      // les saisies gardées ne sont pas effacées par Android
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 </script>

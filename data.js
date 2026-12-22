@@ -11,7 +11,8 @@ const CONFIG = {
   tenant: "18653e51-33ba-4252-ab24-0270cfd68c35",
   host: "cyclaman.sharepoint.com",
   sitePath: "/sites/KitProduction",
-  redirect: location.origin + location.pathname.replace(/[^/]*$/, ""),
+  // toujours …/Kit-poste/ (avec la barre finale), même si l'adresse a été tapée sans
+  redirect: location.origin + (/\.[a-z]+$/i.test(location.pathname) ? location.pathname.replace(/[^/]*$/, "") : location.pathname.replace(/\/?$/, "/")),
   scopes: ["Sites.ReadWrite.All", "User.Read"],
   // Planning de production (lu tel quel, jamais modifié)
   planning: { lien: "https://cyclaman.sharepoint.com/:x:/r/sites/Production/_layouts/15/Doc.aspx?sourcedoc=%7B5B696BD8-F99F-4EBB-91DB-EAB17B99D5EF%7D&file=Planning%20prod%202026.xlsx&action=default&mobileredirect=true",
@@ -32,6 +33,8 @@ const COLONNES = {
 const mem = {};
 const lire = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e) { return (k in mem) ? mem[k] : d; } };
 const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) { mem[k] = v; } };
+/* l'identifiant contient le moment de la saisie : il reste juste même si la saisie est envoyée des heures plus tard */
+const creeDe = cle => { const t = /^[a-z0-9]{12,16}$/.test(cle) ? parseInt(cle.slice(0, 8), 36) : NaN; return t > 1.7e12 && t < 2.2e12 ? new Date(t).toISOString() : ""; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 let items = lire("kd_items", {});      // cle -> {cle, id?, f:{…}, cree}
@@ -61,19 +64,19 @@ async function init(){
   compte = app.getActiveAccount() || app.getAllAccounts()[0] || null;
   if (compte) { app.setActiveAccount(compte); statut.connecte = true; statut.compte = compte.username; }
 }
-async function connecter(){ await init(); if (app) await app.loginRedirect({ scopes: CONFIG.scopes, prompt: "select_account" }); }
+async function connecter(){ await init(); if (!app) return; if (compte && statut.reconnecter) return app.acquireTokenRedirect({ scopes: CONFIG.scopes, account: compte }); await app.loginRedirect({ scopes: CONFIG.scopes, prompt: "select_account" }); }
 async function deconnecter(){ await init(); if (app && compte) await app.logoutRedirect({ account: compte }); }
 async function jeton(){
   if (modeTest()) return lire("kd_test_token", "");
   await init();
   if (!compte) throw Object.assign(new Error("Tablette non connectée à SharePoint"), {code:"connexion"});
   try { return (await app.acquireTokenSilent({ scopes: CONFIG.scopes, account: compte })).accessToken; }
-  catch(e) { if (e instanceof msal.InteractionRequiredAuthError) await app.acquireTokenRedirect({ scopes: CONFIG.scopes, account: compte }); throw e; }
+  catch(e) { if (e instanceof msal.InteractionRequiredAuthError) statut.reconnecter = true; throw e; }      // jamais de redirection automatique : elle couperait une saisie
 }
 async function graph(methode, chemin, corps, entetes){
   const t = await jeton();
   const url = chemin.startsWith("http") ? chemin : "https://graph.microsoft.com/v1.0" + chemin;
-  const r = await fetch(url, { method: methode, headers: Object.assign({ Authorization: "Bearer " + t, "Content-Type": "application/json" }, entetes || {}), body: corps ? JSON.stringify(corps) : undefined });
+  const r = await fetch(url, { method: methode, headers: Object.assign({ Authorization: "Bearer " + t, "Content-Type": "application/json" }, entetes || {}), body: corps ? JSON.stringify(corps) : undefined, signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined });      // réseau trop faible : on réessaie plus tard
   if (!r.ok) { const txt = await r.text(); throw Object.assign(new Error("SharePoint " + r.status + " : " + txt.slice(0, 200)), {status: r.status}); }
   return r.status === 204 ? null : r.json();
 }
@@ -146,7 +149,7 @@ function debutFenetre(){ const d = new Date(Date.now()); d.setDate(1); d.setMont
 async function tirer(){
   const s = await site();
   // journal : au premier chargement les 2 derniers mois, ensuite seulement ce qui a changé
-  const depuis = derniereSync ? new Date(new Date(derniereSync).getTime() - 120000).toISOString() : null;
+  const depuis = derniereSync ? new Date(new Date(derniereSync).getTime() - 600000).toISOString() : null;
   const debut = new Date().toISOString();
   const lst = await toutLire(L_SAISIES, depuis ? "fields/Modified ge '" + depuis + "'" : "fields/DatePoste ge '" + debutFenetre() + "'");
   lst.forEach(x => {
@@ -154,35 +157,44 @@ async function tirer(){
     const loc = items[cle];
     if (loc && loc.sale) return;                // une modif locale pas encore envoyée garde la main
     const o = {}; [...TEXTES, ...NOMBRES, ...LONGS].forEach(k => { if (f[k] !== undefined && f[k] !== null) o[k] = f[k]; }); o.Type = f.Title;
-    items[cle] = { cle, id: x.id, f: o, cree: f.Created || (loc && loc.cree) };
+    items[cle] = { cle, id: x.id, f: o, cree: creeDe(cle) || (loc && loc.cree) || f.Created };
   });
   const et = await toutLire(L_ETAT);
-  et.forEach(x => { const k = x.fields.Title; if (etat[k] && etat[k].sale) return; let v = null; try { v = JSON.parse(x.fields.Valeur || "null"); } catch(e) {} etat[k] = { v, id: x.id }; });
+  et.forEach(x => { const k = x.fields.Title; if (etat[k] && etat[k].sale) return; let v = null; try { v = JSON.parse(x.fields.Valeur || "null"); } catch(e) {} etat[k] = { v, id: x.id, rev: (etat[k] || {}).rev || 0 }; });
   derniereSync = debut; sauver();
 }
 async function pousser(){
   const s = await site();
   while (file.length) {
-    const op = file[0];
+    // op.envoi : en cours d'envoi. Une modification faite pendant l'envoi crée une nouvelle opération et n'est donc jamais perdue.
+    const op = file[0], deja = !!op.essai; op.envoi = true; op.essai = true;
+    try {
     if (op.op === "saisie") {
       const it = items[op.cle]; if (!it) { file.shift(); continue; }
+      const rev = it.rev || 0;
+      // envoi précédent resté sans réponse (wifi coupé) : la ligne existe peut-être déjà, on évite le doublon
+      if (!it.id && deja) { const r = await toutLire(L_SAISIES, "fields/Cle eq '" + it.cle + "'"); if (r.length) it.id = r[0].id; }
       const fields = propre(Object.assign({}, it.f, { Title: it.f.Type, Cle: it.cle })); delete fields.Type;
       if (!it.id) { const lid = await liste(L_SAISIES); const r = await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields }); it.id = r.id; }
-      else { const lid = await liste(L_SAISIES); await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + it.id + "/fields", fields); }
-      it.sale = false;
+      else { const lid = await liste(L_SAISIES); Object.keys(it.f).forEach(k => { if (it.f[k] === "" && k !== "Type") fields[k] = null; });   // un champ vidé est aussi vidé dans SharePoint
+        await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + it.id + "/fields", fields); }
+      if ((it.rev || 0) === rev) it.sale = false;
     } else if (op.op === "etat") {
-      const e = etat[op.cle]; const lid = await liste(L_ETAT);
+      const e = etat[op.cle], rev = e.rev || 0; const lid = await liste(L_ETAT);
       if (!e.id) { const r = await toutLire(L_ETAT, "fields/Title eq '" + op.cle + "'"); if (r.length) e.id = r[0].id; }
-      const val = JSON.stringify(e.v);
+      const envoye = e.v; let fin = e.v;
+      if (e.id && op.cle.startsWith("ligne:")) { const x = await graph("GET", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "?$expand=fields"); let sv = null; try { sv = JSON.parse(x.fields.Valeur || "null"); } catch(z) {} fin = fusionner(e.base, e.v, sv); }
+      const val = JSON.stringify(fin);
       if (!e.id) { const r = await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields: { Title: op.cle, Valeur: val } }); e.id = r.id; }
       else await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "/fields", { Valeur: val });
-      e.sale = false;
+      if ((e.rev || 0) === rev) { e.sale = false; e.v = fin; delete e.base; } else e.base = envoye;
     } else if (op.op === "config") {
       const lid = await liste(L_CONFIG); const c = conf[op.cle];
       if (c && c.id) await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + c.id + "/fields", { Valeur: c.v });
       else { const r = await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields: { Title: op.cle, Valeur: c.v } }); conf[op.cle].id = r.id; ecrire("kd_conf", conf); }
     }
-    file.shift(); sauver(); majStatut({});
+    } catch(e) { op.envoi = false; sauver(); throw e; }
+    file = file.filter(o => o !== op); sauver(); majStatut({});
   }
 }
 let enCours = false;
@@ -193,10 +205,11 @@ async function synchroniser(){
     if (!statut.connecte) { majStatut({ enLigne: navigator.onLine }); return; }
     await pousser(); await tirer(); lirePlanning();
     if (!ref) await chargerRef();
-    majStatut({ enLigne: true, erreur: "", derniere: new Date() });
+    majStatut({ enLigne: true, reconnecter: false, erreur: "", derniere: new Date() });
   } catch(e) {
     console.warn(e); majStatut({ enLigne: navigator.onLine && e.status !== undefined, erreur: e.message });
   } finally { enCours = false; }
+  if (file.length && !statut.erreur) setTimeout(synchroniser, 300);
 }
 
 /* ---------- planning de production ----------
@@ -217,9 +230,16 @@ function analyserPlanning(values){
     const m = /^Ligne\s*(\d)/i.exec(txt(values[r][c0])); if (!m) continue;
     const L = m[1] === "1" ? "L0/1" : "L" + m[1]; const liste = [];
     for (let c = c0 + 1; c < cFin; c++) { const t = txt(values[r][c]); if (!t) continue;
-      const prem = t.split("\n").map(x => x.trim()).filter(Boolean)[0] || ""; if (prem) liste.push({ texte: prem, detail: t, col: c }); }
+      const prem = t.split("\n").map(x => x.trim()).filter(Boolean)[0] || ""; if (prem) liste.push({ texte: prem, detail: t, col: c, r }); }
     lignes[L] = liste;
   }
+  // texte complet de chaque case : la case + ce qui est écrit dessous (même colonne et colonne voisine) jusqu'à la ligne suivante
+  const rLignes = []; for (let r = r0; r < values.length; r++) if (/^Ligne\s*\d/i.test(txt(values[r][c0]))) rLignes.push(r);
+  Object.values(lignes).forEach(liste => liste.forEach(it => {
+    const fin = rLignes.find(x => x > it.r) || Math.min(values.length, it.r + 8); const morceaux = [];
+    for (let r = it.r; r < fin; r++) for (const c of [it.col, it.col + 1]) { if (r === it.r && c !== it.col) continue; const t = txt((values[r] || [])[c]); if (t) morceaux.push(t); }
+    it.bloc = morceaux.join("\n"); delete it.r;
+  }));
   const d = /(\d{1,2})\s+(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+(\d{4})/i.exec(titre);
   const mois = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   return { titre, date: d ? d[3] + "-" + String(mois.indexOf(d[2].toLowerCase()) + 1).padStart(2, "0") + "-" + d[1].padStart(2, "0") : "", lignes };
@@ -258,13 +278,27 @@ function ajouter(type, champs){
 }
 function modifier(cle, champs){
   const it = items[cle]; if (!it) return;
-  Object.assign(it.f, champs); it.sale = true;
-  if (!file.some(o => o.op === "saisie" && o.cle === cle)) file.push({ op: "saisie", cle });
+  Object.assign(it.f, champs); it.sale = true; it.rev = (it.rev || 0) + 1;
+  if (!file.some(o => o.op === "saisie" && o.cle === cle && !o.envoi)) file.push({ op: "saisie", cle });
   sauver(); prevenir(); synchroniser();
 }
 const supprimer = (cle, par) => modifier(cle, { Supprime: "oui · " + (par || "") + " · " + new Date().toTimeString().slice(0, 5) });
+/* Deux chefs d'équipe travaillent en même temps pendant le chevauchement : on n'envoie que ce que CETTE tablette a changé,
+   par-dessus l'état le plus récent de SharePoint, au lieu d'écraser toute la ligne. */
+function fusionner(base, local, serveur){
+  base = base || {}; local = local || {}; const out = Object.assign({}, serveur || {}), J = JSON.stringify;
+  new Set([...Object.keys(base), ...Object.keys(local)]).forEach(k => {
+    if (J(base[k] ?? null) === J(local[k] ?? null)) return;
+    const b = base[k], l = local[k], sv = (serveur || {})[k];
+    if ((k === "camp" || k === "arret") && b && (!l || l.cle === b.cle) && (sv || {}).cle !== b.cle) return;   // l'autre équipe est déjà passée à la suite
+    if (k === "camp" && b && l && sv && l.cle === b.cle && sv.cle === b.cle) { const c = Object.assign({}, sv); new Set([...Object.keys(b), ...Object.keys(l)]).forEach(z => { if (J(b[z] ?? null) !== J(l[z] ?? null)) c[z] = l[z]; }); out[k] = c; return; }   // même campagne : champ par champ
+    out[k] = l === undefined ? null : l;
+  });
+  return out;
+}
 function poserEtat(cle, v){
-  etat[cle] = Object.assign(etat[cle] || {}, { v, sale: true });
+  const av = etat[cle] || {}; if (!av.sale) av.base = av.v || null; etat[cle] = av;
+  etat[cle] = Object.assign(etat[cle] || {}, { v, sale: true, rev: ((etat[cle] || {}).rev || 0) + 1 });
   file = file.filter(o => !(o.op === "etat" && o.cle === cle)); file.push({ op: "etat", cle });
   sauver(); prevenir(); synchroniser();
 }
