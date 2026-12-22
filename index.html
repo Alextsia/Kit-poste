@@ -289,6 +289,7 @@ nav button.on{box-shadow:none;font-weight:600}
 .opl{background:#fff;border-radius:26px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 18px rgba(26,60,69,.08)}.opt{display:flex;align-items:center;gap:14px}.opt>div{flex:1;min-width:0}.opt b{font-size:22px;line-height:1.25;display:block}.opt small{color:#1b6140;font-size:15px}.opt small.att1{color:#a35a00}.opt .petit{max-width:140px;white-space:normal;line-height:1.2;flex:none}
 .opn{font-size:34px;font-weight:700;color:var(--petrole)}.oparr{background:var(--arret);color:#fff;border-radius:16px;padding:11px 16px;font-size:18px;font-weight:600}.opb{font-size:21px;padding:18px}
 .opl .ou{padding:0;border:0;gap:10px}.opl .ou>div{padding:12px 14px;border-radius:18px;flex-direction:column;gap:6px}.opl .ou>div>div{width:100%}.opl .ou i{width:auto;font-size:16px;padding:0}.opl .our{font-size:18px;padding:4px 0}.opl .our b{font-size:22px}.opl .our b.vide{font-size:16px}
+#logo{pointer-events:none;-webkit-touch-callout:none;user-select:none}.lg,.marque #logo{touch-action:none}.marque #logo{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -405,7 +406,7 @@ function toast(t){ const el = document.getElementById("toast"); el.textContent =
 
 /* ---------- blocs communs ---------- */
 function chipSync(){ const s = KD.statut();
-  if (!s.connecte) return '<div class="sync demo"><i></i>Mode démo</div>';
+  if (!s.connecte) return '<button class="sync demo" data-a="ouvrirConfig"><i></i>Mode démo · connecter</button>';
   if (s.reconnecter) return '<button class="sync hors" data-a="cfCo"><i></i>Se reconnecter'+(s.attente ? " · "+s.attente : "")+'</button>';
   if (s.attente || !s.enLigne) return '<div class="sync hors"><i></i>'+(s.enLigne ? "Envoi…"+(s.attente ? " "+s.attente : "") : "Sans réseau"+(s.attente ? " · "+s.attente+" gardée"+(s.attente > 1 ? "s" : "") : ""))+'</div>';
   return '<div class="sync"><i></i>En direct</div>'; }
@@ -596,10 +597,14 @@ function afficher(){
   const V = {accueil: vAccueil, ligne: vLigne, pesee: vPesee, nc: vNouvelleCampagne, evenement: vEvenement, arrets: vArrets, saisies: vSaisies, finposte: vSaisies, cloture: vCloture, production: vProduction, engins: vEngins, engin: vEngin, valider: vValider, ou: vOu}[R.v] || vAccueil;
   app.innerHTML = V(P); lier();
 }
+let touches5 = [];
 function lier(){
   const logo = document.getElementById("logo");
-  if (logo) { let t; const go = () => { t = setTimeout(() => { pile.length = 0; R = {v:"config"}; afficher(); }, 900); };
-    logo.addEventListener("pointerdown", go); ["pointerup","pointerleave","pointercancel"].forEach(ev => logo.addEventListener(ev, () => clearTimeout(t))); }
+if (logo) { const z = logo.closest(".lg") || logo; let t;      // appui long, ou 5 touches rapides (Android peut intercepter l'appui long)
+    z.addEventListener("contextmenu", e => e.preventDefault());
+    z.addEventListener("pointerdown", () => { clearTimeout(t); t = setTimeout(A.ouvrirConfig, 900); });
+    ["pointerup","pointerleave","pointercancel"].forEach(ev => z.addEventListener(ev, () => clearTimeout(t)));
+    z.addEventListener("click", () => { const n = Date.now(); touches5 = touches5.filter(x => n - x < 3000).concat(n); if (touches5.length >= 5) { touches5 = []; A.ouvrirConfig(); } }); }
   if (R.v === "pesee" && PZ) { const a = document.querySelector(".prow.actif"), bas = document.querySelector(".pied"); if (a && bas) { const d = a.getBoundingClientRect().bottom + 12 - bas.getBoundingClientRect().top; if (d > 0) window.scrollBy(0, d); } }   // la ligne qu'on remplit reste au-dessus du pavé
   (R.apres || []).forEach(f => f()); R.apres = [];
 }
@@ -984,7 +989,8 @@ const A = {
   /* configuration */
   cfRole: d => { CF.role = d.v; afficher(); }, cfEq: d => { CF.equipe = d.v; afficher(); },
   cfAnnuler: () => { CF = null; accueil(); },
-  cfCo: () => KD.connecter(),
+  ouvrirConfig: () => { pile.length = 0; R = {v: "config"}; afficher(); window.scrollTo(0, 0); },
+  cfCo: () => { if (R.v === "config") KD.ecrire("kd_retour_config", Date.now()); return KD.connecter(); },
   cfVider: () => { if (!confirm("Effacer tout ce qui a été saisi sur cette tablette en mode démo ? (rien n'est envoyé à SharePoint)")) return; KD.viderLocal(); toast("Essais effacés"); afficher(); },
   cfDeco: () => KD.deconnecter(),
   cfSync: async () => { await KD.synchroniser(); await KD.chargerRef(); await KD.lirePlanning(true); toast("Synchronisé"); afficher(); },
@@ -1215,6 +1221,8 @@ KD.surChangement(() => {
 });
 (async () => {
   try { await KD.init(); } catch(e) { console.warn(e); }
+  if (TAB && Date.now() - KD.lire("kd_retour_config", 0) < 10*60000) R = {v: "config"};      // retour de la connexion Microsoft : on revient aux réglages
+  KD.ecrire("kd_retour_config", 0);
   afficher(); KD.synchroniser(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});      // les saisies gardées ne sont pas effacées par Android
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
