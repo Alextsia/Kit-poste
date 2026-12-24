@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KIT Planning de production</title><link rel="icon" href="icone-192.png">
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(poppins-400.woff2)}@font-face{font-family:Poppins;font-weight:600;src:url(poppins-600.woff2)}@font-face{font-family:Poppins;font-weight:700;src:url(poppins-700.woff2)}
+:root{--petrole:#1a3c45;--prod:#1d4f5c;--cuivre:#a65f2b;--texte:#111d21;--gris:#4d595d;--creme:#f4f2ed;--bord:#e2ddd3;--arret:#a93a30;--ok:#1f6b47;
+--l1:#1d4f5c;--l2:#4a4e86;--l3:#1f6b47;--l4:#9a5a26;--l5:#8a3a56}
+*{box-sizing:border-box}body{margin:0;background:var(--creme);color:var(--texte);font:15px/1.45 "Century Gothic",CenturyGothic,Poppins,sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #7fb0bd;outline-offset:2px}
+header{background:var(--petrole);color:#fff;display:flex;align-items:center;gap:18px;padding:14px 24px;position:sticky;top:0;z-index:5}
+header .lg{background:#fff;border-radius:12px;padding:6px 10px;display:flex}header img{height:30px}h1{font-size:21px;margin:0;font-weight:700}
+header .d{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.etat{font-size:14px;display:flex;align-items:center;gap:8px}.etat i{width:9px;height:9px;border-radius:50%;background:#58c08a}.etat.k i{background:#f0a35a}
+.hb{border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:999px;padding:8px 16px;font-weight:600}.hb:hover{background:rgba(255,255,255,.12)}
+main{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:16px;padding:20px 24px 60px;align-items:start;overflow-x:auto}
+.col{--c:var(--l1);background:#ebe7de;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:260px}
+.col[data-l=L2]{--c:var(--l2)}.col[data-l=L3]{--c:var(--l3)}.col[data-l=L4]{--c:var(--l4)}.col[data-l=L5]{--c:var(--l5)}
+.col h2{margin:2px 4px;font-size:24px;color:var(--c);display:flex;align-items:baseline;gap:8px}.col h2 small{font-size:13px;color:var(--gris);font-weight:400;margin-left:auto}
+.cours{background:var(--c);color:#fff;border-radius:16px;padding:12px 14px}.cours small{display:block;opacity:.9;font-size:13px}.cours b{font-size:16px;display:block}.cours.stop{background:var(--arret)}.cours.vide{background:none;border:1.5px dashed #bdb6a8;color:var(--gris)}
+.liste{display:flex;flex-direction:column;gap:10px;min-height:24px}
+.c{background:#fff;border-radius:16px;padding:12px 12px 10px 14px;box-shadow:0 1px 4px rgba(17,29,33,.09);cursor:grab;position:relative;border:2px solid transparent}
+.c:hover{border-color:var(--c)}.c.tire{opacity:.35}.c.avant{box-shadow:0 -4px 0 -1px var(--c)}
+.c b{display:block;font-size:16px;line-height:1.3;padding-right:56px}.c .s{color:var(--gris);font-size:14px}.c ul{list-style:none;margin:8px 0 0;padding:0;font-size:13.5px}.c li{display:flex;gap:8px;justify-content:space-between;padding:2px 0}.c li span:first-child{flex:1 0 46%}.c li span:last-child{font-weight:600;text-align:right}
+.c .n{background:#fbeedd;color:#7a4316;border-radius:10px;padding:5px 9px;margin-top:8px;font-size:13.5px;white-space:pre-line}.c .p{font-size:12.5px;color:var(--gris);margin-top:6px}
+.c .o{position:absolute;right:8px;top:8px;display:flex;gap:2px}.c .o button{border:0;background:#f1eee8;border-radius:8px;width:26px;height:26px;padding:0;color:var(--gris);line-height:1}.c .o button:hover{background:var(--c);color:#fff}.c .o button:disabled{display:none}
+.ouvrir{display:block;border:0;background:none;text-align:left;padding:0;width:100%}
+.aj{border:2px dashed #b9b1a1;background:none;border-radius:16px;padding:12px;font-weight:600;color:var(--c)}.aj:hover{background:#fff}
+details{font-size:13.5px;color:var(--gris)}summary{cursor:pointer;padding:4px}details div{padding:3px 6px}
+.xl{background:#fff8ee;border-radius:14px;padding:12px;font-size:14px}.xl button{display:block;margin-top:8px}
+.btn{border:0;border-radius:999px;background:var(--prod);color:#fff;font-weight:700;padding:11px 22px}.btn.s{background:#fff;color:var(--prod);box-shadow:inset 0 0 0 1.5px #c9d3d5}.btn.r{background:#fff;color:var(--arret);box-shadow:inset 0 0 0 1.5px #e6c9c5}.btn:disabled{opacity:.4;cursor:default}
+dialog{border:0;border-radius:24px;padding:0;width:min(640px,94vw);max-height:92vh;color:inherit;background:#fff}dialog::backdrop{background:rgba(17,29,33,.45)}
+.dh{padding:20px 24px 12px;display:flex;align-items:center;gap:12px}.dh h3{margin:0;font-size:21px}.dh button{margin-left:auto;border:0;background:#f1eee8;border-radius:50%;width:36px;height:36px}
+.dc{padding:0 24px 12px;display:flex;flex-direction:column;gap:14px}.df{position:sticky;bottom:0;background:#fff;padding:14px 24px 20px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--bord)}
+label{display:block;font-weight:600;font-size:14px}input,textarea{width:100%;border:1.5px solid #cfd6d8;border-radius:12px;padding:10px 12px;background:#fff;font-weight:400;margin-top:4px}
+.res{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding:2px}.res button{border:1.5px solid var(--bord);background:#fff;border-radius:14px;padding:10px 14px;text-align:left}.res button:hover,.res button:focus-visible{border-color:var(--prod);background:#eef5f6}.res small{color:var(--gris);display:block}
+.pz{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pz button{border:1.5px solid #cfd6d8;background:#fff;border-radius:999px;padding:6px 13px}.pz button.on{background:var(--prod);border-color:var(--prod);color:#fff}
+.so{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;align-items:center}.so input{margin:0}.so button{border:0;background:#f1eee8;border-radius:10px;height:38px}.lib{font-weight:600;font-size:14px}
+.ck{display:flex;gap:10px;align-items:center;font-weight:400}.ck input{width:20px;height:20px;margin:0;flex:none}.err{color:var(--arret);font-weight:600}
+#co{max-width:420px;margin:14vh auto;background:#fff;border-radius:24px;padding:32px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center}#co img{height:44px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--texte);color:#fff;border-radius:999px;padding:12px 22px;transition:transform .25s;z-index:20}#toast.vu{transform:translate(-50%,0)}
+@media(max-width:1180px){main{grid-template-columns:repeat(5,270px)}}
+@media(max-width:700px){main{grid-template-columns:1fr;padding:14px}header{padding:12px 14px;flex-wrap:wrap}.so{grid-template-columns:1fr 1fr 34px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media print{@page{size:A4 landscape;margin:8mm}body{background:#fff;font-size:10px}header{position:static;background:none;color:#000;padding:0 0 6px}header .d,.o,.aj,details,.xl,.cours.vide,#toast{display:none!important}main{padding:0;gap:6px;overflow:visible;grid-template-columns:repeat(5,1fr)}.col{background:none;border:1px solid #999;padding:6px;border-radius:8px}.c{border:1px solid #bbb;box-shadow:none;break-inside:avoid;padding:6px;border-radius:6px}.c b{font-size:12px;padding:0}.c ul,.c .s,.c .n,.c .p{font-size:10px}.cours{background:none;color:#000;border:1px solid #000}}
+</style></head><body>
+<div id="app"></div><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<datalist id="lieux"></datalist>
+<script>window.KIT_PREFIXE = "pl_";</script>
+<script src="msal-browser.min.js"></script><script src="ref.js"></script><script src="data.js"></script>
+<script>
+"use strict";
+/* Planning de production. Une fiche = une campagne prévue, enregistrée dans KIT_Etat (« plan:L4 ») : les tablettes la lisent toutes les 15 s. */
+const LIGNES = ["L0/1","L2","L3","L4","L5"], SORT0 = ["FAM","0-3","70+"], $ = q => document.querySelector(q);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sa = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), cle = t => sa(t).replace(/\bligne (\d)/g, "l$1").split(/\s+/).map(w => w.replace(/s$/, "")).filter(Boolean).sort().join(" ");
+const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("vu"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("vu"), 2600); };
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2, 6);
+const plan = L => KD.etat("plan:"+L), items = L => (plan(L) || {}).items || [], donn = x => { try { return JSON.parse(x.f.Donnees || "{}") || {}; } catch(e) { return {}; } };
+const poser = (L, l) => KD.poserEtat("plan:"+L, {items: l, t: new Date().toISOString(), par: KD.statut().compte || ""});
+const nom = i => i.m+(i.g ? " · "+i.g : "");
+const ligne = L => KD.etat("ligne:"+L) || {};
+const demarrees = L => new Set(KD.items().filter(x => !x.f.Supprime && x.f.Ligne === L && (x.f.Type === "Campagne" || (x.f.Type === "Changement de campagne" && !x.f.Resultat))).map(x => donn(x).plan).filter(Boolean));
+const hf = h => String(h || "").replace(":", " h ");
+/* ---------- choix proposés : les programmes, puis les campagnes autorisées sans programme ---------- */
+function catalogue(L){
+  if (L === "L0/1") return [{L, m: "Mélange travée", g: "", e: "", s: SORT0, d: ""}];
+  const ref = KD.ref().filter(r => r.Ligne === L && r.Actif !== "non"), ok = r => ref.find(x => x.Matiere === r.m && x.Granulo === r.g), out = [];
+  (window.KIT_PROGS || []).forEach(p => { const r = p.L === L && ok(p); if (r) out.push(Object.assign({}, p, r.modifie ? {s: decoupe(r.Sortants)} : {})); });
+  ref.forEach(r => { const pr = out.filter(p => p.m === r.Matiere && p.g === r.Granulo); decoupe(r.Entrants).forEach(e => { if (!pr.some(p => cle(p.e) === cle(e))) out.push({L, m: r.Matiere, g: r.Granulo, e, s: pr.length ? [] : decoupe(r.Sortants), d: ""}); }); if (!pr.length && !r.Entrants) out.push({L, m: r.Matiere, g: r.Granulo, e: "", s: decoupe(r.Sortants), d: ""}); });
+  const n = g => parseFloat(g) || 0; return out.sort((a, b) => a.m.localeCompare(b.m, "fr") || n(a.g) - n(b.g));
+}
+const decoupe = t => String(t || "").split(/\s*;\s*/).filter(Boolean);
+/* ---------- écran ---------- */
+let tire = null;
+function carte(L, i, k, n){
+  return '<article class="c" draggable="true" data-id="'+esc(i.id)+'"><button class="ouvrir" data-a="modif" data-l="'+L+'" data-id="'+esc(i.id)+'"><b>'+esc(nom(i))+'</b>'+(i.sur || i.de ? '<div class="s">'+(i.sur ? "sur "+esc(i.sur) : "")+(i.sur && i.de ? " · " : "")+(i.de ? "prendre "+esc(i.de) : "")+'</div>' : "")+
+    ((i.s || []).length ? '<ul>'+i.s.map(([f, l]) => '<li><span>'+esc(f)+'</span><span>'+esc(l || "–")+'</span></li>').join("")+'</ul>' : "")+(i.note ? '<div class="n">'+esc(i.note)+'</div>' : "")+(i.det ? '<div class="p">'+esc(i.det)+'</div>' : "")+'</button>'+
+    '<div class="o"><button data-a="monter" data-l="'+L+'" data-id="'+esc(i.id)+'" aria-label="Monter"'+(k ? "" : " disabled")+'>↑</button><button data-a="descendre" data-l="'+L+'" data-id="'+esc(i.id)+'" aria-label="Descendre"'+(k < n-1 ? "" : " disabled")+'>↓</button></div></article>';
+}
+const excel = L => ((KD.planning() || {}).lignes || {})[L] || [];
+function afficher(){
+  const s = KD.statut(), app = $("#app");
+  if (!s.connecte) { app.innerHTML = '<div id="co"><img src="logo_cyclamen.png" alt="Cyclamen"><h1>Planning de production</h1><button class="btn" data-a="co">Se connecter avec Microsoft</button>'+(s.erreur ? '<div class="err">'+esc(s.erreur)+'</div>' : "")+'</div>'; return; }
+  const sx = document.querySelector("main") ? $("main").scrollLeft : 0, ouverts = [...document.querySelectorAll("details[open]")].map(d => d.dataset.l);
+  const etat = s.reconnecter ? ["k", "Se reconnecter"] : !s.enLigne ? ["k", "Sans réseau"+(s.attente ? " · "+s.attente+" à envoyer" : "")] : s.pb ? ["k", s.pb === "refus" ? "Accès refusé au site KitProduction" : "Problème d’envoi"] : s.attente ? ["k", "Envoi…"] : ["", "Enregistré, visible sur les tablettes"];
+  app.innerHTML = '<header><span class="lg"><img src="logo_cyclamen.png" alt="Cyclamen"></span><h1>Planning de production</h1><div class="d"><span class="etat '+etat[0]+'"><i></i>'+esc(etat[1])+'</span>'+(s.reconnecter ? '<button class="hb" data-a="co">Se reconnecter</button>' : "")+'<button class="hb" data-a="imprimer">Imprimer</button></div></header><main>'+LIGNES.map(L => {
+    const e = ligne(L), c = e.camp, dem = demarrees(L), tous = items(L), av = tous.filter(i => !dem.has(i.id) && !(c && c.planning === i.id)), faits = tous.filter(i => dem.has(i.id) && !(c && c.planning === i.id)), xl = excel(L);
+    const cours = L === "L0/1" ? (e.arret ? '<div class="cours stop"><small>À l’arrêt depuis '+esc(hf(e.arret.heure))+'</small><b>'+esc(e.arret.cause)+'</b></div>' : "") : c ? '<div class="cours'+(e.arret ? " stop" : "")+'"><small>'+(e.arret ? "À l’arrêt depuis "+esc(hf(e.arret.heure))+" · "+esc(e.arret.cause) : "En cours depuis "+esc(hf(c.heure)))+'</small><b>'+esc(c.matiere+(c.granulo ? " · "+c.granulo : ""))+'</b>'+(c.sur ? '<small>sur '+esc(c.sur)+'</small>' : "")+'</div>' : '<div class="cours vide">Pas de campagne en cours</div>';
+    return '<section class="col" data-l="'+L+'"><h2>'+L+'<small>'+(av.length ? av.length+" à venir" : "")+'</small></h2>'+cours+'<div class="liste" data-l="'+L+'">'+av.map((i, k) => carte(L, i, k, av.length)).join("")+'</div>'+
+      (!plan(L) && xl.length ? '<div class="xl">Les tablettes lisent encore le fichier Excel pour cette ligne ('+xl.length+' case'+(xl.length > 1 ? "s" : "")+').<button class="btn s" data-a="reprendre" data-l="'+L+'">Reprendre ici</button></div>' : "")+
+      '<button class="aj" data-a="ajout" data-l="'+L+'">+ Ajouter</button>'+(faits.length ? '<details data-l="'+L+'"'+(ouverts.includes(L) ? " open" : "")+'><summary>'+faits.length+' déjà faite'+(faits.length > 1 ? "s" : "")+'</summary>'+faits.map(i => '<div>'+esc(nom(i))+(i.sur ? " sur "+esc(i.sur) : "")+'</div>').join("")+'<div><button class="btn s" data-a="vider" data-l="'+L+'">Retirer de la liste</button></div></details>' : "")+'</section>'; }).join("")+'</main>';
+  $("main").scrollLeft = sx;
+  const lx = new Set(["Benne","Travée","Retour crible","Extérieur"]); LIGNES.forEach(L => items(L).forEach(i => [i.de, ...(i.s || []).map(x => x[1])].forEach(l => l && lx.add(l)))); $("#lieux").innerHTML = [...lx].map(l => '<option value="'+esc(l)+'">').join("");
+}
+/* ---------- fenêtre : chercher, puis compléter ---------- */
+let F = null;
+const ouvrir = h => { const d = $("#dlg"); d.innerHTML = h; if (!d.open) d.showModal(); }, fermer = () => { F = null; if ($("#dlg").open) $("#dlg").close(); };
+function vChercher(L, q){
+  const mots = sa(q).split(/\s+/).filter(Boolean), tous = catalogue(L), r = tous.map((x, k) => [x, k]).filter(([x]) => { const t = sa([x.m, x.g, x.e, x.c, x.s.join(" ")].join(" ")); return mots.every(m => (/^\d+$/.test(m) ? new RegExp("(^|[^\\d])"+m+"([^\\d]|$)").test(t) : t.includes(m))); });
+  return r.length ? r.map(([x, k]) => '<button data-a="choisir" data-l="'+L+'" data-k="'+k+'"><b>'+esc(nom(x))+'</b>'+(x.e ? ' sur '+esc(x.e) : "")+'<small>'+esc(x.s.join(" · ") || "sortants à préciser")+'</small></button>').join("") : '<div style="padding:10px;color:var(--gris)">Aucune campagne autorisée avec ces mots.</div>';
+}
+function dlgAjout(L){ if (L === "L0/1") return dlgFiche(L, {id: uid(), m: "Mélange travée", g: "", sur: "NF IBA", de: "Travée", s: SORT0.map(x => [x, ""]), note: ""}, true);
+  ouvrir('<div class="dh"><h3>'+L+' · Quelle campagne ?</h3><button data-a="fermer" aria-label="Fermer">✕</button></div><div class="dc"><input id="q" data-l="'+L+'" placeholder="ex. drops 6, laiton 15, 6-2" autocomplete="off"><div class="res" id="res">'+vChercher(L, "")+'</div></div><div class="df"><button class="btn s" data-a="nouvelle" data-l="'+L+'">Elle n’est pas dans la liste</button></div>'); $("#q").focus(); }
+function dlgNouvelle(L){ const q = ($("#q") || {}).value || ""; ouvrir('<div class="dh"><h3>'+L+' · Nouvelle campagne autorisée</h3><button data-a="fermer" aria-label="Fermer">✕</button></div><div class="dc"><label>Matière<input id="nm" value="'+esc(q)+'" placeholder="ex. Net alu"></label><label>Granulométrie<input id="ng" placeholder="ex. 15"></label><label>Entrant<input id="ne" placeholder="ex. Alu + ML Brut 15"></label><label>Sortants, séparés par un point-virgule<input id="ns" placeholder="ex. Alu + ML 15; Légers"></label><div>Elle sera proposée sur toutes les tablettes.</div><div class="err" id="nerr"></div></div><div class="df"><button class="btn" data-a="creer" data-l="'+L+'">Créer la campagne</button></div>'); $("#nm").focus(); }
+function dlgFiche(L, i, neuf){ F = {L, i: JSON.parse(JSON.stringify(i)), neuf}; dessinFiche(); }
+function dessinFiche(){ const {L, i, neuf} = F, L1 = L === "L0/1", ents = L1 ? [] : [...new Set(catalogue(L).filter(x => x.m === i.m && x.g === i.g && x.e).map(x => x.e))];
+  ouvrir('<div class="dh"><h3>'+L+' · '+esc(nom(i))+'</h3><button data-a="fermer" aria-label="Fermer">✕</button></div><div class="dc">'+
+  (L1 ? "" : '<div><label>Entrant<input id="fs" value="'+esc(i.sur || "")+'"></label>'+(ents.length > 1 ? '<div class="pz">'+ents.map(e => '<button data-a="ent" data-v="'+esc(e)+'" class="'+(cle(e) === cle(i.sur) ? "on" : "")+'">'+esc(e)+'</button>').join("")+'</div>' : "")+'</div>')+
+  '<label>Où le prendre<input id="fd" list="lieux" value="'+esc(i.de || "")+'" placeholder="ex. E7"></label>'+
+  '<div><div class="so lib"><span>Sortant</span><span>Où le déposer</span><span></span></div>'+(i.s || []).map(([f, l], k) => '<div class="so" style="margin-top:6px"><input class="sf" aria-label="Sortant" value="'+esc(f)+'"><input class="sl" aria-label="Où déposer" list="lieux" value="'+esc(l)+'" placeholder="ex. Benne puis I6 droit"><button data-a="moins" data-k="'+k+'" aria-label="Retirer ce sortant">✕</button></div>').join("")+'<button class="btn s" style="margin-top:10px" data-a="plus">+ Sortant</button></div>'+
+  '<label>Consigne pour l’équipe<textarea id="fn" rows="2" placeholder="'+(L1 ? "ex. MAX 5 t, 70 min de nettoyage" : "")+'">'+esc(i.note || "")+'</textarea></label>'+(i.det ? '<div style="color:var(--gris)">'+esc(i.det)+'</div>' : "")+
+  (L1 ? "" : '<label class="ck"><input type="checkbox" id="fr"'+(F.garder ? " checked" : "")+'>Toujours proposer ces sortants pour '+esc(nom(i))+'</label>')+'</div>'+
+  '<div class="df">'+(neuf ? "" : '<button class="btn r" style="margin-right:auto" data-a="suppr">Retirer du planning</button>')+'<button class="btn" data-a="enreg">'+(neuf ? "Ajouter au planning" : "Enregistrer")+'</button></div>'); }
+const lieuP = t => { t = t.trim(); return /^[a-z]\d{0,2}$/i.test(t) ? t.toUpperCase() : t; };
+function lireFiche(){ const i = F.i; if ($("#fs")) i.sur = $("#fs").value.trim(); i.de = lieuP($("#fd").value); i.note = $("#fn").value.trim(); const f = [...document.querySelectorAll(".sf")], l = [...document.querySelectorAll(".sl")]; i.s = f.map((x, k) => [x.value.trim(), lieuP(l[k].value)]); F.garder = !!($("#fr") || {}).checked; }
+/* ---------- reprise du fichier Excel ---------- */
+let cadre = null;
+async function lecteur(){      // la même lecture que les tablettes : on interroge l'appli dans un cadre caché
+  if (!cadre) { cadre = document.createElement("iframe"); cadre.hidden = true; cadre.src = "index.html?lecteur"; await new Promise(ok => { cadre.onload = ok; document.body.append(cadre); }); }
+  return cadre.contentWindow;
+}
+const A = {
+  co: () => { try { localStorage.setItem("kd_retour_planning", String(Date.now())); } catch(e) {} KD.connecter(); },
+  imprimer: () => print(), fermer, ajout: d => dlgAjout(d.l), nouvelle: d => dlgNouvelle(d.l),
+  choisir: d => { const x = catalogue(d.l)[+d.k]; dlgFiche(d.l, {id: uid(), m: x.m, g: x.g, sur: x.e || "", de: "", s: x.s.map(f => [f, f === "Légers" ? "Retour crible" : /^Travée$/.test(f) ? "Travée" : "Benne"]), note: "", det: x.d || ""}, true); },
+  creer: async d => { const v = q => $(q).value.trim(), r = {Ligne: d.l, Matiere: v("#nm"), Granulo: v("#ng"), Entrants: v("#ne"), Sortants: decoupe(v("#ns")).join("; ")}; if (!r.Matiere || !r.Sortants) return $("#nerr").textContent = "Indiquez au moins la matière et les sortants.";
+    if (KD.ref().some(x => x.Ligne === d.l && x.Granulo === r.Granulo && sa(x.Matiere) === sa(r.Matiere) && x.Actif !== "non")) return $("#nerr").textContent = "Cette campagne existe déjà dans la liste.";
+    try { await KD.majRef(r); dlgFiche(d.l, {id: uid(), m: r.Matiere, g: r.Granulo, sur: r.Entrants, de: "", s: decoupe(r.Sortants).map(f => [f, "Benne"]), note: ""}, true); } catch(e) { $("#nerr").textContent = "Pas enregistrée : "+(navigator.onLine ? e.message : "pas de réseau"); } },
+  modif: d => { const i = items(d.l).find(x => x.id === d.id); i && dlgFiche(d.l, i, false); },
+  ent: d => { lireFiche(); const p = catalogue(F.L).find(x => x.m === F.i.m && x.g === F.i.g && x.e === d.v); F.i.sur = d.v; if (p && p.s.length) { const av = Object.fromEntries(F.i.s); F.i.s = p.s.map(f => [f, av[f] || (f === "Légers" ? "Retour crible" : "Benne")]); F.i.det = p.d || ""; } dessinFiche(); },
+  plus: () => { lireFiche(); F.i.s.push(["", ""]); dessinFiche(); const l = document.querySelectorAll(".sf"); l[l.length-1].focus(); }, moins: d => { lireFiche(); F.i.s.splice(+d.k, 1); dessinFiche(); },
+  enreg: async () => { lireFiche(); const {L, i, garder} = F; i.s = i.s.filter(x => x[0]); const l = items(L).slice(), k = l.findIndex(x => x.id === i.id); k >= 0 ? l[k] = i : l.push(i); poser(L, l); fermer(); toast(k >= 0 ? "Planning modifié" : "Ajoutée au planning"); afficher();
+    if (garder) { const r = KD.ref().find(x => x.Ligne === L && x.Matiere === i.m && x.Granulo === (i.g || "")) || {}; try { await KD.majRef({Ligne: L, Matiere: i.m, Granulo: i.g || "", Entrants: r.Entrants || i.sur, Sortants: i.s.map(x => x[0]).join("; ")}); toast("Sortants habituels mis à jour"); } catch(e) { toast("Sortants habituels non enregistrés : réessayez avec du réseau"); } } },
+  suppr: () => { const {L, i} = F; poser(L, items(L).filter(x => x.id !== i.id)); fermer(); toast("Retirée du planning"); afficher(); },
+  vider: d => { const dem = demarrees(d.l), c = ligne(d.l).camp; poser(d.l, items(d.l).filter(i => !dem.has(i.id) || (c && c.planning === i.id))); afficher(); },
+  monter: d => bouger(d.l, d.id, -1), descendre: d => bouger(d.l, d.id, 1),
+  reprendre: async d => { const L = d.l, w = await lecteur(), l = w.kitLireExcel(L, KD.planning()), ok = l.filter(x => x.m), non = l.filter(x => !x.m);
+    const cp = ligne(L).camp, fait = (KD.etat("planning:"+L) || {}).texte, rg = l.findIndex(x => x.cle === fait), deja = x => (rg >= 0 && l.indexOf(x) <= rg) || (cp && cp.matiere === x.m && (cp.granulo || "") === x.g && cle(cp.sur) === cle(x.sur));
+    ouvrir('<div class="dh"><h3>'+L+' · Reprendre depuis Excel</h3><button data-a="fermer" aria-label="Fermer">✕</button></div><div class="dc"><div class="res">'+ok.map((x, k) => '<label class="ck" style="padding:8px 4px"><input type="checkbox" class="rx" data-k="'+k+'"'+(deja(x) ? "" : " checked")+'><span><b>'+esc(nom(x))+'</b>'+(x.sur ? " sur "+esc(x.sur) : "")+'<small style="color:var(--gris);display:block">'+esc(x.tab)+' · « '+esc(x.texte)+' »'+(deja(x) ? " · déjà commencée" : "")+'</small></span></label>').join("")+(non.length ? '<div style="padding:8px 4px"><b>À ajouter à la main</b>'+non.map(x => '<div>« '+esc(x.texte)+' »</div>').join("")+'</div>' : "")+'</div></div><div class="df"><button class="btn" data-a="repGo" data-l="'+L+'">Reprendre les campagnes cochées</button></div>');
+    A.repGo = () => { const l2 = [...document.querySelectorAll(".rx")].filter(c => c.checked).map(c => { const x = ok[+c.dataset.k]; return {id: uid(), m: x.m, g: x.g, sur: x.sur, de: x.de, s: x.s, note: x.note || "", det: x.det || ""}; }); poser(L, l2); fermer(); toast("L’appli suit maintenant cette page pour "+L); afficher(); }; }
+};
+function bouger(L, id, sens){ const dem = demarrees(L), c = ligne(L).camp, l = items(L).slice(), vis = l.filter(i => !dem.has(i.id) && !(c && c.planning === i.id)), k = vis.findIndex(x => x.id === id), v = vis[k+sens]; if (!v) return; const a = l.findIndex(x => x.id === id), b = l.findIndex(x => x.id === v.id); [l[a], l[b]] = [l[b], l[a]]; poser(L, l); afficher(); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b.dataset); });
+document.addEventListener("input", e => { if (e.target.id === "q") $("#res").innerHTML = vChercher(e.target.dataset.l, e.target.value); });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "q") { const b = $("#res button"); b && b.click(); } });
+$("#dlg").addEventListener("close", () => { F = null; afficher(); });
+/* glisser une fiche dans sa colonne */
+document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".c"); if (!c) return; tire = {id: c.dataset.id, L: c.closest(".liste").dataset.l}; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", c.dataset.id); setTimeout(() => c.classList.add("tire"), 0); });
+const cibleDe = e => { const col = e.target.closest && e.target.closest(".col"); if (!tire || !col || col.dataset.l !== tire.L) return null; const cs = [...col.querySelectorAll(".c")].filter(c => c.dataset.id !== tire.id), av = cs.find(c => { const r = c.getBoundingClientRect(); return e.clientY < r.top+r.height/2; }); return {av}; };
+document.addEventListener("dragover", e => { const c = cibleDe(e); document.querySelectorAll(".avant").forEach(x => x.classList.remove("avant")); if (!c) return; e.preventDefault(); if (c.av) c.av.classList.add("avant"); });
+document.addEventListener("drop", e => { const c = cibleDe(e); if (!c) return; e.preventDefault(); const L = tire.L, l = items(L).slice(), k = l.findIndex(x => x.id === tire.id); tire = null; if (k < 0) return afficher(); const [x] = l.splice(k, 1), z = c.av ? l.findIndex(y => y.id === c.av.dataset.id) : l.length; l.splice(z, 0, x); poser(L, l); afficher(); });
+document.addEventListener("dragend", () => { tire = null; afficher(); });
+KD.surChangement(() => { if (!tire && !$("#dlg").open) afficher(); });
+(async () => { try { await KD.init(); } catch(e) { console.warn(e); } afficher(); await KD.synchroniser(); if (KD.statut().connecte) { await KD.lirePlanning(true); if (!$("#dlg").open) afficher(); } })();
+</script></body></html>

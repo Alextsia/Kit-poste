@@ -294,6 +294,15 @@ nav button.on{box-shadow:none;font-weight:600}
 .pzBenne{width:100%;text-align:left;font:inherit;font-size:22px;font-weight:700;border:2.5px solid var(--bord);border-radius:14px;padding:12px 16px;background:#fff;color:var(--texte)}.pzBenne.vide{color:var(--gris);font-weight:600;font-size:19px}.prow.ko .pzBenne.vide{border-color:var(--arret);background:#fbeeec}
 button.sync{position:relative}button.sync::after{content:"";position:absolute;inset:-14px -12px}.heros button.sync{background:rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;margin-right:-4px}
 nav.navop{display:flex;justify-content:flex-end;background:transparent;box-shadow:none;border:0;position:static;padding:4px 14px 12px}nav.navop button{flex:none;display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--gris);background:transparent;padding:10px 14px;width:auto}nav.navop svg{width:20px;height:20px}
+.lrang.autre{cursor:default}.lnom .qui1{display:inline-block;margin-top:4px;background:#1d4f5c;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}.lnom .qui1.q3{background:#8a4a12}
+.zdern .lrang{padding-top:10px;padding-bottom:10px}.nonrecu{padding:0 14px 10px;color:#7a4316;font-size:15px}.dejav{background:#f6e2cf;border-radius:16px;padding:14px 16px}.dejav b{display:block;font-size:22px}.dejav small{font-size:16px;color:#7a4316}
+.chx{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chx button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border:2px solid transparent;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(17,29,33,.06);color:var(--gris)}.chx button b{font-size:18px;line-height:1.2}.chx button.on{background:var(--prod);color:#fff}
+.pll{display:flex;flex-direction:column;gap:10px}.pll>.lab{margin:8px 4px 0}
+.plc{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;border:2.5px solid transparent;border-radius:20px;background:#fff;padding:16px;box-shadow:0 2px 10px rgba(17,29,33,.06)}.plc.on{border-color:var(--prod);background:#eaf3f5}.plc.flou b{color:var(--gris)}
+.plr{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #b9c6c9;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;margin-top:2px}.plc.on .plr{background:var(--prod);border-color:var(--prod)}
+.plt{flex:1;min-width:0}.plt b{display:block;font-size:21px;line-height:1.25}.plt em{display:block;font-style:normal;font-size:17px;margin-top:2px}.plt small{display:block;font-size:15px;color:var(--gris);margin-top:6px;line-height:1.45}.plt small.n{color:#7a4316;font-weight:600}
+.plc .qui1{flex:none;background:#1d4f5c;color:#fff;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600}.plc .q3{background:#8a4a12}.plc .q0{background:#e4e8e9;color:var(--gris)}
+.plnote{background:#fbeedd;color:#7a4316;border-radius:14px;padding:10px 14px;font-weight:600;margin-bottom:8px;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -307,7 +316,7 @@ nav.navop{display:flex;justify-content:flex-end;background:transparent;box-shado
    KIT Cahier de poste — tablette chef d'équipe / tablette opérateurs
    ========================================================================= */
 const LIGNES = ["L0/1","L2","L3","L4","L5"], TOUTES = [...LIGNES, "ZZ"];
-const SORTIES = { L2:["Alu","Lourds","Drops","Légers","Crible"], L4:["Alu","Lourds","Drops","Minéraux","Légers"], L3:["Passant","Éjecté"], L5:["Passant","Éjecté"], ZZ:["FAM","0-3","70+","Cyclone L3","Cyclone L5","Cyclone Ext"] };
+const SORTIES = { L2:["Alu","Lourds","Drops","Légers","Crible"], L4:["Alu","Lourds","Drops","Minéraux","Légers"], L3:["Passant","Éjecté"], L5:["Passant","Éjecté"], "L0/1":["FAM","0-3","70+"], ZZ:["Cyclone L3","Cyclone L5","Cyclone Ext"] };
 const ENGINS = ["Petit fen","H80","Kubota","E80","Liebherr"];
 const POINTS = [["Soufflage / dépoussiérage","Cabine, radiateur, filtres, moteur"],["Niveaux","Huile, refroidissement, hydraulique, carburant"],["Fuites","Huile, carburant, hydraulique"],["Pneus / chenilles","État, tension, usure"],["Graissage","Selon le plan d'entretien"],["Nettoyage","Cabine, vitrages, accès"],["Sécurité","Ceinture, avertisseur, gyrophare, extincteur"],["Éclairage / signalisation","Phares, clignotants, feux"],["Commandes / freinage","Freins, direction, joystick"],["Accessoires","Godet, fourches, flexibles"],["État général","Chocs, fissures, protections"]];
 const CAUSES = ["Panne","Défaut machine","Bourrage","Attente engin","Attente matière","Nettoyage / décolmatage","Coupure électrique","Intervention maintenance","Autre"];
@@ -383,7 +392,7 @@ const donn = x => { try { return JSON.parse(x.f.Donnees || "{}") || {}; } catch(
    Sa tablette travaille tout de suite avec la nouvelle campagne ; l'état officiel de la ligne n'est changé que par le chef d'équipe. */
 const DEMANDE = "Changement de campagne";
 const demandes = L => { const lim = new Date(Date.now()-48*3600000).toISOString(); return KD.items().filter(x => x.f.Type === DEMANDE && !x.f.Supprime && !x.f.Resultat && (!L || x.f.Ligne === L) && (x.cree || "") > lim).sort((a, b) => (a.cree||"").localeCompare(b.cree||"")); };
-const campDe = d => ({matiere: d.f.Matiere, granulo: d.f.Granulo || "", passage: d.f.Passage || "", sur: d.f.Sur || "", alveole: d.f.Alveole || "", heure: d.f.Heure, date: d.f.DatePoste, poste: d.f.Poste, equipe: d.f.Equipe, nom: d.f.Campagne, cle: d.cle, cree: d.cree});
+const campDe = d => ({matiere: d.f.Matiere, granulo: d.f.Granulo || "", passage: d.f.Passage || "", sur: d.f.Sur || "", alveole: d.f.Alveole || "", heure: d.f.Heure, date: d.f.DatePoste, poste: d.f.Poste, equipe: d.f.Equipe, nom: d.f.Campagne, planning: donn(d).plan || "", cle: d.cle, cree: d.cree});
 const etatBrut = L => KD.etat("ligne:"+L) || {};
 function etatLigne(L){ let e = etatBrut(L); if (!estOp()) return e;
   const d = demandes(L).filter(x => x.f.Equipe === TAB.equipe).pop(); if (d) e = Object.assign({}, e, {camp: Object.assign(campDe(d), {dem: true})});
@@ -396,7 +405,8 @@ const instant = x => heureVersDate(x.f.Heure, x.f).getTime();
 const base = P => ({ DatePoste: P.date, Poste: P.poste, Equipe: TAB.equipe, CE: P.ce, Tablette: nomTablette() });
 const actifs = () => KD.items().filter(x => !x.f.Supprime);
 const duPoste = (P, tous) => (tous ? KD.items() : actifs()).filter(x => x.f.DatePoste === P.date && x.f.Poste === P.poste && x.f.Equipe === TAB.equipe);
-const parHeure = (a, b) => (b.cree || "").localeCompare(a.cree || "");
+const moment = x => { try { if (x.f.Heure && x.f.DatePoste) { const t = instant(x); if (!isNaN(t)) return t; } } catch(e) {} return new Date(x.cree || 0).getTime(); };
+const parHeure = (a, b) => moment(b) - moment(a) || (b.cree || "").localeCompare(a.cree || "");      // toutes les listes : du plus récent au plus ancien
 
 /* ---------- navigation ---------- */
 let R = {v: "accueil"}; const pile = [];
@@ -429,14 +439,20 @@ const chips = (cls, liste, sel, act, extra) => '<div class="chips '+cls+'">'+lis
 /* ---------- règles métier ---------- */
 function sortieLib(L, s, camp){ if (!camp || (L !== "L3" && L !== "L5") || (s !== "Passant" && s !== "Éjecté")) return s; const m = /^(Tir|Net)\s+(.*)$/i.exec(camp.matiere || ""); if (!m) return s;
   const tir = /^tir/i.test(m[1]); if ((tir && s === "Éjecté") || (!tir && s === "Passant")) return s+" · "+m[2]; return s+" · le reste"; }
+const cleNom = t => sansAccent(t).replace(/\*/g, "").split(/[\s–]+/).map(w => w.replace(/s$/, "")).filter(w => w && w !== "-").sort().join(" ");
+function programmes(L, mat, gra, sur){ if (!sur) return []; const l = (window.KIT_PROGS || []).filter(p => p.L === L && p.m === mat && p.g === (gra || "")), k = cleNom(sur), k2 = t => cleNom(t).replace(/\bl\d\b|\bbrut\b/g, "").replace(/\s+/g, " ").trim();
+  const e = l.filter(p => cleNom(p.e) === k); if (e.length) return e; const f = l.filter(p => k2(p.e) === k2(sur)); return new Set(f.map(p => p.e)).size === 1 ? f : []; }
 function sortantsRef(L, camp){
   if (camp && L !== "L0/1" && L !== "ZZ") { const r = KD.ref().find(x => x.Ligne === L && x.Matiere === camp.matiere && x.Granulo === (camp.granulo || ""));
+    if (!(r && r.modifie)) { const p = programmes(L, camp.matiere, camp.granulo, camp.sur); if (p.length) return [...new Set(p.flatMap(x => x.s))]; }      // le programme exact : cette campagne sur cet entrant
     const l = r && r.Sortants ? r.Sortants.split(/\s*;\s*/).filter(Boolean) : []; if (l.length) return l; }
   return [];
 }
+/* le planning d'abord ; le référentiel complète seulement si les noms se recoupent (sinon le même produit sortait sous deux noms) */
 function sortantsDe(L, camp){
-  const ref = sortantsRef(L, camp); let plan = camp && camp.psort; if (!plan && camp) { const c = planCampagne(L, camp); plan = c ? c.sortants.map(o => o.flux) : []; }
-  const l = [...new Set([...(plan || []), ...ref])]; return l.length ? l : SORTIES[L] || [];
+  if (camp && camp.ps2 && (camp.psort || []).length) return camp.psort;
+  const ref = sortantsRef(L, camp), c = camp || L === "L0/1" ? planCampagne(L, camp) : null, plan = c ? c.sortants.map(o => o.flux) : [];
+  const l = c && (c.app || c.autres) && plan.length ? [...new Set(plan)] : [...new Set([...plan, ...ref])]; return l.length && L !== "L0/1" ? l : [...new Set([...l, ...(SORTIES[L] || [])])];
 }
 function nomCamp(c){ if (!c) return ""; return c.matiere + (c.passage && c.passage !== "Sans objet" ? " "+c.passage : "") + (c.granulo ? " · "+c.granulo : "") + (c.sur ? " sur "+c.sur : ""); }
 function entrantsDe(L, mat, gra){ const r = KD.ref().find(x => x.Ligne === L && x.Matiere === mat && x.Granulo === (gra || "")); return r && r.Entrants ? r.Entrants.split(/\s*;\s*/).filter(Boolean) : []; }
@@ -461,9 +477,17 @@ function pesDouteuses(){
     if (act && act.f.Campagne !== x.f.Campagne && instant(act) >= f - 60000) out.push({x, act}); });
   return out;
 }
+/* même ligne, même produit, même poids, deux tablettes différentes, moins de 45 min d'écart */
+const memePesee = (a, b) => a.Ligne === b.Ligne && a.Flux === b.Flux && Math.round(+a.Poids) === Math.round(+b.Poids) && a.Tablette !== b.Tablette && !(a.Benne && b.Benne && a.Benne !== b.Benne);
+function doublons(){
+  const lim = new Date(Date.now()-48*3600000).toISOString(), l = actifs().filter(x => x.f.Type === "Pesée" && (x.cree||"") > lim).sort((a, b) => a.cree.localeCompare(b.cree)), out = [], vus = new Set();
+  l.forEach((b, i) => { if (donn(b).ndbl) return; for (let k = i-1; k >= 0 && new Date(b.cree) - new Date(l[k].cree) <= 45*60000; k--) if (!vus.has(l[k].cle) && memePesee(l[k].f, b.f)) { vus.add(b.cle); vus.add(l[k].cle); out.push({a: l[k], b}); return; } });
+  return out.filter(o => o.a.f.Equipe === TAB.equipe || o.b.f.Equipe === TAB.equipe);
+}
 function aValider(P){
   const out = [], vues = new Set();
   demandes().forEach(d => { if (!vues.has(d.f.Ligne)) { vues.add(d.f.Ligne); out.push({t: "dem", l: d.f.Ligne, d}); } });      // une à la fois par ligne, dans l'ordre
+  doublons().forEach(o => out.push({t: "dbl", l: o.b.f.Ligne, a: o.a, b: o.b}));
   pesDouteuses().forEach(o => out.push({t: "doute", l: o.x.f.Ligne, x: o.x, act: o.act}));
   LIGNES.forEach(L => { const c = etatLigne(L).camp; if (c && L !== "L0/1" && !vues.has(L) && (P.vu || {})[L] !== (c.cle || c.nom)) out.push({t: "her", l: L, c}); else if (c && L !== "L0/1" && !vues.has(L) && !c.ou) out.push({t: "ou", l: L, c}); });
   return out;
@@ -493,6 +517,8 @@ function ranger(){
   } finally { enRangement = false; }
 }
 /* le chef d'équipe valide (ou corrige) un changement signalé : la demande devient la campagne, à l'heure donnée par l'opérateur */
+/* les sortants de la campagne sont fixés à son démarrage : une retouche du planning ne les change plus en cours de route */
+function figer(L, c){ c.psort = sortantsDe(L, c); c.ps2 = 1; return c; }
 function validerDemande(cle, corr){
   const P = posteActif(), x = KD.item(cle), f = Object.assign({}, x.f, corr || {}), L = f.Ligne, e = etatLigne(L), anc = e.camp, j = {DatePoste: f.DatePoste, Poste: f.Poste, Equipe: f.Equipe};
   const fin = (c, h, jj) => KD.ajouter("Fin de campagne", Object.assign(base(P), jj, {Ligne: L, Heure: h, Campagne: c.nom || nomCamp(c), Matiere: c.matiere, Granulo: c.granulo}));
@@ -500,6 +526,7 @@ function validerDemande(cle, corr){
   const c = campDe(KD.item(cle));
   if (anc && heureVersDate(anc.heure, anc) > heureVersDate(f.Heure, f)) return fin(c, anc.heure, {DatePoste: anc.date || f.DatePoste, Poste: anc.poste || f.Poste});     // une autre campagne a déjà pris la suite
   if (anc) fin(anc, f.Heure, j);
+  figer(L, c); if (c.planning && !planApp(L)) KD.poserEtat("planning:"+L, {texte: c.planning});
   KD.poserEtat("ligne:"+L, Object.assign({}, e, {camp: c}, anc ? {clos: {nom: anc.nom || nomCamp(anc), heure: f.Heure, date: f.DatePoste}} : {})); marquerVue(L, c);
 }
 function manques(P){
@@ -511,19 +538,30 @@ function manques(P){
     const sans = s.some(x => (x.f.Type === "Pas de pesée" || x.f.Type === "Pesée à venir") && x.f.Ligne === L);
     if (!ent && !sans) out.push({q: L, d: "Aucun entrant pesé ce poste", ligne: L});
   });
-  const v = aValider(P).filter(x => x.t !== "doute" && x.t !== "ou").length; if (v) out.push({q: "Campagnes", d: v+" à valider", valider: true});
+  const v = aValider(P).filter(x => x.t !== "doute" && x.t !== "ou" && x.t !== "dbl").length; if (v) out.push({q: "Campagnes", d: v+" à valider", valider: true});
   ENGINS.forEach(E => { if (!s.some(x => (x.f.Type === "Contrôle engin" || x.f.Type === "Engin non utilisé") && x.f.Engin === E)) out.push({q: E, d: "Contrôle d'engin non fait", engin: E}); });
   return out;
 }
 
 /* ---------- contenants : alvéole (gardée d'une pesée à l'autre) ou benne (demandée à chaque fois) ---------- */
 const AVEC_CONTENANT = L => true, CONTENANT_OBLIGATOIRE = L => true;
-const alvTxt = a => /^trav/i.test(a) ? "Travée" : "Alvéole "+a;
+const horsAlv = a => /^(trav|retour|ext)/i.test(a), alvTxt = a => /^trav/i.test(a) ? "Travée" : horsAlv(a) ? a : "Alvéole "+a;
 /* Où prendre l'entrant, où déposer les sortants : renseigné par le chef d'équipe (camp.ou), sinon dernier endroit utilisé, sinon planning */
-const fluxDe = (L, camp) => [...(L === "ZZ" ? [] : ["Entrant"]), ...(L === "L0/1" ? [] : sortantsDe(L, camp))];
+const fluxDe = (L, camp) => [...(L === "ZZ" ? [] : ["Entrant"]), ...sortantsDe(L, camp)];
 const ouDe = (L, camp) => camp ? {ou: camp.ou, t: camp.ouT || ""} : {ou: etatLigne(L).ou, t: etatLigne(L).ouT || ""};
-function itemPlanning(L, camp){ const pl = KD.planning(), l = pl && pl.lignes && pl.lignes[L]; if (!l || !camp) return null;
-  return l.find(x => x.texte === camp.planning) || l.find(x => { const r = reconnaitre(L, x.texte); return r.campagne && r.campagne.Matiere === camp.matiere && (r.campagne.Granulo || "") === (camp.granulo || ""); }) || null; }
+/* Le planning : celui de la page « Planning » (responsable de production) dès qu'il existe pour la ligne, sinon les tableaux du fichier Excel */
+const planApp = L => { const p = KD.etat("plan:"+L); return p && Array.isArray(p.items) ? p.items : null; };
+let memoPl = {};
+function itemsPlan(L){
+  const a = planApp(L); if (a) return a.map(i => ({cle: i.id, app: i, sur: i.sur || "", camp: {Matiere: i.m, Granulo: i.g || ""}, texte: nomCamp({matiere: i.m, granulo: i.g, sur: i.sur})}));
+  const pl = KD.planning(), l = pl && pl.lignes && pl.lignes[L]; if (!l) return []; const src = KD.ref();
+  if (!memoPl[L] || memoPl[L].l !== l || memoPl[L].src !== src) memoPl[L] = {l, src, v: l.map(x => { const r = reconnaitre(L, x.texte), c = lireCase(x.bloc || x.detail), g = r.campagne, ents = g ? entrantsDe(L, g.Matiere, g.Granulo) : [], brut = (c.entrant && c.entrant.nom) || (r.sur && !RE_LIEU.test(r.sur) ? r.sur : "");
+    const sur = brut ? ents.find(e => cleNom(e) === cleNom(brut)) || brut : ents.length === 1 ? ents[0] : ""; return Object.assign({}, x, {cle: x.cle || x.texte, camp: g, sur}); })};
+  return memoPl[L].v;
+}
+const faites = L => new Set(actifs().filter(x => x.f.Ligne === L && (x.f.Type === "Campagne" || (x.f.Type === DEMANDE && !x.f.Resultat))).map(x => donn(x).plan).filter(Boolean));
+function itemPlanning(L, camp){ const l = itemsPlan(L); if (L === "L0/1") return l[0] || null; if (!camp) return null;
+  return l.find(x => x.cle === camp.planning) || l.find(x => x.camp && x.camp.Matiere === camp.matiere && (x.camp.Granulo || "") === (camp.granulo || "") && (!camp.sur || !x.sur || cleNom(x.sur) === cleNom(camp.sur))) || null; }
 const jolieu = t => { t = t.replace(/^(en|vers|sur)\s+/i, "").replace(/\b(alv[ée]oles?|alv)\b\.?\s*/gi, "").replace(/\s+/g, " ").trim(); return t.charAt(0).toUpperCase()+t.slice(1).replace(/\b([a-z])(\d)/g, (m, a, b) => a.toUpperCase()+b); };
 const joliNom = t => { t = t.replace(/\s+/g, " ").trim(); return t.charAt(0).toUpperCase()+t.slice(1).replace(/\b(hp|sc|iba|nf|ml)\b/gi, m => m.toUpperCase()); };
 const RE_LIEU = /^(?:alv\S*\s+)?[a-z]\d{0,2}(?:\s+droite?|\s+gauche)?$/i;
@@ -532,7 +570,8 @@ function lireCase(texte){
   const t0 = l[0] || "", m0 = /\bsur\s+(.+)$/i.exec(t0); if (m0) r.entrant = RE_LIEU.test(m0[1]) ? {nom: "", lieu: jolieu(m0[1])} : {nom: joliNom(m0[1]), lieu: ""};
   for (const x of l.slice(1)) {
     let m;
-    if (/^(programme|max\b|l[ée]ger|\d+\s*min|[\d\s.]+$)/i.test(x) || /^[a-z]\d{0,2}\s*\/\s*[a-z]\d{0,2}$/i.test(x)) { cible = null; continue; }
+    if ((m = /^l[ée]gers?\b(?:\s+\d+)?\s*(.*)$/i.exec(x)) || (m = /^[a-z]\d{0,2}\s*:\s*l[ée]gers?\b(?:\s+\d+)?\s*(.*)$/i.exec(x))) { const q = m[1].trim(); cible = {nom: "Légers", lieu: /retour/i.test(q) ? "Retour crible" : RE_LIEU.test(q.replace(/^(en|puis|vers)\s+/i, "")) || /^(en|puis|vers)\b/i.test(q) ? jolieu(q) : ""}; r.sortants.push(cible); continue; }
+    if (/^(programme|max\b|\d+\s*min|[\d\s.]+$)/i.test(x) || /^[a-z]\d{0,2}\s*\/\s*[a-z]\d{0,2}$/i.test(x)) { cible = null; continue; }
     if ((m = /^entrants?\s*:\s*(.+)$/i.exec(x))) { r.entrant = {nom: joliNom(m[1]), lieu: r.entrant && !r.entrant.nom ? r.entrant.lieu : ""}; cible = r.entrant; continue; }
     if (/^(en|puis|vers|sur|benne|bb)\b/i.test(x)) { if (cible) cible.lieu = jolieu([cible.lieu, x].filter(Boolean).join(" ")); continue; }
     if (/\S\s+sur\s+/i.test(x) && !/:/.test(x)) break;                                    // la campagne suivante commence dans la même case
@@ -550,41 +589,46 @@ function ressemble(a, b){ const x = motsNom(a), y = motsNom(b), code = w => /^r-
   return 1 + x.filter(w => y.includes(w)).length - x.filter(w => !y.includes(w)).length*.3 - y.filter(w => !x.includes(w)).length*.3; }
 /* sortants d'une campagne prévue au planning : le nom du référentiel quand il existe, sinon celui du planning */
 function planCampagne(L, camp){
-  const it = itemPlanning(L, camp); if (!it) return null; const c = lireCase(it.bloc || it.detail), pris = new Set(), ref = sortantsRef(L, camp);
-  c.sortants.forEach(o => { const b = ref.filter(f => !pris.has(f)).map(f => [f, ressemble(o.nom, f)]).filter(z => z[1] > .4).sort((a, d) => d[1] - a[1])[0]; o.flux = b ? b[0] : o.nom; pris.add(o.flux); });
-  return c;
+  const it = itemPlanning(L, camp); if (!it) return null;
+  if (it.app) return {app: true, note: it.app.note || "", det: it.app.det || "", entrant: {nom: it.app.sur || "", lieu: it.app.de || ""}, sortants: (it.app.s || []).filter(x => x[0]).map(([f, l]) => ({nom: f, flux: f, lieu: l || ""}))};
+  if (L === "L0/1") { const so = []; String(it.bloc || it.detail).split("\n").forEach(x => { const f = /\bFAM\b/i.test(x) ? "FAM" : /(^|\s)(0\s*[-\/]?\s*3)\b/.test(x) && !/min|max/i.test(x) ? "0-3" : /70/.test(x) && !/min|max/i.test(x) ? "70+" : "", m = /\b(?:puis|en)\s+((?:alv\S*\s+)?[a-z]\d{0,2}|ext\S*)\s*$/i.exec(x.trim()); if (f) so.push({nom: f, flux: f, lieu: m ? (/^ext/i.test(m[1]) ? "Extérieur" : jolieu(m[1])) : /\b(bb|benne)\b/i.test(x) ? "Benne" : ""}); }); return {entrant: null, sortants: so}; }
+  const c = lireCase(it.bloc || it.detail), pris = new Set(), pg = progDe(L, it.texte), ref = pg ? pg.s : sortantsRef(L, camp), seuls = [];
+  c.sortants.forEach(o => { const b = ref.filter(f => !pris.has(f)).map(f => [f, ressemble(o.nom, f)]).filter(z => z[1] > .4).sort((a, d) => d[1] - a[1])[0]; if (b) { o.flux = b[0]; pris.add(o.flux); } else { o.flux = o.nom; seuls.push(o); } });
+  const reste = ref.filter(f => !pris.has(f)); if (seuls.length === 1 && reste.length === 1) seuls.pop().flux = reste[0];      // il ne reste qu'un produit de chaque côté : c'est le même
+  c.autres = seuls.length > 0; if (pg) { ref.filter(f => !pris.has(f)).forEach(f => c.sortants.push({nom: f, flux: f, lieu: ""})); c.autres = true; } return c;
 }
-function ouPlanning(L, camp){ const c = camp && planCampagne(L, camp), out = {}; if (!c) return out; if (c.entrant && c.entrant.lieu) out.Entrant = c.entrant.lieu; c.sortants.forEach(o => { if (o.lieu && !out[o.flux]) out[o.flux] = o.lieu; }); return out; }
+function ouPlanning(L, camp){ const c = (camp || L === "L0/1") && planCampagne(L, camp), out = {}; if (!c) return out; if (c.entrant && c.entrant.lieu) out.Entrant = c.entrant.lieu; c.sortants.forEach(o => { if (o.lieu && !out[o.flux]) out[o.flux] = o.lieu; }); return out; }
 /* « D2 puis travée » → alvéole D2 ; « Benne puis L1 » → benne */
-function lireLieu(t){ const x = String(t||"").split(/\bpuis\b/i)[0].trim(); if (/\b(benne|bb|bm)\b/i.test(x)) return {type: "benne"}; if (/^trav/i.test(x)) return {type: "alv", code: "Travée"};
+function lireLieu(t){ const x = String(t||"").split(/\bpuis\b/i)[0].trim(); if (/\b(benne|bb|bm)\b/i.test(x)) return {type: "benne"}; if (/^trav/i.test(x)) return {type: "alv", code: "Travée"}; if (/^retour/i.test(x)) return {type: "alv", code: "Retour crible"}; if (/^ext/i.test(x)) return {type: "alv", code: "Extérieur"};
   const m = /^(?:en\s+|alv\S*\s+)?([a-z]\d{0,2}(?:\s+droite?|\s+gauche)?)$/i.exec(x); return m ? {type: "alv", code: m[1].toUpperCase()} : null; }
 const lieuMem = m => m.type === "alv" ? m.code : "Benne";
-function lieu(L, flux, camp){ const o = ouDe(L, camp), t = (o.ou || {})[flux], m = L === "L0/1" ? null : memContenants(L)[flux]; if (t && !(m && (m.t || "") > o.t)) return t; if (m) return lieuMem(m); return ouPlanning(L, camp)[flux] || (L === "L0/1" ? "Travée" : ""); }
+function lieu(L, flux, camp){ const o = ouDe(L, camp), t = (o.ou || {})[flux], m = L === "L0/1" && flux === "Entrant" ? null : memContenants(L)[flux]; if (t && !(m && (m.t || "") > o.t)) return t; if (m) return lieuMem(m); return ouPlanning(L, camp)[flux] || (L === "L0/1" && flux === "Entrant" ? "Travée" : ""); }
 function memContenants(L){ const e = etatLigne(L); return (e.camp ? (KD.lire("kd_cont", {})[e.camp.cle] || e.camp.cont) : e.cont) || {}; }
-function alveolesPlanning(L){
-  if (L === "L0/1") { const m = lireLieu((ouDe(L, null).ou || {}).Entrant); return m && m.code && m.code !== "Travée" ? ["Travée", m.code] : ["Travée"]; }
-  const e = etatLigne(L), pl = KD.planning(); if (!pl || !pl.lignes || !pl.lignes[L]) return [];
-  const items = pl.lignes[L], txtCamp = e.camp && e.camp.planning;
-  const it = (txtCamp && items.find(x => x.texte === txtCamp)) || (e.camp ? null : items[0]);
-  const t = it ? (it.bloc || it.detail || "") : "", out = [];
-  const pousse = x => { x = x.toUpperCase(); if (!out.includes(x)) out.push(x); };
+function alveolesPlanning(L, sortant){
+  if (L === "L0/1" && !sortant) { const m = lireLieu((ouDe(L, null).ou || {}).Entrant); return m && m.code && m.code !== "Travée" ? ["Travée", m.code] : ["Travée"]; }
+  const e = etatLigne(L), out = [], pousse = x => { if (!horsAlv(x)) x = x.toUpperCase(); if (!out.includes(x)) out.push(x); };
+  const it = itemPlanning(L, e.camp), t = !it ? "" : it.app ? [it.app.de, ...(it.app.s || []).map(x => x[1])].filter(Boolean).map(x => "en "+x).join("\n") : it.bloc || it.detail || "";
+  Object.values(ouPlanning(L, e.camp)).forEach(x => { const m = lireLieu(x); if (m && m.code) pousse(m.code); });
   let m; const r1 = /\b(?:alv(?:[ée]oles?)?|en|puis|sur|vers)\s+([A-Za-z]\d{0,2})\b/gi; while ((m = r1.exec(t))) pousse(m[1]);
   const r2 = /(?:^|\n|\/)\s*([A-Za-z]\d{1,2})\s*(?=[:\/]|$|\n)/g; while ((m = r2.exec(t))) pousse(m[1]);
-  const c = e.camp, o = ouDe(L, c).ou || {}; Object.keys(o).forEach(f => { const m = lireLieu(o[f]); if (m && m.code) pousse(m.code); });
+  const c = e.camp, o = ouDe(L, c).ou || {}; Object.keys(o).forEach(f => { const m = lireLieu(o[f]); if (m && m.code && !(L === "L0/1" && f === "Entrant")) pousse(m.code); });
   return out;
 }
-function contenantInitial(L, flux){ const camp = etatLigne(L).camp, m0 = L === "L0/1" ? null : memContenants(L)[flux], t = lieu(L, flux, camp), m = m0 && lieuMem(m0) === t ? m0 : lireLieu(t) || (t ? null : m0); if (!m) return {ct: "", alv: "", benne: ""}; return m.type === "alv" ? {ct: "alv", alv: m.code, benne: ""} : {ct: "benne", alv: "", benne: ""}; }
-const contTxt = f => f.Alveole && f.Type === "Pesée" ? alvTxt(f.Alveole).replace(/^A/, "a").replace(/^T/, "t") : f.Benne ? "benne " + f.Benne + (f.Type === "Pesée" ? (f.Flux === "Entrant" ? " déchargée" : " chargée") : "") : "";
+function contenantInitial(L, flux){ const camp = etatLigne(L).camp, m0 = L === "L0/1" && flux === "Entrant" ? null : memContenants(L)[flux], t = lieu(L, flux, camp), m = m0 && lieuMem(m0) === t ? m0 : lireLieu(t) || (t ? null : m0); if (!m) return {ct: "", alv: "", benne: ""}; return m.type === "alv" ? {ct: "alv", alv: m.code, benne: ""} : {ct: "benne", alv: "", benne: ""}; }
+const contTxt = f => f.Alveole && f.Type === "Pesée" ? alvTxt(f.Alveole).replace(/^[ATRE]/, m => m.toLowerCase()) : f.Benne ? "benne " + f.Benne + (f.Type === "Pesée" ? (f.Flux === "Entrant" ? " déchargée" : " chargée") : "") : "";
 
 /* ---------- planning ---------- */
 const sansAccent = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\bligne\s*(\d)/g, "l$1").replace(/\s+/g, " ").trim();
+/* la prochaine campagne prévue : première pas encore faite */
 function proposition(L){
-  const pl = KD.planning(); if (!pl || !pl.lignes || !pl.lignes[L] || !pl.lignes[L].length) return null;
-  const items = pl.lignes[L], fait = (KD.etat("planning:"+L) || {}).texte;
-  let i = 0; if (fait) { const k = items.findIndex(x => x.texte === fait); if (k >= 0) i = k + 1; }
-  return items[i] ? Object.assign({}, items[i], {reste: items.length - i - 1}) : null;
+  const l = itemsPlan(L); if (!l.length) return null; const cours = (etatLigne(L).camp || {}).planning;
+  if (planApp(L)) { const f = faites(L), r = l.filter(x => !f.has(x.cle) && x.cle !== cours); return r[0] ? Object.assign({}, r[0], {reste: r.length - 1}) : null; }
+  const fait = (KD.etat("planning:"+L) || {}).texte; let i = 0; if (fait) { const k = l.findIndex(x => x.cle === fait); if (k >= 0) i = k + 1; }
+  return l[i] ? Object.assign({}, l[i], {reste: l.length - i - 1}) : null;
 }
+const progDe = (L, texte) => { const m = /^\s*((?:L5-)?\d+(?:-\d+)?[A-Za-z]?)\s+-\s/.exec(texte || ""); return m && (window.KIT_PROGS || []).find(p => p.L === L && p.c && p.c.toUpperCase() === m[1].toUpperCase()); };
 function reconnaitre(L, texte){
+  { const p = progDe(L, texte), r = p && KD.ref().find(x => x.Ligne === L && x.Matiere === p.m && x.Granulo === p.g && x.Actif !== "non"); if (r) return {sur: p.e, campagne: r}; }      // le numéro de programme dit exactement quelle campagne c'est
   let t = texte.replace(/^[\w-]+\s+-\s+/, "");                  // « 6-0B - Noirs 6-15 sur … » → « Noirs 6-15 sur … »
   const m = /\s+sur\s+(.+)$/i.exec(t), sur = m ? m[1].trim() : ""; if (m) t = t.slice(0, m.index);
   const n = sansAccent(t), ref = KD.ref().filter(r => r.Ligne === L && r.Actif !== "non");
@@ -734,12 +778,13 @@ function vOu(P){
     (L === "L0/1" ? "" : "</section>")+'</main><footer><div class="info"></div><button class="btn sec" data-a="fermer">Plus tard</button><button class="btn" data-a="ouGo" data-l="'+L+'">Enregistrer</button></footer></div>';
 }
 /* ce que voit l'opérateur : matière + endroit, pour l'entrant et chaque sortant */
+const notePlan = (L, camp) => { const c = camp || L === "L0/1" ? planCampagne(L, camp) : null; return c && c.note ? '<div class="plnote">'+esc(c.note)+'</div>' : ""; };
 function blocOu(L, camp){
   const l = fluxDe(L, camp).map(f => [f, f === "Entrant" ? (camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant" : sortieLib(L, f, camp), lieu(L, f, camp)]);
   const rang = ([f, n, t]) => '<div class="our"><span>'+esc(n)+'</span><b class="'+(t ? "" : "vide")+'">'+esc(t || (camp ? "à demander" : ""))+'</b></div>';
   const l2 = camp ? l : l.filter(x => x[2]); if (!l2.length) return ""; const e = l2.filter(x => x[0] === "Entrant"), so = l2.filter(x => x[0] !== "Entrant");
   const pl = camp && !camp.ou && l2.some(x => x[2]) && Object.keys(ouPlanning(L, camp)).length;
-  return '<div class="ou">'+(pl ? '<small class="oupl">Selon le planning, pas encore confirmé</small>' : "")+(e.length ? '<div class="oup"><i>Prendre</i><div>'+e.map(rang).join("")+'</div></div>' : "")+(so.length ? '<div class="oud"><i>Déposer</i><div>'+so.map(rang).join("")+'</div></div>' : "")+'</div>';
+  return '<div class="ou">'+notePlan(L, camp)+(pl ? '<small class="oupl">Selon le planning, pas encore confirmé</small>' : "")+(e.length ? '<div class="oup"><i>Prendre</i><div>'+e.map(rang).join("")+'</div></div>' : "")+(so.length ? '<div class="oud"><i>Déposer</i><div>'+so.map(rang).join("")+'</div></div>' : "")+'</div>';
 }
 
 /* ---------- à valider ---------- */
@@ -749,6 +794,8 @@ function vValider(P){
   return '<div class="page" data-s="production">'+tete("À valider", l.length ? l.length+" point"+(l.length > 1 ? "s" : "") : "")+'<main>'+(l.length ? l.map(o => {
     if (o.t === "dem") { const f = o.d.f, c = etatLigne(o.l).camp, k = 'data-c="'+o.d.cle+'"';
       return carte(o.l, "Changement signalé à "+f.Heure+(f.Equipe !== TAB.equipe || f.DatePoste !== P.date ? " · équipe "+f.Equipe+", "+fr(f.DatePoste) : ""), (c ? '<s>'+esc(nomCamp(c))+'</s><br>' : "")+'→ '+esc(f.Campagne), "", btn("demOk","Valider",k)+btn("demCorr","Corriger",k,1)+(c ? btn("demNon","Pas de changement",k,1) : "")); }
+    if (o.t === "dbl") { const l1 = x => esc(x.f.Heure)+" · "+esc(/op/.test(x.f.Tablette) ? "opérateurs" : "chef d’équipe")+(x.f.Equipe !== TAB.equipe ? " (éq. "+esc(x.f.Equipe)+")" : "")+(contTxt(x.f) ? " · "+esc(contTxt(x.f)) : "");
+      return carte(o.l, "Saisie deux fois ?", esc(o.b.f.Flux)+" · "+kg(+o.b.f.Poids||0), l1(o.a)+"<br>"+l1(o.b), btn("dblSup","C’est la même",'data-c="'+o.b.cle+'"')+btn("dblOk","Deux pesées",'data-c="'+o.b.cle+'"',1)); }
     if (o.t === "doute") { const f = o.x.f, k = 'data-c="'+o.x.cle+'" data-k="'+o.act.cle+'"';
       return carte(o.l, "Pesée de "+f.Heure+" · "+kg(+f.Poids||0)+" · "+(f.Flux || ""), "Notée sur "+esc(f.Campagne), "Cette campagne était déjà terminée.", btn("douteChg","Mettre sur "+esc(o.act.f.Campagne),k)+btn("douteOk","C’est bien ça",k,1)); }
     if (o.t === "ou") return carte(o.l, esc(nomCamp(o.c)), "Où prendre, où déposer ?", "Les opérateurs le verront sur leur tablette.", btn("ouvrirOu","Renseigner",'data-l="'+o.l+'"'));
@@ -760,14 +807,15 @@ function vValider(P){
 function vLigne(P){
   const L = R.l, e = etatLigne(L), sans = SANS_CAMPAGNE[L];
   let ps = sans ? peseesLigne(P, L) : e.camp ? peseesCamp(L, nomCamp(e.camp), e.camp.cle, debutC(e.camp.cree, e.camp.heure, e.camp)) : [];
-  ps.sort((a, b) => (a.cree || "").localeCompare(b.cree || ""));
+  ps.sort(parHeure);
+  const entree = ps.filter(x => x.f.Flux === "Entrant").reduce((a, x) => a + (+x.f.Poids||0), 0);
   const sorties = ps.filter(x => x.f.Flux !== "Entrant").reduce((a, x) => a + (+x.f.Poids||0), 0);
   const titre = L + " · " + (sans || nomCamp(Object.assign({}, e.camp, {sur: ""})));
   const tuile = (a, ic, t, sous, dis) => '<button class="tuile" data-a="'+a+'" data-l="'+L+'"'+(dis?" disabled":"")+'><div class="ico">'+svg(ic)+'</div><b>'+deux(t.split(" ")[0], t.split(" ").slice(1).join(" "))+'</b><div class="trait"></div><small>'+sous+'</small></button>';
-  const cpg = !sans ? actifs().filter(x => x.f.Ligne === L && x.f.DatePoste === P.date && (x.f.Type === "Campagne" || x.f.Type === "Fin de campagne")).sort((a, b) => (a.cree||"").localeCompare(b.cree||"")) : [];
-  return '<div class="page" data-s="prod">'+tete(titre, sans ? "Poste en cours" : (e.camp && e.camp.sur ? "sur "+esc(e.camp.sur)+" · " : "")+depuisTxt(e.camp, P), '<div style="font-size:30px;font-weight:700">'+tonnes(sorties)+' t</div><div class="sous">sorties</div>')+
+  const cpg = !sans ? actifs().filter(x => x.f.Ligne === L && x.f.DatePoste === P.date && (x.f.Type === "Campagne" || x.f.Type === "Fin de campagne")).sort(parHeure) : [];
+  return '<div class="page" data-s="prod">'+tete(titre, sans ? "Poste en cours" : (e.camp && e.camp.sur ? "sur "+esc(e.camp.sur)+" · " : "")+depuisTxt(e.camp, P), L === "L0/1" ? '<div style="font-size:30px;font-weight:700">'+tonnes(entree)+' t</div><div class="sous">entrant</div>'+(sorties ? '<div class="sous">sorties '+tonnes(sorties)+' t</div>' : "") : '<div style="font-size:30px;font-weight:700">'+tonnes(sorties)+' t</div><div class="sous">sorties</div>')+
   (e.arret ? '<section class="arretband"><div class="rond" style="background:rgba(255,255,255,.18);border:0">'+svg("stop")+'</div><div><b>Ligne à l’arrêt · '+duree(depuisMin(Object.assign({date: P.date}, e.arret)))+'</b><small>depuis '+esc(e.arret.heure)+' · '+esc(e.arret.cause)+'</small></div><button class="blanc" style="margin-left:auto" data-a="redemarrer" data-l="'+L+'">Ligne redémarrée</button></section>' : "")+
-  '<main><div class="grille g3">'+tuile("peser","pesee","Ajouter une pesée", L === "ZZ" ? "FAM · 0-3 · cyclones" : "entrant · sortants")+tuile("arreter","arret","Déclarer un arrêt", e.arret ? "arrêt en cours" : "la ligne s'arrête", !!e.arret)+tuile("evenement","eclair","Signaler un événement","sans arrêt")+'</div>'+
+  '<main><div class="grille g3">'+tuile("peser","pesee","Ajouter une pesée", L === "ZZ" ? "cyclones" : L === "L0/1" ? "entrant · FAM · 0-3 · 70+" : "entrant · sortants")+tuile("arreter","arret","Déclarer un arrêt", e.arret ? "arrêt en cours" : "la ligne s'arrête", !!e.arret)+tuile("evenement","eclair","Signaler un événement","sans arrêt")+'</div>'+
   '<section class="carte ouc"><div style="display:flex;align-items:center;padding:12px 16px 2px"><div class="lab">Où prendre, où déposer</div><button class="petit" style="margin-left:auto" data-a="ouvrirOu" data-l="'+L+'">Modifier</button></div>'+(blocOu(L, e.camp) || '<div class="rien">Rien d’indiqué</div>')+'</section>'+
   '<section class="carte"><div style="display:flex;padding:14px 20px 4px"><div class="lab">Pesées '+(sans ? "du poste" : "de la campagne")+'</div><div style="margin-left:auto;font-size:14.5px;color:var(--gris)">toutes tablettes</div></div><div class="liste">'+
   (ps.length ? ps.map(x => rangPesee(x, e.camp)).join("") : '<div class="rang"><div class="t"><small>Aucune pesée pour l’instant.</small></div></div>')+'</div></section>'+
@@ -785,13 +833,13 @@ const statutCamp = (P, L, c) => !c ? "" : c.dem ? "À valider par le chef d’é
 function nouvellePesee(L, cle){
   const e = etatLigne(L);
   if (cle) { const x = KD.item(cle); PZ = {L, edit: cle, rows: [{kind: x.f.Flux === "Entrant" ? "e" : "s", flux: x.f.Flux, expr: x.f.Expression || String(x.f.Poids || ""), ct: x.f.Alveole ? "alv" : x.f.Benne ? "benne" : "", alv: x.f.Alveole || "", benne: x.f.Benne || ""}], act: 0}; return; }
-  const r0 = L === "ZZ" ? {kind:"s", flux:"FAM", expr:""} : {kind:"e", flux:"Entrant", expr:""};
-  PZ = {L, camp: e.camp || null, rows: [Object.assign(r0, contenantInitial(L, r0.flux))], act: 0};
+  const r0 = L === "ZZ" ? {kind:"s", flux:"", expr:""} : {kind:"e", flux:"Entrant", expr:""};
+  PZ = {L, camp: e.camp || null, rows: [Object.assign(r0, r0.flux ? contenantInitial(L, r0.flux) : {ct:"", alv:"", benne:""})], act: 0};
 }
 function vPesee(P){
   if (!PZ || PZ.L !== R.l) nouvellePesee(R.l, R.edit);
-  const L = PZ.L, e = etatLigne(L), op = estOp(), camp = PZ.edit ? e.camp : PZ.camp || e.camp, avecCont = AVEC_CONTENANT(L), codes = avecCont ? alveolesPlanning(L) : [];
-  const ligneRow = (r, i) => {
+  const L = PZ.L, e = etatLigne(L), op = estOp(), camp = PZ.edit ? e.camp : PZ.camp || e.camp, avecCont = AVEC_CONTENANT(L), codesE = avecCont ? alveolesPlanning(L) : [], codesS = L === "L0/1" ? alveolesPlanning(L, true) : codesE;
+  const ligneRow = (r, i) => { const codes = r.kind === "s" ? codesS : codesE, bm = L === "L0/1" && r.kind === "e";
     const k = totalExpr(r.expr), ko = PZ.ko && PZ.ko.includes(i);
     let h = '<div class="prow'+(i === PZ.act ? " actif" : "")+(ko ? " ko" : "")+'" data-a="pzRow" data-i="'+i+'"><div class="ligne1"><b>'+(r.kind === "e" ? esc((camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant") : esc(r.flux ? sortieLib(L, r.flux, camp) : "Choisir le sortant"))+'</b><span class="poids'+(i === PZ.act && PZ.cible !== "benne" ? " vise" : "")+'" data-a="pzCible" data-v="poids" data-i="'+i+'">'+(/[+×]/.test(r.expr) ? '<small>'+esc(r.expr)+' = </small>' : "")+(r.expr ? kg(k) : "0 kg")+'</span>'+(PZ.rows.length > 1 && !PZ.edit ? '<button class="x" data-a="pzDel" data-i="'+i+'" aria-label="Retirer">✕</button>' : "")+'</div>';
     if (r.kind === "s" && i === PZ.act && !PZ.edit) { const liste = sortantsDe(L, camp), autre = r.autre || (r.flux && !liste.includes(r.flux));
@@ -799,11 +847,11 @@ function vPesee(P){
       if (autre) h += '<input data-i="'+i+'" class="pzAutre" placeholder="Nom du sortant" value="'+esc(r.flux)+'">'; }
     if (avecCont && (r.kind === "e" || r.flux)) {
       if (i !== PZ.act) h += '<small style="color:'+(r.ct === "alv" && r.alv || r.ct === "benne" && r.benne ? "var(--gris)" : "var(--arret)")+'">'+(r.ct === "alv" && r.alv ? esc(alvTxt(r.alv)) : r.ct === "benne" && r.benne ? "Benne "+esc(r.benne) : CONTENANT_OBLIGATOIRE(L) ? "Alvéole ou benne à indiquer" : "Sans alvéole ni benne")+'</small>';
-      else if (r.ct === "alv" && r.alv && !r.changer) h += '<div class="cont"><span>'+(/^trav/i.test(r.alv) ? "<b>Travée</b>" : 'Alvéole <b>'+esc(r.alv)+'</b>')+'</span><button class="petit" data-a="pzChanger" data-i="'+i+'">'+(L === "L0/1" ? "Changer" : "Changer d’alvéole")+'</button><button class="petit" data-a="pzCt" data-v="benne" data-i="'+i+'">'+(L === "L0/1" ? "Benne (BM)" : "Benne")+'</button></div>';
-      else { const liste = [...codes.map(c => ["alv:"+c, alvTxt(c)]), ["benne", L === "L0/1" ? "Benne (BM)" : r.kind === "e" ? "Benne déchargée" : "Benne chargée"], ["autre","Autre alvéole…"]];
+      else if (r.ct === "alv" && r.alv && !r.changer) h += '<div class="cont"><span>'+(horsAlv(r.alv) ? "<b>"+esc(alvTxt(r.alv))+"</b>" : 'Alvéole <b>'+esc(r.alv)+'</b>')+'</span><button class="petit" data-a="pzChanger" data-i="'+i+'">'+(horsAlv(r.alv) ? "Changer" : "Changer d’alvéole")+'</button><button class="petit" data-a="pzCt" data-v="benne" data-i="'+i+'">'+(bm ? "Benne (BM)" : "Benne")+'</button></div>';
+      else { const liste = [...codes.map(c => ["alv:"+c, alvTxt(c)]), ["benne", bm ? "Benne (BM)" : r.kind === "e" ? "Benne déchargée" : "Benne chargée"], ["autre","Autre alvéole…"]];
         const sel = r.ct === "benne" ? "benne" : r.ct === "alv" && codes.includes(r.alv) && !r.autre ? "alv:"+r.alv : r.ct === "alv" ? "autre" : "";
         h += '<div class="lab" style="font-size:12px">'+(r.kind === "e" ? "L’entrant vient de" : "Ce sortant va dans")+'</div>'+chips("g3", liste, sel, "pzCt");
-        if (r.ct === "benne") h += '<button class="pzBenne'+(PZ.cible === "benne" ? " vise" : "")+(r.benne ? "" : " vide")+'" data-a="pzCible" data-v="benne" data-i="'+i+'">'+(r.benne ? "N° "+esc(r.benne) : "N° de la "+(L === "L0/1" ? "BM" : "benne "+(r.kind === "e" ? "déchargée" : "chargée")))+'</button>';
+        if (r.ct === "benne") h += '<button class="pzBenne'+(PZ.cible === "benne" ? " vise" : "")+(r.benne ? "" : " vide")+'" data-a="pzCible" data-v="benne" data-i="'+i+'">'+(r.benne ? "N° "+esc(r.benne) : "N° de la "+(bm ? "BM" : "benne "+(r.kind === "e" ? "déchargée" : "chargée")))+'</button>';
         if (sel === "autre") h += '<input data-i="'+i+'" class="pzAlv" placeholder="Alvéole (ex. D1)" value="'+esc(r.alv)+'" style="text-transform:uppercase">'; }
     }
     return h + '</div>';
@@ -815,7 +863,7 @@ function vPesee(P){
   (op && !PZ.edit && !SANS_CAMPAGNE[L] ? '<section class="carte campop"><div><b>'+esc(nomCamp(camp))+'</b><small class="'+(camp && camp.dem ? "att1" : "")+'">'+statutCamp(P, L, camp)+'</small></div><button class="petit" data-a="changerCamp" data-l="'+L+'">Changement de campagne</button></section>' : "")+
   (PZ.edit && !op && !SANS_CAMPAGNE[L] ? '<section class="carte sect"><div class="lab">Campagne</div>'+chips("g2", candidats(L, KD.item(PZ.edit)).map(c => [c.cle, c.f.Campagne]), PZ.campCle || campActuelle(KD.item(PZ.edit)), "pzCamp")+'</section>' : "")+
   (L !== "ZZ" && (ent.length || !PZ.edit) ? '<section class="carte sect"><div class="lab">Entrant</div>'+ent.map(([r, i]) => ligneRow(r, i)).join("")+(PZ.edit ? "" : '<button class="ajout" data-a="pzAdd" data-k="e">+ Ajouter</button>')+'</section>' : "")+
-  (L !== "L0/1" && (sor.length || !PZ.edit) ? '<section class="carte sect"><div class="lab">Sortants</div>'+sor.map(([r, i]) => ligneRow(r, i)).join("")+(PZ.edit ? "" : '<button class="ajout" data-a="pzAdd" data-k="s">+ Ajouter un sortant</button>')+'</section>' : "")+
+  (sor.length || !PZ.edit ? '<section class="carte sect"><div class="lab">Sortants</div>'+sor.map(([r, i]) => ligneRow(r, i)).join("")+(PZ.edit ? "" : '<button class="ajout" data-a="pzAdd" data-k="s">+ Ajouter un sortant</button>')+'</section>' : "")+
   '<div class="err">'+esc(PZ.err || "")+'</div></main><div class="pied">'+(PZ.demande && e.camp ? "" : '<div class="pave">'+touches.map(t => '<button class="'+("⌫+×C".includes(t) ? "f" : "")+'" data-a="pzKey" data-v="'+t+'">'+t+'</button>').join("")+'</div>')+(PZ.demande && e.camp ? '<footer style="flex-direction:column;align-items:stretch;gap:12px"><b style="font-size:20px;text-align:center">Cette pesée est pour quelle campagne ?</b><button class="btn" data-a="pzPour" data-v="avant">'+esc(nomCamp(PZ.camp))+'</button><button class="btn" style="background:var(--cuivre)" data-a="pzPour" data-v="apres">'+esc(nomCamp(e.camp))+'</button></footer></div></div>' : '<footer><div class="info"><b>'+PZ.rows.length+' pesée'+(PZ.rows.length>1?"s":"")+'</b>'+(tE ? " · entrant "+kg(tE) : "")+(tS ? " · sortant "+kg(tS) : "")+'</div>'+
   (PZ.edit ? '<button class="btn sec" style="color:var(--arret)" data-a="pzSuppr">Supprimer</button>' : "")+'<button class="btn" data-a="pzSave">Enregistrer</button></footer></div></div>');
 }
@@ -833,21 +881,24 @@ function vNouvelleCampagne(P){
   const okG = g => ref.some(r => r.Matiere === NC.matiere && r.Granulo === g);
   if (NC.granulo && !okG(NC.granulo)) NC.granulo = "";
   const ents = NC.matiere && (NC.granulo || !grans.length) ? entrantsDe(L, NC.matiere, NC.granulo) : [];
-  if (NC.sur && !NC.surAutre && !ents.includes(NC.sur)) NC.sur = "";
+  if (NC.sur && !NC.surAutre && !ents.includes(NC.sur) && !(NC.mode === "plan" && NC.surPl)) NC.sur = "";
   const autre = NC.surAutre || (NC.matiere && (NC.granulo || !grans.length) && !ents.length);
   const pret = NC.matiere && (!grans.length || NC.granulo) && NC.sur.trim() && NC.heure && !dansLeFutur(NC.heure, P);
-  const prop = corr ? null : proposition(L), rec = prop ? reconnaitre(L, prop.texte) : null;
-  const carte = prop ? '<section class="carte sect" style="border:2.5px solid var(--cuivre)"><div class="lab" style="color:var(--cuivre)">Prévu au planning'+(prop.reste ? " · puis "+prop.reste+" autre"+(prop.reste>1?"s":"") : "")+'</div>'+
-    '<b style="font-size:21px">'+esc(prop.texte)+'</b>'+(prop.detail.split("\n").slice(1, 4).filter(x => x.trim()).length ? '<small style="color:var(--gris);white-space:pre-line">'+esc(prop.detail.split("\n").slice(1, 4).filter(x => x.trim()).join("\n"))+'</small>' : "")+
-    (rec.campagne ? '<div>→ '+esc(rec.campagne.Matiere)+' · '+esc(rec.campagne.Granulo)+(rec.sur ? " sur "+esc(rec.sur) : "")+'</div>' : '<div style="color:var(--gris)">Campagne à choisir ci-dessous'+(rec.sur ? " · sur "+esc(rec.sur) : "")+'</div>')+
-    '<div style="display:flex;gap:10px"><button class="btn" style="background:var(--cuivre)" data-a="ncPlan">'+(NC.planning === prop.texte ? "✓ Planning suivi" : "Suivre le planning")+'</button>'+(op ? "" : '<button class="petit" data-a="ncSauter">Plus d’actualité</button>')+'</div></section>' : "";
-  return '<div class="page" data-s="prod">'+tete((corr ? "Corriger · " : op && e.camp ? "Changement de campagne · " : "Nouvelle campagne · ")+L, op && e.camp ? "après "+esc(nomCamp(e.camp)) : corr ? "" : e.clos ? esc(e.clos.nom)+" clôturée à "+esc(e.clos.heure) : "", "", true)+'<main>'+carte+
-  '<section class="carte sect"><div class="lab">Matière</div>'+(mats.length ? chips("g3", mats, NC.matiere, "ncMat") : '<div class="err">Aucune campagne autorisée pour '+L+' dans le référentiel.</div>')+'</section>'+
-  (grans.length ? '<section class="carte sect"><div class="lab">Granulométrie</div>'+chips("g5", grans.map(g => [g, g, NC.matiere && !okG(g)]), NC.granulo, "ncGra")+'</section>' : "")+
-  (NC.matiere && (NC.granulo || !grans.length) ? '<section class="carte sect"><div class="lab">Sur <span>(ce qu’on passe dans la ligne)</span></div>'+
+  const plan = itemsPlan(L), cours = (e.camp || {}).planning, prop = proposition(L), dejaF = planApp(L) ? faites(L) : new Set();
+  if (!NC.mode) NC.mode = plan.length && !corr ? "plan" : "saisie";
+  const estPl = NC.mode === "plan", l1 = plan.filter(x => x.cle !== cours && !dejaF.has(x.cle)), l2 = plan.filter(x => x.cle !== cours && dejaF.has(x.cle)), tabs = !planApp(L) && KD.planning() && (KD.planning().tableaux || []).length > 1 && new Set(l1.map(x => x.tab)).size > 1 ? KD.planning().tableaux : null;
+  const cartePl = x => { const on = NC.planning === x.cle, g = x.camp, c = g ? {matiere: g.Matiere, granulo: g.Granulo, sur: x.sur, planning: x.cle} : null, o = c ? ouPlanning(L, c) : {}, so = c ? sortantsDe(L, c) : [], det = x.app && !op ? x.app.det : "";
+    return '<button class="plc'+(on ? " on" : "")+(g ? "" : " flou")+'" data-a="ncPl" data-k="'+esc(x.cle)+'"><span class="plr">'+(on ? "✓" : "")+'</span><span class="plt"><b>'+esc(g ? nomCamp({matiere: g.Matiere, granulo: g.Granulo}) : x.texte)+'</b>'+(g && x.sur ? '<em>sur '+esc(x.sur)+(o.Entrant ? ' · '+esc(alvTxt(o.Entrant)) : "")+'</em>' : g ? "" : '<em>à préciser</em>')+
+      (so.length && so.length < 5 && g ? '<small>'+so.map(f => esc(sortieLib(L, f, c))+(o[f] ? ' → '+esc(o[f]) : "")).join('<br>')+'</small>' : "")+(x.app && x.app.note ? '<small class="n">'+esc(x.app.note)+'</small>' : "")+(det ? '<small>'+esc(det)+'</small>' : "")+'</span>'+(prop && prop.cle === x.cle ? '<span class="qui1 q3">Suivante</span>' : dejaF.has(x.cle) ? '<span class="qui1 q0">Déjà faite</span>' : "")+'</button>'; };
+  const choix = '<div class="chx">'+[["plan","saisies","Choisir dans le planning"],["saisie","crayon","Saisir la campagne"]].map(([v, ic, t]) => '<button data-a="ncMode" data-v="'+v+'" class="'+(NC.mode === v ? "on" : "")+'">'+svg(ic, 24)+'<b>'+t+'</b></button>').join("")+'</div>';
+  const listePl = !estPl ? "" : '<section class="pll">'+(tabs ? tabs.map((t, i) => { const z = l1.filter(x => x.tab === i); return z.length ? '<div class="lab">'+esc(t.titre.replace(/^Programme de production\s*(du\s*)?/i, "Planning du "))+'</div>'+z.map(cartePl).join("") : ""; }).join("") : l1.map(cartePl).join(""))+l2.map(cartePl).join("")+(l1.length + l2.length ? "" : '<div class="rien">Rien de prévu sur '+L+'. Touchez « Saisir la campagne ».</div>')+'</section>';
+  return '<div class="page" data-s="prod">'+tete((corr ? "Corriger · " : op && e.camp ? "Changement de campagne · " : "Nouvelle campagne · ")+L, op && e.camp ? "après "+esc(nomCamp(e.camp)) : corr ? "" : e.clos ? esc(e.clos.nom)+" clôturée à "+esc(e.clos.heure) : "", "", true)+'<main>'+choix+listePl+
+  (estPl ? "" : (NC.libre ? '<div class="retourw"><b>'+esc(NC.libre)+'</b>Choisissez la campagne qui correspond.</div>' : "")+'<section class="carte sect"><div class="lab">Matière</div>'+(mats.length ? chips("g3", mats, NC.matiere, "ncMat") : '<div class="err">Aucune campagne autorisée pour '+L+' dans le référentiel.</div>')+'</section>'+
+  (grans.length ? '<section class="carte sect"><div class="lab">Granulométrie</div>'+chips("g5", grans.map(g => [g, g, NC.matiere && !okG(g)]), NC.granulo, "ncGra")+'</section>' : ""))+
+  (NC.matiere && (NC.granulo || !grans.length) && (!estPl || (NC.planning && (NC.surAutre || !NC.surPl))) ? '<section class="carte sect"><div class="lab">Sur <span>(ce qu’on passe dans la ligne)</span></div>'+
     (ents.length ? chips("g3", [...ents, ["__autre","Autre…"]], autre ? "__autre" : NC.sur, "ncSur") : "")+
     (autre ? '<label class="champ'+(NC.sur.trim()?"":" ko")+'"><span>Préciser l’entrant</span><input id="ncSurT" value="'+esc(NC.sur)+'" placeholder="ex. Lourds R-15-3C"></label>' : "")+'</section>' : "")+
-  ((L==="L3"||L==="L5") ? '<section class="carte sect"><div class="lab">Passage</div>'+chips("g4", PASSAGES, NC.passage, "ncPas")+'</section>' : "")+
+  (!estPl && (L==="L3"||L==="L5") ? '<section class="carte sect"><div class="lab">Passage</div>'+chips("g4", PASSAGES, NC.passage, "ncPas")+'</section>' : "")+
   '<section class="carte sect"><div class="grille g2"><label class="champ'+(dansLeFutur(NC.heure, P)?" ko":"")+'"><span class="lab">Début</span><input type="time" id="ncH" value="'+esc(NC.heure)+'"></label>'+
   '<div></div></div>'+(dansLeFutur(NC.heure, P) ? '<div class="err">Cette heure est dans le futur.</div>' : "")+'</section>'+
   '</main><footer><div class="info"><b style="font-size:20px">'+esc(NC.matiere ? nomCamp(NC) : "")+'</b></div><button class="btn'+(pret ? "" : " off")+'" data-a="ncGo">'+(corr ? "Valider" : op && e.camp ? "Changer" : "Démarrer la campagne")+'</button></footer></div>';
@@ -963,7 +1014,6 @@ function vProduction(P){
   if (PRT === "Postes") corps = '<section class="carte" style="padding:6px 20px 10px"><table><tr><th>Poste</th>'+LIGNES.map(L => '<th>'+L+'</th>').join("")+'<th>Total</th></tr>'+
     (cles.length ? cles.map(k => { const [d, p] = k.split("|"), r = postes[k]; return '<tr><td><b>'+jourFr(d)+' · '+libPoste(p)+'</b></td>'+LIGNES.map(L => '<td>'+(r[L] ? tonnes(r[L]) : "–")+'</td>').join("")+'<td>'+tonnes(LIGNES.reduce((a, L) => a + (r[L]||0), 0))+'</td></tr>'; }).join("") : '<tr><td colspan="7" style="text-align:left;color:var(--gris)">Aucune pesée ce mois-ci.</td></tr>')+'</table></section>';
   else { const cs = mois.filter(x => x.f.Type === "Campagne").sort(parHeure);
-    cs.reverse();
     corps = '<section class="carte liste">'+(cs.length ? cs.map(c => { const suiv = actifs().filter(x => x.f.Type === "Campagne" && x.f.Ligne === c.f.Ligne && x.f.Campagne === c.f.Campagne && (x.cree||"") > (c.cree||"")).map(x => x.cree).sort()[0] || "9";
       const ps = peseesCamp(c.f.Ligne, c.f.Campagne, c.cle, debutC(c.cree, c.f.Heure, c.f), suiv);
       const fin = actifs().find(x => x.f.Type === "Fin de campagne" && x.f.Ligne === c.f.Ligne && x.f.Campagne === c.f.Campagne && (x.cree||"") >= (c.cree||"") && (x.cree||"") < suiv);
@@ -992,12 +1042,14 @@ function vOperateur(P){
   let corps = '<div class="opchoix">Choisissez votre ligne</div>';
   if (L) {
     const e = etatLigne(L), c = e.camp, sans = SANS_CAMPAGNE[L], peut = sans || c;
-    const mes = duPoste(P).filter(x => x.f.Type === "Pesée" && x.f.Ligne === L && x.f.Tablette === nomTablette()).sort(parHeure).slice(0, 5);
+    const deb = new Date(debTheorique(P.date, P.poste).getTime() - 30*60000).toISOString(), moi = nomTablette(), recu = KD.recu();
+    const mes = actifs().filter(x => x.f.Type === "Pesée" && x.f.Ligne === L && ((x.f.DatePoste === P.date && x.f.Poste === P.poste && x.f.Equipe === TAB.equipe) || (x.cree||"") >= deb)).sort(parHeure);
+    const qui = x => x.f.Tablette === moi ? "" : x.f.Equipe !== TAB.equipe ? '<span class="qui1 q3">Équipe '+esc(x.f.Equipe)+'</span>' : '<span class="qui1">Chef d’équipe</span>';
     corps = '<section class="opl"><div class="opt"><span class="opn">'+L+'</span><div><b>'+esc(sans || (c ? nomCamp(Object.assign({}, c, {sur: ""})) : "Pas de campagne"))+'</b>'+(c ? '<small class="'+(c.dem ? "att1" : "")+'">'+statutCamp(P, L, c)+'</small>' : "")+'</div>'+(c ? '<button class="petit" data-a="changerCamp" data-l="'+L+'">Changement de campagne</button>' : "")+'</div>'+
       (e.arret ? '<div class="oparr">Ligne à l’arrêt · '+duree(depuisMin(Object.assign({date: P.date}, e.arret)))+'</div>' : "")+
       (peut ? blocOu(L, c) : "")+
       '<button class="btn opb" data-a="peser" data-l="'+L+'">'+(peut ? "+ Pesée" : "Démarrer une campagne")+'</button></section>'+
-      (peut ? '<section class="zlignes zdern"><div class="lt0"><h2>Mes pesées · '+L+'</h2></div><div class="llist">'+(mes.length ? mes.map(x => '<button class="lrang" data-a="editPesee" data-c="'+x.cle+'" aria-label="Modifier"><span class="lnom">'+esc(x.f.Flux === "Entrant" ? "Entrant" : sortieLib(L, x.f.Flux, c))+'<small class="g">'+esc(x.f.Heure)+(contTxt(x.f) ? " · "+esc(contTxt(x.f)) : "")+'</small></span><span class="lt">'+kg(+x.f.Poids||0)+'</span><span class="chev">'+svg("crayon", 18)+'</span></button>').join("") : '<div class="rien">Rien pour l’instant</div>')+'</div></section>' : "");
+      (peut ? '<section class="zlignes zdern"><div class="lt0"><h2>Pesées · '+L+'</h2></div>'+(!enDirect() ? '<div class="nonrecu">Autres tablettes : '+(recu ? "reçu jusqu’à "+hIso(recu).replace(/ /g, "\u00a0") : "rien reçu")+'</div>' : "")+'<div class="llist">'+(mes.length ? mes.map(x => { const m = x.f.Tablette === moi, t = m ? "button" : "div"; return '<'+t+' class="lrang'+(m ? "" : " autre")+'"'+(m ? ' data-a="editPesee" data-c="'+x.cle+'" aria-label="Modifier"' : "")+'><span class="lnom">'+esc(x.f.Flux === "Entrant" ? "Entrant" : sortieLib(L, x.f.Flux, c))+'<small class="g">'+esc(x.f.Heure)+(contTxt(x.f) ? " · "+esc(contTxt(x.f)) : "")+'</small>'+qui(x)+'</span><span class="lt">'+kg(+x.f.Poids||0)+'</span><span class="chev">'+(m ? svg("crayon", 18) : "")+'</span></'+t+'>'; }).join("") : '<div class="rien">Rien pour l’instant</div>')+'</div></section>' : "");
   }
   return '<div class="page doux">'+enteteOp("Équipe "+esc(TAB.equipe), jourLong(P.date), etiquettes([svg(P.poste === "Nuit" ? "lune" : "soleil", 15)+libPoste(P.poste), ...(P.ce ? ["Chef d’équipe : "+esc(P.ce)] : [])]))+'<main>'+
   (!enDirect() && st.attente && finTheorique(P.date, P.poste) - Date.now() < 60*60000 ? '<div class="retourw"><b>Avant de partir</b>Rapprochez la tablette du réseau : '+st.attente+' saisie'+(st.attente > 1 ? "s" : "")+' à envoyer.</div>' : "")+
@@ -1012,7 +1064,7 @@ const versCamp = c => ({Campagne: c.f.Campagne, Matiere: c.f.Matiere || "", Gran
 const suiteValider = () => { const P = posteActif(); if (P && !aValider(P).length) accueil(); else afficher(); };
 let OPD = null;
 const A = {
-  retour, fermer: retour,
+  retour, fermer: retour, pzQuitter: () => { fermerFeuille(); PZ = null; retour(); },
   nav: d => { if (d.v === "accueil") return accueil(); if (d.v === "reglages") return A.ouvrirConfig(); pile.length = 0; pile.push({v:"accueil"}); R = {v: d.v}; if (d.v === "production") PRM = null; afficher(); },
   ligne: d => { const e = etatLigne(d.l); if (!SANS_CAMPAGNE[d.l] && !e.camp) { NC = null; aller("nc", {l: d.l}); } else aller("ligne", {l: d.l}); },
   peser: d => { PZ = null; if (estOp() && !SANS_CAMPAGNE[d.l] && !etatLigne(d.l).camp) { NC = null; return aller("nc", {l: d.l}); } aller("pesee", {l: d.l}); },
@@ -1123,6 +1175,10 @@ const A = {
     NC.surAutre = !entrantsDe(NC.L, NC.matiere, NC.granulo).includes(NC.sur); aller("nc", {l: f.Ligne}); },
   demNon: d => { const x = KD.item(d.c), c = etatLigne(x.f.Ligne).camp; KD.modifier(d.c, {Resultat: "Refusée", Description: "Demandé : "+x.f.Campagne+" · refusé par "+posteActif().ce+" à "+maintenant(), Campagne: nomCamp(c), Matiere: c.matiere, Granulo: c.granulo, Sur: c.sur || "", Donnees: JSON.stringify({vers: c.cle})}); ranger(); suiteValider(); },
   douteChg: d => { KD.modifier(d.c, versCamp(KD.item(d.k))); toast("Pesée déplacée"); suiteValider(); },
+  dblSup: d => { KD.supprimer(d.c, nomTablette()); toast("Doublon supprimé"); suiteValider(); },
+  dblOk: d => { KD.modifier(d.c, {Donnees: JSON.stringify(Object.assign(donn(KD.item(d.c)), {ndbl: 1}))}); suiteValider(); },
+  pzDblNon: () => { const l = PZ.dbl || []; PZ.rows = PZ.rows.filter((r, i) => !l.includes(i)); PZ.dbl = null; fermerFeuille(); if (!PZ.rows.length) { PZ = null; toast("Rien de plus enregistré"); return retour(); } PZ.act = 0; A.pzSave(); },
+  pzDblOui: () => { PZ.dblOk = true; fermerFeuille(); A.pzSave(); },
   douteOk: d => { KD.modifier(d.c, {Donnees: JSON.stringify(Object.assign(donn(KD.item(d.c)), {ok: 1}))}); suiteValider(); },
   herOk: d => { marquerVue(d.l, etatLigne(d.l).camp); suiteValider(); },
   accueilCE: () => accueil(),
@@ -1146,9 +1202,13 @@ const A = {
     const actuelle = (camp || {}).cle === (e.camp || {}).cle;
     const contChamps = r => r.ct === "alv" ? {Alveole: r.alv, Benne: ""} : r.ct === "benne" ? {Benne: r.benne, Alveole: ""} : {};
     if (PZ.edit) { const r = PZ.rows[0]; KD.modifier(PZ.edit, Object.assign({Poids: Math.round(totalExpr(r.expr)), Expression: r.expr, Flux: r.flux}, contChamps(r), PZ.campCle && KD.item(PZ.campCle) ? versCamp(KD.item(PZ.campCle)) : {})); toast("Pesée modifiée"); }
-    else { const g = Date.now().toString(36);
+    else {
+      if (!PZ.dblOk) { const moi = nomTablette(), lim = new Date(Date.now()-45*60000).toISOString(), rec = actifs().filter(x => x.f.Type === "Pesée" && x.f.Ligne === L && (x.cree||"") > lim), t = [], idx = [];
+        PZ.rows.forEach((r, i) => { const d = rec.find(x => !donn(x).ndbl && !t.includes(x) && memePesee(x.f, {Ligne: L, Flux: r.kind === "e" ? "Entrant" : r.flux, Poids: totalExpr(r.expr), Tablette: moi, Benne: r.ct === "benne" ? r.benne : ""})); if (d) { t.push(d); idx.push(i); } });
+        if (t.length) { PZ.dbl = idx; return feuille('<h2>Déjà saisie ?</h2>'+t.map(x => '<div class="dejav"><b>'+esc(x.f.Flux)+' · '+kg(+x.f.Poids||0)+'</b><small>'+esc(x.f.Heure)+' · '+(x.f.Equipe !== TAB.equipe ? "équipe "+esc(x.f.Equipe) : /op/.test(x.f.Tablette) ? "opérateurs" : "chef d’équipe")+(contTxt(x.f) ? " · "+esc(contTxt(x.f)) : "")+'</small></div>').join("")+'<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" style="flex:1" data-a="pzDblNon">C’est la même</button><button class="btn sec" style="flex:1" data-a="pzDblOui">C’est une autre pesée</button></div>'); } }
+      const g = Date.now().toString(36);
       PZ.rows.forEach(r => KD.ajouter("Pesée", Object.assign(base(P), {Ligne: L, Heure: h, Flux: r.kind === "e" ? "Entrant" : r.flux, Poids: Math.round(totalExpr(r.expr)), Expression: r.expr,
-        Campagne: SANS_CAMPAGNE[L] || nomCamp(camp), Matiere: camp ? camp.matiere : "", Granulo: camp ? camp.granulo : "", Groupe: g, Donnees: camp && camp.cle ? JSON.stringify({camp: camp.cle}) : ""}, contChamps(r))));
+        Campagne: SANS_CAMPAGNE[L] || nomCamp(camp), Matiere: camp ? camp.matiere : "", Granulo: camp ? camp.granulo : "", Groupe: g, Donnees: (camp && camp.cle) || PZ.dblOk ? JSON.stringify(Object.assign(camp && camp.cle ? {camp: camp.cle} : {}, PZ.dblOk ? {ndbl: 1} : {})) : ""}, contChamps(r))));
       if (AVEC_CONTENANT(L) && actuelle) { const mem = Object.assign({}, memContenants(L)); PZ.rows.forEach(r => { mem[r.kind === "e" ? "Entrant" : r.flux] = r.ct === "alv" ? {type: "alv", code: r.alv, t: new Date(Date.now()).toISOString()} : r.ct === "benne" ? {type: "benne", t: new Date(Date.now()).toISOString()} : mem[r.kind === "e" ? "Entrant" : r.flux]; });
         const e2 = etatBrut(L); if (camp && camp.cle) { const l = KD.lire("kd_cont", {}); l[camp.cle] = mem; Object.keys(l).slice(0, -30).forEach(k => delete l[k]); KD.ecrire("kd_cont", l); }
         if (!(camp && camp.dem)) KD.poserEtat("ligne:"+L, e2.camp ? Object.assign({}, e2, {camp: Object.assign({}, e2.camp, {cont: mem})}) : Object.assign({}, e2, {cont: mem})); }
@@ -1157,20 +1217,18 @@ const A = {
   },
 
   /* campagnes */
-  ncMat: d => { saisirNC(); NC.matiere = d.v; NC.sur = ""; NC.surAutre = false; NC.planning = ""; afficher(); },
-  ncPlan: () => { saisirNC(); const prop = proposition(NC.L); if (!prop) return; const rec = reconnaitre(NC.L, prop.texte);
-    NC.planning = prop.texte; if (rec.campagne) { NC.matiere = rec.campagne.Matiere; NC.granulo = rec.campagne.Granulo; }
-    const pe = lireCase(prop.bloc || prop.detail).entrant, ents = entrantsDe(NC.L, NC.matiere, NC.granulo), titre = prop.texte.replace(/^[\w-]+\s+-\s+/, "");
-    const nomE = (pe && pe.nom) || (rec.sur && !RE_LIEU.test(rec.sur) ? rec.sur : "") || (ents.some(x => sansAccent(x) === sansAccent(titre)) ? titre : "") || (ents.length === 1 ? ents[0] : "");
-    if (nomE) { const e = ents.find(x => sansAccent(x) === sansAccent(nomE)); NC.sur = e || nomE; NC.surAutre = !e; }
-    afficher(); },
-  ncSauter: () => { const prop = proposition(NC.L); if (!prop || !confirm("« "+prop.texte+" » n'est plus d'actualité ? La suivante du planning sera proposée.")) return;
-    const P = posteActif(); KD.ajouter("Planning ignoré", Object.assign(base(P), {Ligne: NC.L, Heure: maintenant(), Description: prop.texte}));
-    KD.poserEtat("planning:"+NC.L, {texte: prop.texte}); NC.planning = ""; afficher(); },
-  ncSur: d => { saisirNC(); if (d.v === "__autre") { NC.surAutre = true; NC.sur = ""; } else { NC.surAutre = false; NC.sur = d.v; } afficher(); }, ncGra: d => { saisirNC(); NC.granulo = d.v; NC.sur = ""; NC.surAutre = false; NC.planning = ""; afficher(); }, ncPas: d => { saisirNC(); NC.passage = d.v; afficher(); },
+  ncMat: d => { saisirNC(); NC.matiere = d.v; NC.sur = ""; NC.surAutre = false; if (!NC.libre) NC.planning = ""; afficher(); },
+  ncMode: d => { saisirNC(); if (d.v === NC.mode) return; NC.mode = d.v; if (d.v === "saisie") NC.libre = ""; else Object.assign(NC, {matiere: "", granulo: "", sur: "", surAutre: false, planning: "", libre: ""}); afficher(); },
+  ncPl: d => { saisirNC(); const x = itemsPlan(NC.L).find(y => y.cle === d.k); if (!x) return afficher(); const pas = (NC.L === "L3" || NC.L === "L5") ? "Sans objet" : "";
+    if (!x.camp) { Object.assign(NC, {mode: "saisie", libre: x.texte, planning: x.cle, matiere: "", granulo: "", sur: x.sur || "", surAutre: false, passage: pas}); afficher(); return window.scrollTo(0, 0); }
+    const ents = entrantsDe(NC.L, x.camp.Matiere, x.camp.Granulo); Object.assign(NC, {planning: x.cle, matiere: x.camp.Matiere, granulo: x.camp.Granulo || "", sur: x.sur || "", surPl: !!x.sur, passage: pas, libre: ""}); NC.surAutre = !!x.sur && !ents.includes(x.sur) && !x.sur.trim(); if (x.sur && !ents.includes(x.sur)) NC.surLibre = x.sur;
+    afficher(); const b = document.querySelector('[data-a=ncGo]'); if (b && !NC.surPl) { const c = document.querySelector(".plc.on"); c && c.scrollIntoView({block: "center"}); } },
+  ncSur: d => { saisirNC(); if (d.v === "__autre") { NC.surAutre = true; NC.sur = ""; } else { NC.surAutre = false; NC.sur = d.v; } afficher(); }, ncGra: d => { saisirNC(); NC.granulo = d.v; NC.sur = ""; NC.surAutre = false; if (!NC.libre) NC.planning = ""; afficher(); }, ncPas: d => { saisirNC(); NC.passage = d.v; afficher(); },
   ncGo: () => { saisirNC(); const P = posteActif(), L = NC.L;
+    if (!NC.planning) { const m = [proposition(L), ...(planApp(L) ? itemsPlan(L).filter(x => !faites(L).has(x.cle)) : [])].find(x => x && x.camp && x.camp.Matiere === NC.matiere && (x.camp.Granulo || "") === (NC.granulo || "") && (!x.sur || !NC.sur.trim() || cleNom(x.sur) === cleNom(NC.sur))); if (m) NC.planning = m.cle; }
+    const lien = NC.planning ? JSON.stringify({plan: NC.planning}) : "";
     if (estOp() || NC.corr) {
-      const f = {Ligne: L, Heure: NC.heure, Matiere: NC.matiere, Granulo: NC.granulo, Passage: NC.passage, Sur: NC.sur.trim(), Campagne: nomCamp({matiere: NC.matiere, granulo: NC.granulo, passage: NC.passage, sur: NC.sur.trim()})}, act = etatLigne(L).camp;
+      const f = {Ligne: L, Heure: NC.heure, Matiere: NC.matiere, Granulo: NC.granulo, Passage: NC.passage, Sur: NC.sur.trim(), Campagne: nomCamp({matiere: NC.matiere, granulo: NC.granulo, passage: NC.passage, sur: NC.sur.trim()}), Donnees: lien}, act = etatLigne(L).camp;
       if (NC.corr) { const k = NC.corr; if (act && nomCamp(act) === f.Campagne) A.demNon({c: k}); else { validerDemande(k, f); toast("Campagne corrigée"); } NC = null; pile.pop(); R = {v: "valider"}; ranger(); return suiteValider(); }
       if (act && nomCamp(act) === f.Campagne) return toast("C’est déjà la campagne en cours");
       const der = act && act.dem ? act.cle : "";                                  // il s'est trompé et n'a encore rien pesé dessus : on corrige la même demande
@@ -1179,9 +1237,8 @@ const A = {
       toast("Le chef d’équipe est prévenu"+(enDirect() ? "" : " dès qu’il y a du réseau")); afficher(); window.scrollTo(0, 0); return;
     }
     const c = {matiere: NC.matiere, granulo: NC.granulo, passage: NC.passage, sur: NC.sur.trim(), alveole: NC.alveole, heure: NC.heure, date: P.date, poste: P.poste, equipe: TAB.equipe};
-    c.nom = nomCamp(c); c.cle = KD.ajouter("Campagne", Object.assign(base(P), {Ligne: L, Heure: NC.heure, Campagne: c.nom, Matiere: c.matiere, Granulo: c.granulo, Passage: c.passage, Sur: c.sur, Alveole: c.alveole}));
-    c.cree = KD.item(c.cle).cree; if (NC.planning) c.planning = NC.planning; { const pc = planCampagne(L, c); if (pc && pc.sortants.length) c.psort = pc.sortants.map(o => o.flux); }
-    const prop = proposition(L); if (prop) { const rec = reconnaitre(L, prop.texte); if (NC.planning === prop.texte || (rec.campagne && rec.campagne.Matiere === c.matiere && rec.campagne.Granulo === c.granulo)) { KD.poserEtat("planning:"+L, {texte: prop.texte}); c.planning = prop.texte; KD.modifier(c.cle, {Description: "Planning : " + prop.texte}); } }
+    c.nom = nomCamp(c); c.cle = KD.ajouter("Campagne", Object.assign(base(P), {Ligne: L, Heure: NC.heure, Campagne: c.nom, Matiere: c.matiere, Granulo: c.granulo, Passage: c.passage, Sur: c.sur, Alveole: c.alveole, Donnees: lien, Description: NC.planning ? "Planning : " + ((itemsPlan(L).find(x => x.cle === NC.planning) || {}).texte || "") : ""}));
+    c.cree = KD.item(c.cle).cree; if (NC.planning) { c.planning = NC.planning; if (!planApp(L)) KD.poserEtat("planning:"+L, {texte: NC.planning}); } figer(L, c);
     KD.poserEtat("ligne:"+L, Object.assign({}, etatLigne(L), {camp: c})); marquerVue(L, c); toast("Campagne "+c.nom+" démarrée"); NC = null; pile.pop(); pile.push({v:"ligne", l: L}); R = {v:"ou", l: L}; afficher(); window.scrollTo(0, 0); },
   cloturer: d => { const L = d.l, e = etatLigne(L); if (!e.camp) return;
     feuille('<h2>Fin de campagne · '+L+'</h2><div>'+esc(nomCamp(e.camp))+' · '+esc(depuisTxt(e.camp, posteActif()))+'</div><label class="champ"><span class="lab">Heure de fin</span><input type="time" id="clH" value="'+maintenant()+'"></label><div class="err" id="clE"></div><div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn sec" data-a="fermerF">Annuler</button><button class="btn" style="background:var(--texte)" data-a="clGo" data-l="'+L+'">Clôturer la campagne</button></div>'); },
@@ -1266,6 +1323,19 @@ function saisirEV(){ if (!EV) return; const c = document.getElementById("evC"); 
 function saisirEG(){ if (!EG) return; EG.cond = val("egC") || EG.cond; const t = document.getElementById("egD"); if (t) EG.det = t.value; }
 function saisirFP(){ if (!FP) return; const q = document.getElementById("fpQd"); if (q) FP.qd = q.value; FP.der = val("fpDer"); FP.ent = val("fpEnt"); }
 
+/* Bouton Retour d'Android : il revient à la page d'avant dans l'appli au lieu d'en sortir.
+   Chrome ne compte que les étapes créées après un toucher : chaque toucher en ajoute une. */
+let pas = (history.state && history.state.kit) || 0;
+document.addEventListener("click", ev => { if (ev.isTrusted && pas < 40) { try { history.pushState({kit: ++pas}, ""); } catch(e) {} } }, true);
+function reculer(){
+  if (voile) return fermerFeuille();
+  if (!TAB) return;
+  if (R.v === "config") return A.cfAnnuler();
+  if (R.v === "accueil") return;
+  if (R.v === "pesee" && PZ && !PZ.edit && PZ.rows.some(r => r.expr)) return feuille('<h2>Quitter la pesée ?</h2><div style="font-size:18px">Elle n’est pas enregistrée.</div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" style="flex:1" data-a="fermerF">Continuer la pesée</button><button class="btn sec" style="flex:1" data-a="pzQuitter">Quitter</button></div>');
+  retour();
+}
+addEventListener("popstate", e => { const n = (e.state && e.state.kit) || 0, arriere = n <= pas; pas = n; if (arriere) reculer(); });
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-a]"); if (!b || b.disabled) return; const f = A[b.dataset.a];
   if (/^cf(Role|Eq|Vider|Prep|Ref|Sync|Deco|Save|Raz|RazGo)$/.test(b.dataset.a) && !ouvert()) return afficher();      // rien dans les réglages sans le code
   if (f) f(b.dataset, b, ev); });
@@ -1282,17 +1352,38 @@ if (window.visualViewport) { let h = visualViewport.height; visualViewport.addEv
 /* ---------- rafraîchissement en direct ---------- */
 let attenteRendu = null;
 let battement = 0;
-KD.surChangement(() => {
+/* ce qui vient d'arriver d'une autre tablette et demande une action : prévenir, quel que soit l'écran */
+let vusAv = null;
+function annoncer(){
+  const P = TAB && TAB.role === "ce" ? posteActif() : null; if (!P) { vusAv = null; return; }
+  const l = aValider(P).filter(x => x.t === "dem" || x.t === "dbl"), k = x => x.t+((x.d || x.x || x.b || {}).cle || x.l), n = l.filter(x => vusAv && !vusAv.has(k(x)));
+  vusAv = new Set(l.map(k)); if (n.length && R.v !== "valider" && R.v !== "accueil") toast(n.length > 1 ? n.length+" points à valider" : n[0].l+" · "+(n[0].t === "dem" ? "changement de campagne à valider" : "pesée saisie deux fois ?"));
+}
+/* un doigt posé sur l'écran : on attend qu'il se lève avant de redessiner, sinon le toucher serait perdu */
+let doigt = 0;
+addEventListener("pointerdown", () => doigt = Date.now(), true); ["pointerup","pointercancel"].forEach(e => addEventListener(e, () => setTimeout(() => doigt = 0, 350), true));
+KD.surChangement(function maj(){
+  if (doigt && Date.now() - doigt < 5000) { clearTimeout(attenteRendu); attenteRendu = setTimeout(maj, 500); return; }
+  annoncer();
   ranger();
   if (estOp() && KD.statut().connecte && KD.statut().enLigne && KD.statut().derniere && Date.now() - battement > 5*60000) { battement = Date.now(); KD.poserEtat("vu:"+TAB.equipe, {t: new Date(Date.now()).toISOString()}); }      // « dernière réception » vue par le chef d'équipe
   // ne pas redessiner pendant une saisie au clavier ou dans une feuille ouverte
   const actif = document.activeElement; if (voile || (actif && /INPUT|TEXTAREA|SELECT/.test(actif.tagName))) { clearTimeout(attenteRendu); attenteRendu = setTimeout(() => KD.synchroniser(), 4000); return; }
   if (document.getElementById("cfCode2") && codeConnu() && !val("cfCode")) return afficher();      // le code des autres tablettes vient d'arriver
+  if (R.v === "nc" && NC && NC.mode === "plan" && posteActif()) { saisirNC(); return afficher(); }      // le planning vient peut-être de changer
   if (["pesee","nc","evenement","engin","cloture","config"].includes(R.v) || (!TAB) || (TAB.role === "ce" && !posteActif())) { const s = document.querySelector(".sync"); if (s) s.outerHTML = chipSync(); return; }
   afficher();
 });
+window.kitLireExcel = (L, pl) => { KD.planning = () => pl; memoPl = {}; const vrai = KD.etat; KD.etat = k => /^(plan|planning|ligne):/.test(k) ? null : vrai(k);
+  try { return itemsPlan(L).map(x => { const c = L === "L0/1" ? null : x.camp ? {matiere: x.camp.Matiere, granulo: x.camp.Granulo, sur: x.sur, planning: x.cle} : null, tab = ((pl.tableaux || [])[x.tab] || {}).titre || "", base = {texte: x.texte, tab, cle: x.cle}; if (L !== "L0/1" && !c) return base;
+    let pc; if (L === "L0/1") { const l = pl.lignes[L]; KD.planning = () => ({lignes: {[L]: [l.find(y => y.cle === x.cle)]}}); memoPl = {}; pc = planCampagne(L, null); KD.planning = () => pl; memoPl = {}; } else pc = planCampagne(L, c);
+    const o = {}; (pc ? pc.sortants : []).forEach(z => { if (z.lieu) o[z.flux] = z.lieu; }); const so = L === "L0/1" ? SORTIES[L] : sortantsDe(L, c), pg = progDe(L, x.texte), fixe = t => t.replace(/ (En|Puis) /g, m => m.toLowerCase());
+    return Object.assign(base, L === "L0/1" ? {m: "Mélange travée", g: "", sur: "NF IBA", de: "Travée", note: String(x.detail).split("\n").filter(z => /max|min/i.test(z)).join("\n").replace(/ +/g, " ").trim()} : {m: c.matiere, g: c.granulo || "", sur: x.sur, de: fixe((pc && pc.entrant && pc.entrant.lieu) || "")}, {s: so.map(f => [f, fixe(o[f] || "")]), det: pg ? pg.d : ""}); }); }
+  finally { KD.etat = vrai; } };
 (async () => {
+  if (/[?&]lecteur/.test(location.search)) return;
   try { await KD.init(); } catch(e) { console.warn(e); }
+  try { const t = +localStorage.getItem("kd_retour_planning") || 0; if (t) { localStorage.removeItem("kd_retour_planning"); if (Date.now() - t < 10*60000) return location.replace("planning.html"); } } catch(e) {}      // connexion demandée depuis la page planning
   if (TAB && Date.now() - KD.lire("kd_retour_config", 0) < 10*60000) { R = {v: "config"}; OUV = {t: Date.now(), h: codeConnu()}; }      // retour de la connexion Microsoft : on revient aux réglages
   KD.ecrire("kd_retour_config", 0);
   afficher(); KD.synchroniser(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});      // les saisies gardées ne sont pas effacées par Android

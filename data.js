@@ -31,8 +31,9 @@ const COLONNES = {
 
 /* ---------- mémoire locale ---------- */
 const mem = {};
-const lire = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e) { return (k in mem) ? mem[k] : d; } };
-const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) { mem[k] = v; } };
+const PFX = window.KIT_PREFIXE || "";      // la page planning garde ses données à part de celles de la tablette
+const lire = (k, d) => { try { const v = localStorage.getItem(PFX + k); return v ? JSON.parse(v) : d; } catch(e) { return (k in mem) ? mem[k] : d; } };
+const ecrire = (k, v) => { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch(e) { mem[k] = v; } };
 /* l'identifiant contient le moment de la saisie : il reste juste même si la saisie est envoyée des heures plus tard */
 const creeDe = cle => { const t = /^[a-z0-9]{12,16}$/.test(cle) ? parseInt(cle.slice(0, 8), 36) : NaN; return t > 1.7e12 && t < 2.2e12 ? new Date(t).toISOString() : ""; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -172,14 +173,33 @@ async function alignerRef(progres){
   for (const x of exist) { const r = {Ligne: x.fields.Title, Matiere: x.fields.Matiere, Granulo: x.fields.Granulo || ""}; const k = cle(r); vus.add(k);
     const actif = voulu.has(k) ? "oui" : "non"; const modele = parCle[k]; const maj = {};
     if ((x.fields.Actif || "oui") !== actif) { maj.Actif = actif; actif === "oui" ? on++ : off++; }
-    if (modele && modele.Sortants && !x.fields.Sortants) { maj.Sortants = modele.Sortants; so++; }
-    if (modele && modele.Entrants && !x.fields.Entrants) maj.Entrants = modele.Entrants;
+    const cor = corrige(Object.assign(r, { Sortants: x.fields.Sortants || "", Entrants: x.fields.Entrants || "" }));
+    if (modele && cor.Sortants !== (x.fields.Sortants || "")) { maj.Sortants = cor.Sortants; so++; }
+    if (modele && cor.Entrants !== (x.fields.Entrants || "")) maj.Entrants = cor.Entrants;
     if (Object.keys(maj).length) await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + x.id + "/fields", maj); }
   for (const r of (window.KIT_REF_INITIAL || [])) if (!vus.has(cle(r))) { await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields: { Title: r.Ligne, Matiere: r.Matiere, Granulo: r.Granulo, Actif: "oui", Sortants: r.Sortants || "", Entrants: r.Entrants || "" } }); add++; }
-  p(add + " ajoutées · " + off + " désactivées · " + on + " réactivées · sortants complétés sur " + so); await chargerRef(); p("Terminé");
+  p(add + " ajoutées · " + off + " désactivées · " + on + " réactivées · sortants corrigés sur " + so); await chargerRef(); p("Terminé");
 }
 
 /* ---------- lecture ---------- */
+/* Sortants et entrants livrés avant le 24/12 : remplacés par la version corrigée, sauf si quelqu'un les a changés dans SharePoint ou dans la page planning */
+const cleRef = r => [r.Ligne, r.Matiere, r.Granulo || ""].join("|"); let neufs = null;
+function corrige(r){
+  if (!neufs) { neufs = {}; (window.KIT_REF_INITIAL || []).forEach(x => neufs[cleRef(x)] = x); }
+  const n = neufs[cleRef(r)], av = (window.KIT_REF_AVANT || {})[cleRef(r)] || ["", ""]; if (!n) return r.Sortants ? Object.assign({}, r, { modifie: true }) : r;
+  const plat = t => String(t || "").replace(/\s+/g, " ").trim(), o = Object.assign({}, r), S = plat(r.Sortants), E = plat(r.Entrants);
+  if (!S || S === plat(av[0])) o.Sortants = n.Sortants; else if (S !== plat(n.Sortants)) o.modifie = true;
+  if (!E || E === plat(av[1])) o.Entrants = n.Entrants; return o;
+}
+let refVue = null, refSrc = null;
+function refCorrigee(){ const src = ref && ref.length ? ref : window.KIT_REF_INITIAL || []; if (src !== refSrc) { refSrc = src; refVue = src.map(corrige); const la = new Set(src.map(cleRef)); (window.KIT_REF_INITIAL || []).forEach(x => { if ((window.KIT_REF_NEUVES || []).includes(cleRef(x)) && !la.has(cleRef(x))) refVue.push(x); }); } return refVue; }
+/* page planning : ajoute une campagne à la liste autorisée, ou change ses sortants habituels */
+async function majRef(r){
+  const s = await site(), lid = await liste(L_CAMP), l = await toutLire(L_CAMP), x = l.find(y => cleRef({Ligne: y.fields.Title, Matiere: y.fields.Matiere, Granulo: y.fields.Granulo}) === cleRef(r));
+  const f = { Actif: "oui", Sortants: r.Sortants || "", Entrants: r.Entrants || "" };
+  if (x) await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + x.id + "/fields", f); else await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields: Object.assign({ Title: r.Ligne, Matiere: r.Matiere, Granulo: r.Granulo || "" }, f) });
+  await chargerRef(); prevenir();
+}
 async function chargerRef(){
   try {
     const r = await toutLire(L_CAMP);
@@ -228,7 +248,7 @@ async function pousser(){
       const e = etat[op.cle], rev = e.rev || 0; const lid = await liste(L_ETAT);
       if (!e.id) { const r = await toutLire(L_ETAT, "fields/Title eq '" + op.cle + "'"); if (r.length) e.id = r[0].id; }
       const envoye = e.v; let fin = e.v;
-      if (e.id && op.cle.startsWith("ligne:")) { const x = await graph("GET", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "?$expand=fields"); let sv = null; try { sv = JSON.parse(x.fields.Valeur || "null"); } catch(z) {} fin = fusionner(e.base, e.v, sv); }
+      if (e.id && /^(ligne|plan):/.test(op.cle)) { const x = await graph("GET", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "?$expand=fields"); let sv = null; try { sv = JSON.parse(x.fields.Valeur || "null"); } catch(z) {} fin = op.cle.startsWith("plan:") ? fusionPlan(e.base, e.v, sv) : fusionner(e.base, e.v, sv); }
       const val = JSON.stringify(fin);
       if (!e.id) { const r = await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields: { Title: op.cle, Valeur: val } }); e.id = r.id; }
       else await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "/fields", { Valeur: val });
@@ -260,9 +280,9 @@ let enCours = false;
 function oublierAvant(t){
   const neufs = Object.values(items).filter(x => (creeDe(x.cle) || x.cree || "") > t && x.sale), cles = new Set(neufs.map(x => x.cle));
   items = {}; neufs.forEach(x => items[x.cle] = x);
-  file = file.filter(o => o.op === "config" || (o.op === "saisie" && cles.has(o.cle)) || (o.op === "etat" && neufs.length && etat[o.cle] && etat[o.cle].sale));
-  const gardes = new Set(file.filter(o => o.op === "etat").map(o => o.cle)); Object.keys(etat).forEach(k => { if (!gardes.has(k)) delete etat[k]; else { delete etat[k].id; delete etat[k].base; } });
-  if (!neufs.length) ["kd_cont", "kd_poste_op", "kd_op_ligne", "kd_essai_fin", "kd_dernier_ce"].forEach(k => localStorage.removeItem(k));
+  file = file.filter(o => o.op === "config" || (o.op === "saisie" && cles.has(o.cle)) || (o.op === "etat" && String(o.cle).startsWith("plan:")) || (o.op === "etat" && neufs.length && etat[o.cle] && etat[o.cle].sale));
+  const gardes = new Set(file.filter(o => o.op === "etat").map(o => o.cle)); Object.keys(etat).forEach(k => { if (k.startsWith("plan:")) return; if (!gardes.has(k)) delete etat[k]; else { delete etat[k].id; delete etat[k].base; } });
+  if (!neufs.length) ["kd_cont", "kd_poste_op", "kd_op_ligne", "kd_essai_fin", "kd_dernier_ce"].forEach(k => localStorage.removeItem(PFX + k));
   derniereSync = null; ecrire("kd_raz", t); sauver();
 }
 async function verifierRaz(){
@@ -278,7 +298,7 @@ async function remiseAZero(progres){
     const le = await liste(L_ETAT), raz = (await toutLire(L_ETAT)); const m = raz.find(x => x.fields.Title === "raz"), v = JSON.stringify({ t });
     // la marque d'abord : si le réseau coupe au milieu, il suffit de recommencer
     if (m) await graph("PATCH", "/sites/" + s + "/lists/" + le + "/items/" + m.id + "/fields", { Valeur: v }); else await graph("POST", "/sites/" + s + "/lists/" + le + "/items", { fields: { Title: "raz", Valeur: v } });
-    const ls = await liste(L_SAISIES), tout = [...(await toutLire(L_SAISIES)).map(x => [ls, x.id]), ...raz.filter(x => x.fields.Title !== "raz").map(x => [le, x.id])];
+    const ls = await liste(L_SAISIES), tout = [...(await toutLire(L_SAISIES)).map(x => [ls, x.id]), ...raz.filter(x => x.fields.Title !== "raz" && !String(x.fields.Title).startsWith("plan:")).map(x => [le, x.id])];
     for (const [l, id] of tout) { await graph("DELETE", "/sites/" + s + "/lists/" + l + "/items/" + id).catch(e => { if (e.status !== 404) throw e; }); if (++n % 10 === 0 && progres) progres(n + " / " + tout.length); }
     oublierAvant(t); return n;
   } finally { enCours = false; prevenir(); }
@@ -303,32 +323,33 @@ async function synchroniser(){
    les cases de gauche à droite (ordre de passage) ; la 1re ligne de texte de chaque case = la campagne prévue. */
 let planning = lire("kd_planning", null), planningMaj = 0, planningFichier = lire("kd_planning_fichier", null);
 function analyserPlanning(values){
-  const txt = v => String(v ?? "").trim();
-  let r0 = -1, c0 = -1, titre = "";
-  values.forEach((row, r) => row.forEach((v, c) => { if (r0 < 0 && /Programme de production du/i.test(txt(v))) { r0 = r; c0 = c; titre = txt(v); } }));
-  if (r0 < 0) return null;
-  let cFin = values[r0].length, rDer = r0;
-  for (let r = r0; r < values.length; r++) if (/^Ligne\s*\d/i.test(txt(values[r][c0]))) rDer = r;
-  for (let r = r0; r <= rDer; r++) values[r].forEach((v, c) => { if (c > c0 && /^Astreinte/i.test(txt(v)) && c < cFin) cFin = c; });
-  values[r0].forEach((v, c) => { if (c > c0 && /Programme de production/i.test(txt(v)) && c < cFin) cFin = c; });
-  const lignes = {};
-  for (let r = r0; r < values.length; r++) {
-    const m = /^Ligne\s*(\d)/i.exec(txt(values[r][c0])); if (!m) continue;
-    const L = m[1] === "1" ? "L0/1" : "L" + m[1]; const liste = [];
-    for (let c = c0 + 1; c < cFin; c++) { const t = txt(values[r][c]); if (!t) continue;
-      const prem = t.split("\n").map(x => x.trim()).filter(Boolean)[0] || ""; if (prem) liste.push({ texte: prem, detail: t, col: c, r }); }
-    lignes[L] = liste;
-  }
-  // texte complet de chaque case : la case + ce qui est écrit dessous (même colonne et colonne voisine) jusqu'à la ligne suivante
-  const rLignes = []; for (let r = r0; r < values.length; r++) if (/^Ligne\s*\d/i.test(txt(values[r][c0]))) rLignes.push(r);
-  Object.values(lignes).forEach(liste => liste.forEach(it => {
-    const fin = rLignes.find(x => x > it.r) || Math.min(values.length, it.r + 8); const morceaux = [];
-    for (let r = it.r; r < fin; r++) for (const c of [it.col, it.col + 1]) { if (r === it.r && c !== it.col) continue; const t = txt((values[r] || [])[c]); if (t) morceaux.push(t); }
-    it.bloc = morceaux.join("\n"); delete it.r;
-  }));
-  const d = /(\d{1,2})\s+(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+(\d{4})/i.exec(titre);
-  const mois = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-  return { titre, date: d ? d[3] + "-" + String(mois.indexOf(d[2].toLowerCase()) + 1).padStart(2, "0") + "-" + d[1].padStart(2, "0") : "", lignes };
+  const txt = v => String(v ?? "").trim(), vide = v => !txt(v), RL = /^Ligne\s*(\d)/i, mois = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  // un tableau = une colonne qui porte un titre « Programme de production … » (le plus bas) et, dessous, des cases « Ligne 1 », « Ligne 2 »…
+  const titres = {}; values.forEach((row, r) => row.forEach((v, c) => { if (/Programme de production/i.test(txt(v))) titres[c] = { r, c, titre: txt(v).split("\n")[0].trim() }; }));
+  const blocs = Object.values(titres).filter(b => { b.lig = []; for (let r = b.r; r < values.length; r++) if (RL.test(txt(values[r][b.c]))) b.lig.push(r); return b.lig.length; }).sort((a, b) => a.c - b.c);
+  if (!blocs.length) return null;
+  const dateDe = t => { let m = /(\d{1,2})\s+([a-zéû]+)\s+(\d{4})/i.exec(t); if (m && mois.includes(m[2].toLowerCase())) return m[3] + "-" + String(mois.indexOf(m[2].toLowerCase()) + 1).padStart(2, "0") + "-" + m[1].padStart(2, "0"); m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t); return m ? m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0") : ""; };
+  blocs.forEach((b, i) => { b.bord = blocs[i + 1] ? blocs[i + 1].c : Math.max(...values.map(r => r.length)); b.date = dateDe(b.titre); });
+  blocs.sort((a, b) => b.date.localeCompare(a.date));      // le tableau le plus récent d'abord
+  const lignes = {}, vus = new Set();
+  blocs.forEach((b, i) => {
+    let cFin = b.bord; const der = b.lig[b.lig.length - 1];
+    for (let r = b.r; r <= der; r++) values[r].forEach((v, c) => { if (c > b.c && /^Astreinte/i.test(txt(v)) && c < cFin) cFin = c; });
+    b.lig.forEach((r, k) => {
+      // fin de la ligne : la « Ligne » suivante, ou un message, ou une rangée vide
+      let fin = b.lig[k + 1] || values.length; for (let q = r + 1; q < fin; q++) if (!vide(values[q][b.c]) || values[q].slice(b.c + 1, cFin).every(vide)) { fin = q; break; }
+      const n = RL.exec(txt(values[r][b.c]))[1], L = n === "1" ? "L0/1" : "L" + n; let dernier = b.c;
+      for (let c = b.c + 1; c < cFin; c++) { const t = txt(values[r][c]); if (!t) continue;
+        if (c - dernier > 4) break;                                            // cases mises de côté plus loin à droite : ce n'est plus le programme
+        dernier = c; const prem = t.split("\n").map(x => x.trim()).filter(Boolean)[0]; if (!prem) continue;
+        const morceaux = [t]; for (let q = r + 1; q < fin; q++) for (const cc of [c, c + 1]) { const x = cc < cFin ? txt((values[q] || [])[cc]) : ""; if (x) morceaux.push(x); }
+        const bloc = morceaux.join("\n"); if (vus.has(L + bloc)) continue; vus.add(L + bloc);
+        const l = lignes[L] = lignes[L] || []; let cle = prem; for (let z = 2; l.some(x => x.cle === cle); z++) cle = prem + " (" + z + ")";
+        l.push({ cle, texte: prem, detail: t, bloc, tab: i, col: c }); }
+    });
+  });
+  const rec = blocs[0];
+  return { titre: rec.titre, date: rec.date, tableaux: blocs.map(b => ({ titre: b.titre, date: b.date })), lignes };
 }
 async function fichierPlanning(){
   if (planningFichier) return planningFichier;
@@ -345,7 +366,7 @@ async function fichierPlanning(){
   ecrire("kd_planning_fichier", planningFichier); return planningFichier;
 }
 async function lirePlanning(force){
-  if (!statut.connecte || (!force && Date.now() - planningMaj < 10 * 60000)) return planning;
+  if (!statut.connecte || (!force && Date.now() - planningMaj < 2 * 60000)) return planning;
   planningMaj = Date.now();
   try {
     const f = await fichierPlanning();
@@ -382,6 +403,13 @@ function fusionner(base, local, serveur){
   });
   return out;
 }
+/* planning : l'ordre de celui qui enregistre, sans perdre ce qu'une autre personne vient d'ajouter, de changer ou de retirer */
+function fusionPlan(base, local, serveur){
+  if (!serveur || !Array.isArray(serveur.items)) return local; const J = JSON.stringify, par = l => { const o = {}; ((l || {}).items || []).forEach(x => o[x.id] = x); return o; }, b = par(base), l = par(local), s = par(serveur), items = [];
+  (local.items || []).forEach(x => { if (b[x.id] && !s[x.id] && J(b[x.id]) === J(x)) return; items.push(b[x.id] && s[x.id] && J(b[x.id]) === J(x) ? s[x.id] : x); });
+  serveur.items.forEach((x, i) => { if (!b[x.id] && !l[x.id]) { const av = i ? items.findIndex(y => y.id === serveur.items[i - 1].id) : -1; items.splice(av + 1, 0, x); } });
+  return Object.assign({}, serveur, local, { items });
+}
 function poserEtat(cle, v){
   const av = etat[cle] || {}; if (!av.sale) av.base = av.v || null; etat[cle] = av;
   etat[cle] = Object.assign(etat[cle] || {}, { v, sale: true, rev: ((etat[cle] || {}).rev || 0) + 1 });
@@ -392,15 +420,15 @@ function poserConfig(cle, v){ conf[cle] = Object.assign(conf[cle] || {}, { v });
 
 window.KD = {
   init, connecter, deconnecter, synchroniser, preparer, alignerRef, chargerRef,
-  ajouter, modifier, supprimer, poserEtat, poserConfig,
+  ajouter, modifier, supprimer, poserEtat, poserConfig, recu: () => derniereSync,
   items: () => Object.values(items), item: cle => items[cle],
-  etat: cle => (etat[cle] || {}).v, planning: () => planning, lirePlanning, analyserPlanning, ref: () => ref && ref.length ? ref : window.KIT_REF_INITIAL || [], config: cle => (conf[cle] || {}).v,
+  etat: cle => (etat[cle] || {}).v, planning: () => planning, lirePlanning, analyserPlanning, ref: refCorrigee, majRef, config: cle => (conf[cle] || {}).v,
   statut: () => statut, surChangement: f => ecouteurs.push(f),
   remiseAZero, compterTout,
   viderLocal: () => { items = {}; etat = {}; file = []; derniereSync = null; sauver(); prevenir(); },
   lire, ecrire
 };
-window.addEventListener("online", () => synchroniser());
+if (!/[?&]lecteur/.test(location.search)) window.addEventListener("online", () => synchroniser());
 window.addEventListener("offline", () => majStatut({ enLigne: false }));
-setInterval(synchroniser, 15000);
+if (!/[?&]lecteur/.test(location.search)) { setInterval(synchroniser, 10000); document.addEventListener("visibilitychange", () => { if (!document.hidden) synchroniser(); }); }      // toutes les 10 s, et dès qu'on rallume l'écran
 })();
