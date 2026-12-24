@@ -75,7 +75,7 @@ main{flex:1;padding:22px 26px 28px;display:flex;flex-direction:column;gap:16px}
 .valeurs{background:#fff;padding:12px;display:flex;justify-content:center;gap:24px;font-size:14px;font-weight:700;letter-spacing:1.5px;color:var(--gris)}
 .valeurs i{color:var(--cuivre);font-style:normal}
 /* navigation */
-nav{background:var(--petrole);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 14px 16px;position:sticky;bottom:0;z-index:5}
+nav{background:var(--petrole);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px 14px 16px;position:sticky;bottom:0;z-index:5}
 nav button{background:none;border:0;color:#cfe3e7;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:16px;font-size:15px}
 nav button svg{width:26px;height:26px}
 nav button.on{color:#fff;font-weight:700;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
@@ -146,7 +146,7 @@ footer .info{flex:1;font-size:16px;color:var(--gris)}footer .info b{color:var(--
 .voile{position:fixed;inset:0;background:rgba(17,29,33,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .feuille{background:#fff;width:100%;border-radius:26px 26px 0 0;padding:22px 26px 26px;display:flex;flex-direction:column;gap:16px;max-height:92vh;overflow:auto}
 .feuille h2{margin:0;font-size:24px}
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--texte);color:#fff;padding:14px 22px;border-radius:14px;font-size:17px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:var(--texte);color:#fff;max-width:92vw;width:max-content;box-shadow:0 8px 24px rgba(0,0,0,.28);padding:14px 22px;border-radius:14px;font-size:17px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.vu{opacity:1}
 .attente{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:40px;color:var(--gris);font-size:19px}
 table{width:100%;border-collapse:collapse;font-size:16.5px}
@@ -290,6 +290,10 @@ nav button.on{box-shadow:none;font-weight:600}
 .opn{font-size:34px;font-weight:700;color:var(--petrole)}.oparr{background:var(--arret);color:#fff;border-radius:16px;padding:11px 16px;font-size:18px;font-weight:600}.opb{font-size:21px;padding:18px}
 .opl .ou{padding:0;border:0;gap:10px}.opl .ou>div{padding:12px 14px;border-radius:18px;flex-direction:column;gap:6px}.opl .ou>div>div{width:100%}.opl .ou i{width:auto;font-size:16px;padding:0}.opl .our{font-size:18px;padding:4px 0}.opl .our b{font-size:22px}.opl .our b.vide{font-size:16px}
 #logo{pointer-events:none;-webkit-touch-callout:none;user-select:none}.lg,.marque #logo{touch-action:none}.marque #logo{pointer-events:auto}
+.clavier .pave{display:none}.poids{border:2.5px solid transparent;border-radius:14px;padding:4px 10px;margin:-4px -4px -4px 0}.prow.actif .poids.vise,.pzBenne.vise{border-color:var(--cuivre);background:#fff6ec}
+.pzBenne{width:100%;text-align:left;font:inherit;font-size:22px;font-weight:700;border:2.5px solid var(--bord);border-radius:14px;padding:12px 16px;background:#fff;color:var(--texte)}.pzBenne.vide{color:var(--gris);font-weight:600;font-size:19px}.prow.ko .pzBenne.vide{border-color:var(--arret);background:#fbeeec}
+button.sync{position:relative}button.sync::after{content:"";position:absolute;inset:-14px -12px}.heros button.sync{background:rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;margin-right:-4px}
+nav.navop{display:flex;justify-content:flex-end;background:transparent;box-shadow:none;border:0;position:static;padding:4px 14px 12px}nav.navop button{flex:none;display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--gris);background:transparent;padding:10px 14px;width:auto}nav.navop svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -320,6 +324,7 @@ const I = {
   prod2:'<path d="M4 20h16"/><rect x="5" y="12" width="3" height="7"/><rect x="10.5" y="8" width="3" height="11"/><rect x="16" y="10" width="3" height="9"/>',
   fin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', engin:'<path d="M3 17V9h7l3 4h4v4"/><circle cx="7" cy="18" r="2"/><circle cx="16" cy="18" r="2"/><path d="M17 13V6l4 7"/>',
   perso:'<circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c.6-4.2 3.8-6.5 8-6.5s7.4 2.3 8 6.5"/>', soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>', lune:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  reglages:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/>',
   liste:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/>', eclair:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   pesee:'<path d="M12 3v3M5 9h14l-2 11H7z"/><path d="M9 13h6"/>', drapeau:'<path d="M4 22V4h12l-2 4 2 4H4"/>', perso:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/>',
   stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>'
@@ -412,11 +417,11 @@ function chipSync(){ const s = KD.statut();
   if (!s.enLigne) return b("Sans réseau"+n);
   if (s.pb) return b((s.pb === "listes" ? "SharePoint à préparer" : s.pb === "refus" || s.pb === "introuvable" ? "Accès refusé" : "Problème d’envoi")+n);
   if (s.attente) return b("Envoi… "+s.attente);
-  return '<div class="sync"><i></i>En direct</div>'; }
+  return '<button class="sync" data-a="voirEtat"><i></i>En direct</button>'; }
 function marque(t1, t2, sous, droite){ return '<header class="marque"><img src="logo_cyclamen.png" alt="Cyclamen" id="logo"><div class="sep"></div><div><h1>'+esc(t1)+' <span>'+esc(t2)+'</span></h1><div class="sous">'+sous+'</div></div><div class="droite">'+(droite||"")+'</div></header>'; }
 function tete(titre, sous, droite, ferme){ const [a, ...b] = titre.split(" ");
   return '<header class="tete"><button class="rond" data-a="'+(ferme ? "fermer" : "retour")+'" aria-label="'+(ferme ? "Fermer" : "Retour")+'">'+svg(ferme ? "croix" : "retour")+'</button><div class="sep"></div><div><h1>'+deux(a, b.join(" "))+'</h1>'+(sous ? '<div class="sous">'+sous+'</div>' : "")+'</div><div class="droite">'+(droite||"")+'</div></header>'; }
-function navCE(actif){ const t = [["accueil","Lignes","lignes"],["arrets","Arrêts","arrets"],["saisies","Saisies","saisies"],["production","Production","prod"],["finposte","Fin de poste","fin"]];
+function navCE(actif){ const t = [["accueil","Lignes","lignes"],["arrets","Arrêts","arrets"],["saisies","Saisies","saisies"],["production","Production","prod"],["finposte","Fin de poste","fin"],["reglages","Réglages","reglages"]];
   const coul = {accueil:"var(--prod)", arrets:"var(--arret)", saisies:"var(--saisies)", production:"var(--production)", finposte:"var(--saisies)"}, fond = {accueil:"#e4edef", arrets:"#f8e6e3", saisies:"#e8e8f4", production:"#f3e7da", finposte:"#e8e8f4"};
   return '<nav>'+t.map(([v, l, ic]) => '<button data-a="nav" data-v="'+v+'" class="'+(v===actif?"on":"")+'" style="'+(v===actif?"color:"+coul[v]+";background:"+fond[v]:"")+'">'+svg(ic)+l+'</button>').join("")+'</nav>'; }
 const chips = (cls, liste, sel, act, extra) => '<div class="chips '+cls+'">'+liste.map(x => { const [v, l, dis] = Array.isArray(x) ? x : [x, x]; return '<button class="chip'+(v===sel?" on":"")+(extra||"")+'" data-a="'+act+'" data-v="'+esc(v)+'"'+(dis?" disabled":"")+'>'+esc(l)+'</button>'; }).join("")+'</div>';
@@ -424,10 +429,14 @@ const chips = (cls, liste, sel, act, extra) => '<div class="chips '+cls+'">'+lis
 /* ---------- règles métier ---------- */
 function sortieLib(L, s, camp){ if (!camp || (L !== "L3" && L !== "L5") || (s !== "Passant" && s !== "Éjecté")) return s; const m = /^(Tir|Net)\s+(.*)$/i.exec(camp.matiere || ""); if (!m) return s;
   const tir = /^tir/i.test(m[1]); if ((tir && s === "Éjecté") || (!tir && s === "Passant")) return s+" · "+m[2]; return s+" · le reste"; }
-function sortantsDe(L, camp){
+function sortantsRef(L, camp){
   if (camp && L !== "L0/1" && L !== "ZZ") { const r = KD.ref().find(x => x.Ligne === L && x.Matiere === camp.matiere && x.Granulo === (camp.granulo || ""));
     const l = r && r.Sortants ? r.Sortants.split(/\s*;\s*/).filter(Boolean) : []; if (l.length) return l; }
-  return SORTIES[L] || [];
+  return [];
+}
+function sortantsDe(L, camp){
+  const ref = sortantsRef(L, camp); let plan = camp && camp.psort; if (!plan && camp) { const c = planCampagne(L, camp); plan = c ? c.sortants.map(o => o.flux) : []; }
+  const l = [...new Set([...(plan || []), ...ref])]; return l.length ? l : SORTIES[L] || [];
 }
 function nomCamp(c){ if (!c) return ""; return c.matiere + (c.passage && c.passage !== "Sans objet" ? " "+c.passage : "") + (c.granulo ? " · "+c.granulo : "") + (c.sur ? " sur "+c.sur : ""); }
 function entrantsDe(L, mat, gra){ const r = KD.ref().find(x => x.Ligne === L && x.Matiere === mat && x.Granulo === (gra || "")); return r && r.Entrants ? r.Entrants.split(/\s*;\s*/).filter(Boolean) : []; }
@@ -508,32 +517,52 @@ function manques(P){
 }
 
 /* ---------- contenants : alvéole (gardée d'une pesée à l'autre) ou benne (demandée à chaque fois) ---------- */
-const AVEC_CONTENANT = L => true, CONTENANT_OBLIGATOIRE = L => L !== "L0/1";
+const AVEC_CONTENANT = L => true, CONTENANT_OBLIGATOIRE = L => true;
+const alvTxt = a => /^trav/i.test(a) ? "Travée" : "Alvéole "+a;
 /* Où prendre l'entrant, où déposer les sortants : renseigné par le chef d'équipe (camp.ou), sinon dernier endroit utilisé, sinon planning */
 const fluxDe = (L, camp) => [...(L === "ZZ" ? [] : ["Entrant"]), ...(L === "L0/1" ? [] : sortantsDe(L, camp))];
 const ouDe = (L, camp) => camp ? {ou: camp.ou, t: camp.ouT || ""} : {ou: etatLigne(L).ou, t: etatLigne(L).ouT || ""};
 function itemPlanning(L, camp){ const pl = KD.planning(), l = pl && pl.lignes && pl.lignes[L]; if (!l || !camp) return null;
   return l.find(x => x.texte === camp.planning) || l.find(x => { const r = reconnaitre(L, x.texte); return r.campagne && r.campagne.Matiere === camp.matiere && (r.campagne.Granulo || "") === (camp.granulo || ""); }) || null; }
-function ouPlanning(L, camp){
-  const it = itemPlanning(L, camp), out = {}; if (!it) return out;
-  const l = (it.bloc || it.detail || "").split("\n").map(x => x.trim()).filter(Boolean), joli = t => { t = t.replace(/^(en|vers|sur)\s+/i, "").replace(/\b(alv[ée]oles?|alv)\b\.?\s*/gi, "").replace(/\s+/g, " ").trim(); return t.charAt(0).toUpperCase()+t.slice(1).replace(/\b([a-z])(\d)/g, (m, a, b) => a.toUpperCase()+b); };
-  const suite = i => { const o = []; for (let k = i+1; k < l.length && /^(en|puis|vers|sur|benne|bb)\b/i.test(l[k]) && !/:/.test(l[k]); k++) o.push(l[k]); return o; };
-  const mots = t => sansAccent(t).replace(/^(ejecte|passant|entrant)\s*:?/, "").split(/[^a-z0-9-]+/).filter(w => w && !/^(l\d|brut|ligne|de)$/.test(w)).map(w => w.replace(/s$/, ""));
-  // sortants : la ligne du planning qui porte le même nom, puis « en… / vers… / puis… »
-  sortantsDe(L, camp).forEach(f => { let best = -1, sc = 0; const mf = mots(f);
-    l.forEach((x, i) => { if (i === 0 || /^(entrant|en|puis|vers|sur|programme)\b/i.test(x)) return; const nom = x.split(/\s(?:en|vers|puis)\s/i)[0], mx = mots(nom); if (!mx.length || !mf.length || !(sansAccent(f) === sansAccent(x.split(":")[0]) || mx[0] === mf[0]) || mf.some(w => /^r-?\d/.test(w) && !mx.includes(w))) return;
-      const n = mf.filter(w => mx.includes(w)).length - mx.filter(w => !mf.includes(w)).length*.5 + (sansAccent(f) === sansAccent(x.split(":")[0]) ? 5 : 0); if (n > sc) { sc = n; best = i; } });
-    if (best < 0) return; const m = /\s((?:en|vers|puis)\s.*)$/i.exec(l[best]), t = [m ? m[1] : "", ...suite(best)].filter(Boolean).join(" "); if (t) out[f] = joli(t); });
-  const e = l.findIndex(x => /^entrant/i.test(x)); let t = e >= 0 ? suite(e).join(" ") : ""; if (!t) { const m = /\bsur\s+((?:alv\S*\s+)?[a-z]\d{0,2}(?:\s+droite?|\s+gauche)?)\s*$/i.exec(l[0] || ""); if (m) t = m[1]; } if (t) out.Entrant = joli(t);
-  return out;
+const jolieu = t => { t = t.replace(/^(en|vers|sur)\s+/i, "").replace(/\b(alv[ée]oles?|alv)\b\.?\s*/gi, "").replace(/\s+/g, " ").trim(); return t.charAt(0).toUpperCase()+t.slice(1).replace(/\b([a-z])(\d)/g, (m, a, b) => a.toUpperCase()+b); };
+const joliNom = t => { t = t.replace(/\s+/g, " ").trim(); return t.charAt(0).toUpperCase()+t.slice(1).replace(/\b(hp|sc|iba|nf|ml)\b/gi, m => m.toUpperCase()); };
+const RE_LIEU = /^(?:alv\S*\s+)?[a-z]\d{0,2}(?:\s+droite?|\s+gauche)?$/i;
+function lireCase(texte){
+  const l = String(texte||"").split("\n").map(x => x.trim()).filter(Boolean), r = {entrant: null, sortants: []}; let cible = null;
+  const t0 = l[0] || "", m0 = /\bsur\s+(.+)$/i.exec(t0); if (m0) r.entrant = RE_LIEU.test(m0[1]) ? {nom: "", lieu: jolieu(m0[1])} : {nom: joliNom(m0[1]), lieu: ""};
+  for (const x of l.slice(1)) {
+    let m;
+    if (/^(programme|max\b|l[ée]ger|\d+\s*min|[\d\s.]+$)/i.test(x) || /^[a-z]\d{0,2}\s*\/\s*[a-z]\d{0,2}$/i.test(x)) { cible = null; continue; }
+    if ((m = /^entrants?\s*:\s*(.+)$/i.exec(x))) { r.entrant = {nom: joliNom(m[1]), lieu: r.entrant && !r.entrant.nom ? r.entrant.lieu : ""}; cible = r.entrant; continue; }
+    if (/^(en|puis|vers|sur|benne|bb)\b/i.test(x)) { if (cible) cible.lieu = jolieu([cible.lieu, x].filter(Boolean).join(" ")); continue; }
+    if (/\S\s+sur\s+/i.test(x) && !/:/.test(x)) break;                                    // la campagne suivante commence dans la même case
+    const pre = /^([ée]ject[ée]|passant)\s*:\s*/i.exec(x), y = pre ? x.slice(pre[0].length) : x;
+    if (!pre && (m = /^([a-z]\d{0,2})\s*:\s*(.+)$/i.exec(y))) { const q = /^(.*?)\s+(puis\s+.*)$/i.exec(m[2]); cible = {nom: joliNom(q ? q[1] : m[2]), lieu: jolieu(m[1]+(q ? " "+q[2] : ""))}; r.sortants.push(cible); continue; }
+    if ((m = /^(.+?)\s+((?:en|vers|puis)\s+.+)$/i.exec(y))) { cible = {nom: joliNom(m[1]), lieu: jolieu(m[2])}; r.sortants.push(cible); continue; }
+    if (pre) { cible = {nom: joliNom(y), lieu: ""}; r.sortants.push(cible); continue; }
+    cible = null;                                                                     // remarque, nom de personne, téléphone…
+  }
+  return r;
 }
+const motsNom = t => sansAccent(t).split(/[^a-z0-9-]+/).filter(w => w && !/^(l\d|brut|ligne|de)$/.test(w)).map(w => w.replace(/s$/, ""));
+/* même produit écrit autrement (« Lourds 6 Brut » = « Lourds Brut 6 L2 ») ; les codes R-6-0A doivent être identiques */
+function ressemble(a, b){ const x = motsNom(a), y = motsNom(b), code = w => /^r-?\d/.test(w); if (!x.length || !y.length || x[0] !== y[0] || x.filter(code).join() !== y.filter(code).join()) return 0;
+  return 1 + x.filter(w => y.includes(w)).length - x.filter(w => !y.includes(w)).length*.3 - y.filter(w => !x.includes(w)).length*.3; }
+/* sortants d'une campagne prévue au planning : le nom du référentiel quand il existe, sinon celui du planning */
+function planCampagne(L, camp){
+  const it = itemPlanning(L, camp); if (!it) return null; const c = lireCase(it.bloc || it.detail), pris = new Set(), ref = sortantsRef(L, camp);
+  c.sortants.forEach(o => { const b = ref.filter(f => !pris.has(f)).map(f => [f, ressemble(o.nom, f)]).filter(z => z[1] > .4).sort((a, d) => d[1] - a[1])[0]; o.flux = b ? b[0] : o.nom; pris.add(o.flux); });
+  return c;
+}
+function ouPlanning(L, camp){ const c = camp && planCampagne(L, camp), out = {}; if (!c) return out; if (c.entrant && c.entrant.lieu) out.Entrant = c.entrant.lieu; c.sortants.forEach(o => { if (o.lieu && !out[o.flux]) out[o.flux] = o.lieu; }); return out; }
 /* « D2 puis travée » → alvéole D2 ; « Benne puis L1 » → benne */
-function lireLieu(t){ const x = String(t||"").split(/\bpuis\b/i)[0].trim(); if (/\b(benne|bb)\b/i.test(x)) return {type: "benne"};
+function lireLieu(t){ const x = String(t||"").split(/\bpuis\b/i)[0].trim(); if (/\b(benne|bb|bm)\b/i.test(x)) return {type: "benne"}; if (/^trav/i.test(x)) return {type: "alv", code: "Travée"};
   const m = /^(?:en\s+|alv\S*\s+)?([a-z]\d{0,2}(?:\s+droite?|\s+gauche)?)$/i.exec(x); return m ? {type: "alv", code: m[1].toUpperCase()} : null; }
 const lieuMem = m => m.type === "alv" ? m.code : "Benne";
-function lieu(L, flux, camp){ const o = ouDe(L, camp), t = (o.ou || {})[flux], m = memContenants(L)[flux]; if (t && !(m && (m.t || "") > o.t)) return t; if (m) return lieuMem(m); return ouPlanning(L, camp)[flux] || ""; }
+function lieu(L, flux, camp){ const o = ouDe(L, camp), t = (o.ou || {})[flux], m = L === "L0/1" ? null : memContenants(L)[flux]; if (t && !(m && (m.t || "") > o.t)) return t; if (m) return lieuMem(m); return ouPlanning(L, camp)[flux] || (L === "L0/1" ? "Travée" : ""); }
 function memContenants(L){ const e = etatLigne(L); return (e.camp ? (KD.lire("kd_cont", {})[e.camp.cle] || e.camp.cont) : e.cont) || {}; }
 function alveolesPlanning(L){
+  if (L === "L0/1") { const m = lireLieu((ouDe(L, null).ou || {}).Entrant); return m && m.code && m.code !== "Travée" ? ["Travée", m.code] : ["Travée"]; }
   const e = etatLigne(L), pl = KD.planning(); if (!pl || !pl.lignes || !pl.lignes[L]) return [];
   const items = pl.lignes[L], txtCamp = e.camp && e.camp.planning;
   const it = (txtCamp && items.find(x => x.texte === txtCamp)) || (e.camp ? null : items[0]);
@@ -544,8 +573,8 @@ function alveolesPlanning(L){
   const c = e.camp, o = ouDe(L, c).ou || {}; Object.keys(o).forEach(f => { const m = lireLieu(o[f]); if (m && m.code) pousse(m.code); });
   return out;
 }
-function contenantInitial(L, flux){ const camp = etatLigne(L).camp, m0 = memContenants(L)[flux], t = lieu(L, flux, camp), m = m0 && lieuMem(m0) === t ? m0 : lireLieu(t) || (t ? null : m0); if (!m) return {ct: "", alv: "", benne: ""}; return m.type === "alv" ? {ct: "alv", alv: m.code, benne: ""} : {ct: "benne", alv: "", benne: ""}; }
-const contTxt = f => f.Alveole && f.Type === "Pesée" ? "alvéole " + f.Alveole : f.Benne ? "benne " + f.Benne + (f.Type === "Pesée" ? (f.Flux === "Entrant" ? " déchargée" : " chargée") : "") : "";
+function contenantInitial(L, flux){ const camp = etatLigne(L).camp, m0 = L === "L0/1" ? null : memContenants(L)[flux], t = lieu(L, flux, camp), m = m0 && lieuMem(m0) === t ? m0 : lireLieu(t) || (t ? null : m0); if (!m) return {ct: "", alv: "", benne: ""}; return m.type === "alv" ? {ct: "alv", alv: m.code, benne: ""} : {ct: "benne", alv: "", benne: ""}; }
+const contTxt = f => f.Alveole && f.Type === "Pesée" ? alvTxt(f.Alveole).replace(/^A/, "a").replace(/^T/, "t") : f.Benne ? "benne " + f.Benne + (f.Type === "Pesée" ? (f.Flux === "Entrant" ? " déchargée" : " chargée") : "") : "";
 
 /* ---------- planning ---------- */
 const sansAccent = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\bligne\s*(\d)/g, "l$1").replace(/\s+/g, " ").trim();
@@ -602,6 +631,7 @@ function afficher(){
 }
 let touches5 = [];
 function lier(){
+  document.body.classList.remove("clavier");
   const logo = document.getElementById("logo");
 if (logo) { const z = logo.closest(".lg") || logo; let t;      // appui long, ou 5 touches rapides (Android peut intercepter l'appui long)
     z.addEventListener("contextmenu", e => e.preventDefault());
@@ -633,7 +663,7 @@ function vConfig(){
   '<section class="carte sect"><div class="lab">Équipe</div>'+chips("g5", EQUIPES, CF.equipe, "cfEq")+'</section>'+
   '<section class="carte sect"><div class="lab">SharePoint</div><div>'+(s.connecte ? "Connectée : <b>"+esc(s.compte)+"</b>" : "Pas connectée : l'appli tourne en mode démo (rien n'est partagé).")+'</div>'+
   (s.erreur ? '<div class="err">'+esc(s.erreur)+'</div>' : "")+
-  '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(s.connecte ? '<button class="petit" data-a="cfPrep">Préparer SharePoint (une seule fois)</button><button class="petit" data-a="cfRef">Mettre à jour la liste des campagnes</button><button class="petit" data-a="cfSync">Synchroniser</button><button class="petit" data-a="cfDeco">Se déconnecter</button>' : '<button class="petit" data-a="cfCo">Se connecter (compte Maintenance)</button><button class="petit" style="color:var(--arret)" data-a="cfVider">Effacer les essais du mode démo</button>')+'</div><div class="journal" id="cfLog" hidden></div><div style="font-size:15px;color:var(--gris)">Planning : '+(KD.planning() ? esc(KD.planning().titre)+" · lu à "+esc((KD.planning().lu||"").slice(11,16)) : "pas encore lu")+(s.planningErreur ? ' <span class="err">'+esc(s.planningErreur)+'</span>' : "")+'</div></section>'+
+  '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(s.connecte ? '<button class="petit" data-a="cfPrep">Préparer SharePoint (une seule fois)</button><button class="petit" data-a="cfRef">Mettre à jour la liste des campagnes</button><button class="petit" data-a="cfSync">Synchroniser</button><button class="petit" data-a="cfDeco">Se déconnecter</button><button class="petit" style="color:var(--arret)" data-a="cfRaz">Effacer tous les essais</button>' : '<button class="petit" data-a="cfCo">Se connecter (compte Maintenance)</button><button class="petit" style="color:var(--arret)" data-a="cfVider">Effacer les essais du mode démo</button>')+'</div><div class="journal" id="cfLog" hidden></div><div style="font-size:15px;color:var(--gris)">Planning : '+(KD.planning() ? esc(KD.planning().titre)+" · lu à "+esc((KD.planning().lu||"").slice(11,16)) : "pas encore lu")+(s.planningErreur ? ' <span class="err">'+esc(s.planningErreur)+'</span>' : "")+'</div></section>'+
   '</main><footer><div class="info">'+(TAB ? "Actuellement : "+esc(nomTablette()) : "")+'</div><button class="btn" style="--c:var(--petrole)" data-a="cfSave">Enregistrer</button></footer><div style="background:var(--petrole);height:18px"></div></div>';
 }
 async function sha(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kit-"+t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
@@ -649,7 +679,7 @@ function vDeclarer(){
   '<section class="carte sect"><label class="champ"><span class="lab">Chef d’équipe : votre trigramme</span><input id="deCe" maxlength="3" autocapitalize="characters" value="'+esc(DE.ce)+'" style="text-transform:uppercase;letter-spacing:4px"></label></section>'+
   '<section class="carte sect"><div class="lab">Contrôle qualité début de poste</div>'+chips("g2", [["OK","OK"],["NOK","NOK"]], DE.qual, "deQual", "")+
   (DE.qual === "NOK" ? '<label class="champ"><span>Ce qui n\'est pas OK</span><textarea id="deDet" rows="3">'+esc(DE.detail)+'</textarea></label>' : "")+'</section>'+
-  '<div class="err" id="deErr"></div></main><footer><div class="info"></div><button class="btn" data-a="deGo">Déclarer le poste</button></footer></div>';
+  '<div class="err" id="deErr"></div></main><footer><div class="info"></div><button class="btn" data-a="deGo">Déclarer le poste</button></footer><nav class="navop"><button data-a="nav" data-v="reglages">'+svg("reglages")+'Réglages</button></nav></div>';
 }
 
 /* ---------- accueil CE ---------- */
@@ -763,17 +793,17 @@ function vPesee(P){
   const L = PZ.L, e = etatLigne(L), op = estOp(), camp = PZ.edit ? e.camp : PZ.camp || e.camp, avecCont = AVEC_CONTENANT(L), codes = avecCont ? alveolesPlanning(L) : [];
   const ligneRow = (r, i) => {
     const k = totalExpr(r.expr), ko = PZ.ko && PZ.ko.includes(i);
-    let h = '<div class="prow'+(i === PZ.act ? " actif" : "")+(ko ? " ko" : "")+'" data-a="pzRow" data-i="'+i+'"><div class="ligne1"><b>'+(r.kind === "e" ? esc((camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant") : esc(r.flux ? sortieLib(L, r.flux, camp) : "Choisir le sortant"))+'</b><span class="poids">'+(/[+×]/.test(r.expr) ? '<small>'+esc(r.expr)+' = </small>' : "")+(r.expr ? kg(k) : "0 kg")+'</span>'+(PZ.rows.length > 1 && !PZ.edit ? '<button class="x" data-a="pzDel" data-i="'+i+'" aria-label="Retirer">✕</button>' : "")+'</div>';
+    let h = '<div class="prow'+(i === PZ.act ? " actif" : "")+(ko ? " ko" : "")+'" data-a="pzRow" data-i="'+i+'"><div class="ligne1"><b>'+(r.kind === "e" ? esc((camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant") : esc(r.flux ? sortieLib(L, r.flux, camp) : "Choisir le sortant"))+'</b><span class="poids'+(i === PZ.act && PZ.cible !== "benne" ? " vise" : "")+'" data-a="pzCible" data-v="poids" data-i="'+i+'">'+(/[+×]/.test(r.expr) ? '<small>'+esc(r.expr)+' = </small>' : "")+(r.expr ? kg(k) : "0 kg")+'</span>'+(PZ.rows.length > 1 && !PZ.edit ? '<button class="x" data-a="pzDel" data-i="'+i+'" aria-label="Retirer">✕</button>' : "")+'</div>';
     if (r.kind === "s" && i === PZ.act && !PZ.edit) { const liste = sortantsDe(L, camp), autre = r.autre || (r.flux && !liste.includes(r.flux));
       h += chips("g3", [...liste.map(s => [s, sortieLib(L, s, camp)+(lieu(L, s, camp) ? " → "+lieu(L, s, camp) : "")]), ["__autre", "Autre…"]], autre ? "__autre" : r.flux, "pzFlux");
       if (autre) h += '<input data-i="'+i+'" class="pzAutre" placeholder="Nom du sortant" value="'+esc(r.flux)+'">'; }
     if (avecCont && (r.kind === "e" || r.flux)) {
-      if (i !== PZ.act) h += '<small style="color:'+(r.ct === "alv" && r.alv || r.ct === "benne" && r.benne ? "var(--gris)" : "var(--arret)")+'">'+(r.ct === "alv" && r.alv ? "Alvéole "+esc(r.alv) : r.ct === "benne" && r.benne ? "Benne "+esc(r.benne) : CONTENANT_OBLIGATOIRE(L) ? "Alvéole ou benne à indiquer" : "Sans alvéole ni benne")+'</small>';
-      else if (r.ct === "alv" && r.alv && !r.changer) h += '<div class="cont"><span>Alvéole <b>'+esc(r.alv)+'</b></span><button class="petit" data-a="pzChanger" data-i="'+i+'">Changer d’alvéole</button><button class="petit" data-a="pzCt" data-v="benne" data-i="'+i+'">Benne</button></div>';
-      else { const liste = [...codes.map(c => ["alv:"+c, "Alvéole "+c]), ["benne", r.kind === "e" ? "Benne déchargée" : "Benne chargée"], ["autre","Autre alvéole…"]];
+      if (i !== PZ.act) h += '<small style="color:'+(r.ct === "alv" && r.alv || r.ct === "benne" && r.benne ? "var(--gris)" : "var(--arret)")+'">'+(r.ct === "alv" && r.alv ? esc(alvTxt(r.alv)) : r.ct === "benne" && r.benne ? "Benne "+esc(r.benne) : CONTENANT_OBLIGATOIRE(L) ? "Alvéole ou benne à indiquer" : "Sans alvéole ni benne")+'</small>';
+      else if (r.ct === "alv" && r.alv && !r.changer) h += '<div class="cont"><span>'+(/^trav/i.test(r.alv) ? "<b>Travée</b>" : 'Alvéole <b>'+esc(r.alv)+'</b>')+'</span><button class="petit" data-a="pzChanger" data-i="'+i+'">'+(L === "L0/1" ? "Changer" : "Changer d’alvéole")+'</button><button class="petit" data-a="pzCt" data-v="benne" data-i="'+i+'">'+(L === "L0/1" ? "Benne (BM)" : "Benne")+'</button></div>';
+      else { const liste = [...codes.map(c => ["alv:"+c, alvTxt(c)]), ["benne", L === "L0/1" ? "Benne (BM)" : r.kind === "e" ? "Benne déchargée" : "Benne chargée"], ["autre","Autre alvéole…"]];
         const sel = r.ct === "benne" ? "benne" : r.ct === "alv" && codes.includes(r.alv) && !r.autre ? "alv:"+r.alv : r.ct === "alv" ? "autre" : "";
         h += '<div class="lab" style="font-size:12px">'+(r.kind === "e" ? "L’entrant vient de" : "Ce sortant va dans")+'</div>'+chips("g3", liste, sel, "pzCt");
-        if (r.ct === "benne") h += '<input data-i="'+i+'" class="pzBenne" inputmode="numeric" placeholder="N° de la benne '+(r.kind === "e" ? "déchargée" : "chargée")+'" value="'+esc(r.benne)+'">';
+        if (r.ct === "benne") h += '<button class="pzBenne'+(PZ.cible === "benne" ? " vise" : "")+(r.benne ? "" : " vide")+'" data-a="pzCible" data-v="benne" data-i="'+i+'">'+(r.benne ? "N° "+esc(r.benne) : "N° de la "+(L === "L0/1" ? "BM" : "benne "+(r.kind === "e" ? "déchargée" : "chargée")))+'</button>';
         if (sel === "autre") h += '<input data-i="'+i+'" class="pzAlv" placeholder="Alvéole (ex. D1)" value="'+esc(r.alv)+'" style="text-transform:uppercase">'; }
     }
     return h + '</div>';
@@ -951,7 +981,7 @@ const etiquettes = l => '<div class="etq">'+l.map(x => '<span>'+x+'</span>').joi
 const jourLong = d => { const j = new Date(d+"T12:00:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"}); return j.charAt(0).toUpperCase()+j.slice(1); };
 const enteteOp = (titre, sous, etq) => '<header class="heros op"><div class="hello"><span class="perso">'+svg("pesee", 28)+'</span><div class="qui"><h1>'+titre+'</h1><p>'+esc(sous)+'</p>'+(etq || "")+'</div><div class="hd"><span class="lg"><img src="logo_cyclamen.png" alt="Cyclamen" id="logo"></span>'+chipSync()+'</div></div></header>';
 function vAttente(){
-  return '<div class="page doux">'+enteteOp("Équipe "+esc(TAB.equipe), jourLong(iso(new Date(Date.now()))))+'<div class="attente"><span class="att">'+svg("perso", 52)+'</span><b style="font-size:24px;color:var(--texte)">En attente du chef d’équipe</b>'+chips("g3", postesDuJour((OPD || posteCourant()).date).map(p => [p, libPoste(p)]), (OPD || posteCourant()).poste, "opPoste")+'<button class="btn" style="font-size:20px" data-a="opGo">Commencer sans attendre</button></div></div>';
+  return '<div class="page doux">'+enteteOp("Équipe "+esc(TAB.equipe), jourLong(iso(new Date(Date.now()))))+'<div class="attente"><span class="att">'+svg("perso", 52)+'</span><b style="font-size:24px;color:var(--texte)">En attente du chef d’équipe</b>'+chips("g3", postesDuJour((OPD || posteCourant()).date).map(p => [p, libPoste(p)]), (OPD || posteCourant()).poste, "opPoste")+'<button class="btn" style="font-size:20px" data-a="opGo">Commencer sans attendre</button></div><nav class="navop"><button data-a="nav" data-v="reglages">'+svg("reglages")+'Réglages</button></nav></div>';
 }
 /* une seule ligne à l'écran à la fois : l'opérateur choisit son onglet et ne peut pas lire l'alvéole d'une autre ligne */
 const cleP = P => P.date+P.poste;
@@ -971,7 +1001,7 @@ function vOperateur(P){
   }
   return '<div class="page doux">'+enteteOp("Équipe "+esc(TAB.equipe), jourLong(P.date), etiquettes([svg(P.poste === "Nuit" ? "lune" : "soleil", 15)+libPoste(P.poste), ...(P.ce ? ["Chef d’équipe : "+esc(P.ce)] : [])]))+'<main>'+
   (!enDirect() && st.attente && finTheorique(P.date, P.poste) - Date.now() < 60*60000 ? '<div class="retourw"><b>Avant de partir</b>Rapprochez la tablette du réseau : '+st.attente+' saisie'+(st.attente > 1 ? "s" : "")+' à envoyer.</div>' : "")+
-  onglets+corps+'</main></div>';
+  onglets+corps+'</main><nav class="navop"><button data-a="nav" data-v="reglages">'+svg("reglages")+'Réglages</button></nav></div>';
 }
 
 /* =========================================================================
@@ -983,7 +1013,7 @@ const suiteValider = () => { const P = posteActif(); if (P && !aValider(P).lengt
 let OPD = null;
 const A = {
   retour, fermer: retour,
-  nav: d => { if (d.v === "accueil") return accueil(); pile.length = 0; pile.push({v:"accueil"}); R = {v: d.v}; if (d.v === "production") PRM = null; afficher(); },
+  nav: d => { if (d.v === "accueil") return accueil(); if (d.v === "reglages") return A.ouvrirConfig(); pile.length = 0; pile.push({v:"accueil"}); R = {v: d.v}; if (d.v === "production") PRM = null; afficher(); },
   ligne: d => { const e = etatLigne(d.l); if (!SANS_CAMPAGNE[d.l] && !e.camp) { NC = null; aller("nc", {l: d.l}); } else aller("ligne", {l: d.l}); },
   peser: d => { PZ = null; if (estOp() && !SANS_CAMPAGNE[d.l] && !etatLigne(d.l).camp) { NC = null; return aller("nc", {l: d.l}); } aller("pesee", {l: d.l}); },
   editPesee: d => { const x = KD.item(d.c); PZ = null; aller("pesee", {l: x.f.Ligne, edit: d.c}); },
@@ -1003,7 +1033,7 @@ const A = {
   /* toucher l'état en haut à droite : ce qui se passe et quoi faire */
   voirEtat: () => { const s = KD.statut(), pb = s.reconnecter ? "session" : !s.enLigne ? "reseau" : s.pb || "", g = s.attente ? "<br>"+s.attente+" saisie"+(s.attente > 1 ? "s" : "")+" en sécurité dans la tablette." : "";
     const T = {reseau: ["Sans réseau", "Vous pouvez continuer à travailler. Tout partira au retour du réseau."], listes: ["SharePoint à préparer", "La connexion marche, mais les listes n’existent pas encore. Dans les réglages, touchez « Préparer SharePoint »."],
-      session: ["Se reconnecter", "Microsoft demande de se connecter à nouveau."], refus: ["Accès refusé", "Le compte connecté n’a pas le droit d’ouvrir le site KitProduction."], introuvable: ["Accès refusé", "Le site KitProduction est introuvable avec ce compte."], autre: ["Problème d’envoi", "SharePoint a répondu par une erreur."], "": ["Envoi en cours", "Les saisies partent."]}[pb];
+      session: ["Se reconnecter", "Microsoft demande de se connecter à nouveau."], refus: ["Accès refusé", "Le compte connecté n’a pas le droit d’ouvrir le site KitProduction."], introuvable: ["Accès refusé", "Le site KitProduction est introuvable avec ce compte."], autre: ["Problème d’envoi", "SharePoint a répondu par une erreur."], "": s.attente ? ["Envoi en cours", "Les saisies partent."] : ["En direct", "Tout est envoyé et partagé avec l’autre tablette."]}[pb];
     feuille('<h2>'+T[0]+'</h2><div style="font-size:18px;line-height:1.45">'+T[1]+g+'</div>'+(s.erreur && pb !== "reseau" ? '<small style="color:var(--gris);overflow-wrap:anywhere">'+esc(s.erreur.slice(0, 260))+'</small>' : "")+
       '<div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap"><button class="btn sec" data-a="fermerF">Fermer</button><button class="btn sec" data-a="etatReglages">Réglages</button>'+(pb === "session" ? '<button class="btn" data-a="cfCo">Se connecter</button>' : '<button class="btn" data-a="reessayer">Réessayer</button>')+'</div>'); },
   reessayer: async (d, el) => { el.textContent = "Essai…"; el.disabled = true; await KD.synchroniser(); const s = KD.statut(); if (s.enLigne && !s.pb && !s.reconnecter) { fermerFeuille(); toast("En direct"); afficher(); } else { A.voirEtat(); } },
@@ -1011,6 +1041,10 @@ const A = {
   ouvrirConfig: () => { pile.length = 0; R = {v: "config"}; afficher(); window.scrollTo(0, 0); },
   cfCo: () => { if (R.v === "config") KD.ecrire("kd_retour_config", Date.now()); return KD.connecter(); },
   cfVider: () => { if (!confirm("Effacer tout ce qui a été saisi sur cette tablette en mode démo ? (rien n'est envoyé à SharePoint)")) return; KD.viderLocal(); toast("Essais effacés"); afficher(); },
+  cfRaz: async () => { let n = ""; try { n = await KD.compterTout(); } catch(e) { if (e.code === "liste") { if (!confirm("Effacer les essais de cette tablette ?")) return; KD.viderLocal(); toast("Essais effacés"); return afficher(); } return A.voirEtat(); }
+    feuille('<h2>Effacer tous les essais</h2><div style="font-size:18px;line-height:1.45"><b>'+n+' saisie'+(n > 1 ? "s" : "")+'</b> de toutes les équipes seront effacées, dans SharePoint et sur toutes les tablettes. À faire seulement avant la mise en service.</div><label class="champ"><span class="lab">Tapez EFFACER pour confirmer</span><input id="rzT" autocomplete="off" autocapitalize="characters"></label><div class="err" id="rzE"></div><div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn sec" data-a="fermerF">Annuler</button><button class="btn rouge" data-a="cfRazGo">Effacer</button></div>'); },
+  cfRazGo: async (d, el) => { const e = document.getElementById("rzE"); if (val("rzT").trim().toUpperCase() !== "EFFACER") { e.textContent = "Tapez le mot EFFACER."; return; }
+    el.disabled = true; try { const n = await KD.remiseAZero(t => e.textContent = "Effacement… "+t); DE = null; FP = null; PZ = null; NC = null; fermerFeuille(); toast("Tout est effacé"); afficher(); KD.synchroniser(); } catch(x) { el.disabled = false; e.textContent = "Arrêté : "+x.message+". Réessayez."; } },
   cfDeco: () => KD.deconnecter(),
   cfSync: async () => { await KD.synchroniser(); await KD.chargerRef(); await KD.lirePlanning(true); toast("Synchronisé"); afficher(); },
   cfPrep: async () => { const lg = document.getElementById("cfLog"); lg.hidden = false; const p = m => { lg.textContent += m + "\n"; lg.scrollTop = 1e9; };
@@ -1064,15 +1098,17 @@ const A = {
     KD.poserEtat("equipe:"+TAB.equipe, P2); fermerFeuille(); toast(CC === "Erreur" ? "Trigramme corrigé" : t+" prend la suite"); afficher(); },
 
   /* pesée */
-  pzRow: (d, el, ev) => { if (ev.target.closest("input,button")) return; PZ.act = +d.i; afficher(); },
+  pzRow: (d, el, ev) => { if (ev.target.closest("input,button")) return; PZ.act = +d.i; PZ.cible = "poids"; afficher(); },
+  pzCible: d => { saisirBennes(); PZ.act = +d.i; PZ.cible = d.v; afficher(); },
   pzFlux: d => { saisirBennes(); const r = PZ.rows[PZ.act]; if (d.v === "__autre") { r.autre = true; r.flux = ""; } else { r.autre = false; r.flux = d.v; Object.assign(r, contenantInitial(PZ.L, d.v), {changer: false}); } afficher(); },
-  pzCt: d => { saisirBennes(); const r = PZ.rows[d.i !== undefined ? +d.i : PZ.act]; if (d.v === "benne") { r.ct = "benne"; r.autre = false; }
+  pzCt: d => { saisirBennes(); const r = PZ.rows[d.i !== undefined ? +d.i : PZ.act]; PZ.cible = "poids"; if (d.v === "benne") { r.ct = "benne"; r.autre = false; PZ.cible = "benne"; }
     else if (d.v === "autre") { r.ct = "alv"; r.autre = true; r.alv = ""; } else { r.ct = "alv"; r.autre = false; r.alv = d.v.slice(4); r.changer = false; } afficher(); },
   pzChanger: d => { const r = PZ.rows[+d.i]; r.changer = true; afficher(); },
   pzAdd: d => { saisirBennes(); const r = Object.assign({kind: d.k, flux: d.k === "e" ? "Entrant" : "", expr: ""}, d.k === "e" ? contenantInitial(PZ.L, "Entrant") : {ct: "", alv: "", benne: ""});
-    PZ.rows.push(r); PZ.act = PZ.rows.length - 1; afficher(); },
+    PZ.rows.push(r); PZ.act = PZ.rows.length - 1; PZ.cible = "poids"; afficher(); },
   pzDel: d => { PZ.rows.splice(+d.i, 1); PZ.act = Math.min(PZ.act, PZ.rows.length - 1); afficher(); },
   pzKey: d => { saisirBennes(); const r = PZ.rows[PZ.act]; let v = r.expr; const t = d.v;
+    if (PZ.cible === "benne" && r.ct === "benne") { r.benne = t === "C" ? "" : t === "⌫" ? r.benne.slice(0, -1) : /^\d+$/.test(t) ? (r.benne+t).slice(0, 8) : r.benne; PZ.err = ""; return afficher(); }
     if (t === "C") v = ""; else if (t === "⌫") v = v.slice(0, -1);
     else if (t === "+" || t === "×") { if (v && !/[+×]$/.test(v)) v += t; }
     else if (t === ",") { const dern = v.split(/[+×]/).pop(); if (!dern.includes(",")) v += (dern ? "" : "0") + ","; }
@@ -1103,7 +1139,7 @@ const A = {
     saisirBennes(); const P = posteActif(), L = PZ.L, e = etatLigne(L), ko = [];
     const contOk = r => !CONTENANT_OBLIGATOIRE(L) || (r.ct === "alv" && r.alv) || (r.ct === "benne" && r.benne);
     PZ.rows.forEach((r, i) => { if (!(totalExpr(r.expr) > 0) || (r.kind === "s" && !r.flux) || !contOk(r)) ko.push(i); });
-    if (ko.length) { PZ.ko = ko; PZ.act = ko[0]; PZ.err = "Complétez les lignes en rouge : poids, sortant, alvéole ou n° de benne."; return afficher(); }
+    if (ko.length) { PZ.ko = ko; PZ.act = ko[0]; { const r = PZ.rows[ko[0]]; PZ.cible = totalExpr(r.expr) > 0 && r.ct === "benne" && !r.benne ? "benne" : "poids"; } PZ.err = "Complétez les lignes en rouge : poids, sortant, alvéole ou n° de benne."; return afficher(); }
     let camp = e.camp; const h = maintenant();
     // la ligne a changé de campagne pendant la saisie (l'autre équipe, pendant le chevauchement)
     if (!PZ.edit && PZ.camp && (camp || {}).cle !== PZ.camp.cle) { if (!camp || PZ.choix === "avant") camp = PZ.camp; else if (!PZ.choix) { PZ.demande = true; return afficher(); } }
@@ -1124,7 +1160,9 @@ const A = {
   ncMat: d => { saisirNC(); NC.matiere = d.v; NC.sur = ""; NC.surAutre = false; NC.planning = ""; afficher(); },
   ncPlan: () => { saisirNC(); const prop = proposition(NC.L); if (!prop) return; const rec = reconnaitre(NC.L, prop.texte);
     NC.planning = prop.texte; if (rec.campagne) { NC.matiere = rec.campagne.Matiere; NC.granulo = rec.campagne.Granulo; }
-    if (rec.sur) { const ents = entrantsDe(NC.L, NC.matiere, NC.granulo); const e = ents.find(x => sansAccent(x) === sansAccent(rec.sur)); NC.sur = e || rec.sur; NC.surAutre = !e; }
+    const pe = lireCase(prop.bloc || prop.detail).entrant, ents = entrantsDe(NC.L, NC.matiere, NC.granulo), titre = prop.texte.replace(/^[\w-]+\s+-\s+/, "");
+    const nomE = (pe && pe.nom) || (rec.sur && !RE_LIEU.test(rec.sur) ? rec.sur : "") || (ents.some(x => sansAccent(x) === sansAccent(titre)) ? titre : "") || (ents.length === 1 ? ents[0] : "");
+    if (nomE) { const e = ents.find(x => sansAccent(x) === sansAccent(nomE)); NC.sur = e || nomE; NC.surAutre = !e; }
     afficher(); },
   ncSauter: () => { const prop = proposition(NC.L); if (!prop || !confirm("« "+prop.texte+" » n'est plus d'actualité ? La suivante du planning sera proposée.")) return;
     const P = posteActif(); KD.ajouter("Planning ignoré", Object.assign(base(P), {Ligne: NC.L, Heure: maintenant(), Description: prop.texte}));
@@ -1142,7 +1180,7 @@ const A = {
     }
     const c = {matiere: NC.matiere, granulo: NC.granulo, passage: NC.passage, sur: NC.sur.trim(), alveole: NC.alveole, heure: NC.heure, date: P.date, poste: P.poste, equipe: TAB.equipe};
     c.nom = nomCamp(c); c.cle = KD.ajouter("Campagne", Object.assign(base(P), {Ligne: L, Heure: NC.heure, Campagne: c.nom, Matiere: c.matiere, Granulo: c.granulo, Passage: c.passage, Sur: c.sur, Alveole: c.alveole}));
-    c.cree = KD.item(c.cle).cree; if (NC.planning) c.planning = NC.planning;
+    c.cree = KD.item(c.cle).cree; if (NC.planning) c.planning = NC.planning; { const pc = planCampagne(L, c); if (pc && pc.sortants.length) c.psort = pc.sortants.map(o => o.flux); }
     const prop = proposition(L); if (prop) { const rec = reconnaitre(L, prop.texte); if (NC.planning === prop.texte || (rec.campagne && rec.campagne.Matiere === c.matiere && rec.campagne.Granulo === c.granulo)) { KD.poserEtat("planning:"+L, {texte: prop.texte}); c.planning = prop.texte; KD.modifier(c.cle, {Description: "Planning : " + prop.texte}); } }
     KD.poserEtat("ligne:"+L, Object.assign({}, etatLigne(L), {camp: c})); marquerVue(L, c); toast("Campagne "+c.nom+" démarrée"); NC = null; pile.pop(); pile.push({v:"ligne", l: L}); R = {v:"ou", l: L}; afficher(); window.scrollTo(0, 0); },
   cloturer: d => { const L = d.l, e = etatLigne(L); if (!e.camp) return;
@@ -1220,8 +1258,8 @@ const A = {
     KD.poserEtat("equipe:"+TAB.equipe, Object.assign({}, etatEquipe(), {fin: true, heureFin: h}));
     FP = null; PRM = P.date.slice(0, 7); pile.length = 0; R = {v:"production", apresFin: true}; toast("Poste terminé. Bonne fin de journée !"); afficher(); }
 };
-function saisirBennes(){ document.querySelectorAll(".pzBenne").forEach(i => { if (PZ.rows[+i.dataset.i]) PZ.rows[+i.dataset.i].benne = i.value.trim(); });
-  document.querySelectorAll(".pzAlv").forEach(i => { if (PZ.rows[+i.dataset.i]) PZ.rows[+i.dataset.i].alv = i.value.trim().toUpperCase(); });
+function saisirBennes(){ 
+  document.querySelectorAll(".pzAlv").forEach(i => { if (PZ.rows[+i.dataset.i]) PZ.rows[+i.dataset.i].alv = /^trav/i.test(i.value.trim()) ? "Travée" : i.value.trim().toUpperCase(); });
   document.querySelectorAll(".pzAutre").forEach(i => { if (PZ.rows[+i.dataset.i]) PZ.rows[+i.dataset.i].flux = i.value.trim(); }); }
 function saisirNC(){ if (!NC) return; const h = document.getElementById("ncH"), a = document.getElementById("ncA"), t = document.getElementById("ncSurT"); if (h) NC.heure = h.value; if (a) NC.alveole = a.value.trim(); if (t) NC.sur = t.value.trim(); }
 function saisirEV(){ if (!EV) return; const c = document.getElementById("evC"); if (c) EV.cause = c.value; EV.heure = val("evH") || EV.heure; const f = document.getElementById("evF"); if (f) EV.fin = f.value; EV.desc = val("evD"); }
@@ -1229,11 +1267,17 @@ function saisirEG(){ if (!EG) return; EG.cond = val("egC") || EG.cond; const t =
 function saisirFP(){ if (!FP) return; const q = document.getElementById("fpQd"); if (q) FP.qd = q.value; FP.der = val("fpDer"); FP.ent = val("fpEnt"); }
 
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-a]"); if (!b || b.disabled) return; const f = A[b.dataset.a];
-  if (/^cf(Role|Eq|Vider|Prep|Ref|Sync|Deco|Save)$/.test(b.dataset.a) && !ouvert()) return afficher();      // rien dans les réglages sans le code
+  if (/^cf(Role|Eq|Vider|Prep|Ref|Sync|Deco|Save|Raz|RazGo)$/.test(b.dataset.a) && !ouvert()) return afficher();      // rien dans les réglages sans le code
   if (f) f(b.dataset, b, ev); });
 document.addEventListener("change", ev => { const id = ev.target.id;
   if (id === "ncH") { saisirNC(); afficher(); } if (["evC","evH","evF"].includes(id)) { saisirEV(); afficher(); } if (id === "fpQd") { saisirFP(); afficher(); } });
 document.addEventListener("input", ev => { if (ev.target.id === "ncSurT") { saisirNC(); const b = document.querySelector('[data-a="ncGo"]'); if (b) b.classList.toggle("off", !NC.sur); ev.target.closest(".champ").classList.toggle("ko", !NC.sur); } if (ev.target.id === "fpQd") { saisirFP(); const b = document.querySelector('[data-a="fpGo"]'); if (b) b.classList.toggle("off", !(FP.q && (FP.q === "OK" || FP.qd.trim()))); } });
+
+document.addEventListener("focusin", e => { if (e.target.matches(".prow input")) document.body.classList.add("clavier"); });
+document.addEventListener("focusout", () => document.body.classList.remove("clavier"));
+const finClavier = () => { const a = document.activeElement; if (a && a.matches(".prow input")) a.blur(); };
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches(".prow input")) finClavier(); });
+if (window.visualViewport) { let h = visualViewport.height; visualViewport.addEventListener("resize", () => { if (visualViewport.height > h + 120) finClavier(); h = visualViewport.height; }); }      // clavier refermé avec la flèche Android : le pavé revient
 
 /* ---------- rafraîchissement en direct ---------- */
 let attenteRendu = null;

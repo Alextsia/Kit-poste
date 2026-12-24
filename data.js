@@ -40,6 +40,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 let items = lire("kd_items", {});      // cle -> {cle, id?, f:{…}, cree}
 let etat = lire("kd_etat", {});        // cle -> {v, id?}
 let file = lire("kd_file", []);        // opérations à envoyer
+let refMaj = 0;
 let ref = lire("kd_ref", null);        // référentiel campagnes [{Ligne, Matiere, Granulo, Actif}]
 let conf = lire("kd_conf", {});        // KIT_Config
 let derniereSync = lire("kd_sync", null);
@@ -66,14 +67,43 @@ async function init(){
 }
 async function connecter(){ await init(); if (!app) return; if (compte && statut.reconnecter) return app.acquireTokenRedirect({ scopes: CONFIG.scopes, account: compte }); await app.loginRedirect({ scopes: CONFIG.scopes, prompt: "select_account" }); }
 async function deconnecter(){ await init(); if (app && compte) await app.logoutRedirect({ account: compte }); }
+/* Créer les listes demande Sites.Manage.All (une seule fois, pendant « Préparer SharePoint ») ; le travail quotidien n'utilise que Sites.ReadWrite.All */
+let jetonPrep = null;
+async function jetonCreation(){
+  if (modeTest()) return null; await init(); if (!compte) return null;
+  try { return (await app.acquireTokenSilent({ scopes: ["https://graph.microsoft.com/Sites.Manage.All"], account: compte })).accessToken; } catch(e) { console.warn(e); return null; }
+}
 async function jeton(){
+  if (jetonPrep) return jetonPrep;
   if (modeTest()) return lire("kd_test_token", "");
   await init();
   if (!compte) throw Object.assign(new Error("Tablette non connectée à SharePoint"), {code:"connexion"});
   try { return (await app.acquireTokenSilent({ scopes: CONFIG.scopes, account: compte })).accessToken; }
   catch(e) { if (e instanceof msal.InteractionRequiredAuthError) statut.reconnecter = true; throw e; }      // jamais de redirection automatique : elle couperait une saisie
 }
+/* Listes créées à la main dans SharePoint (import Excel) : le nom interne d'une colonne est « field_3 » et non « Matiere ».
+   On traduit dans les deux sens à partir du nom affiché ; rien à faire pour les listes créées par l'appli. */
+const colonnesDe = {};                                   // id de liste → {vers: {Matiere: "field_3"}, depuis: {...}, type: {...}}
+async function lireColonnes(s, lid){
+  const r = await graphBrut("GET", "/sites/" + s + "/lists/" + lid + "/columns"), c = { vers: {}, depuis: {}, type: {}, noms: new Set() };
+  const connus = new Set([...TEXTES, ...NOMBRES, ...LONGS, "Valeur", "Actif", "Sortants", "Entrants"]);
+  connus.forEach(n => { const x = r.value.find(k => k.name === n) || r.value.find(k => (k.displayName || "").trim() === n && !k.readOnly); if (!x) return;
+    c.noms.add(n); c.vers[n] = x.name; c.depuis[x.name] = n; c.type[n] = x.number ? "nombre" : x.dateTime ? "date" : x.choice ? "choix" : x.text ? (x.text.allowMultipleLines ? (x.text.textType === "richText" ? "riche" : "long") : "court") : ""; });
+  return colonnesDe[lid] = c;
+}
+const sansHtml = v => typeof v === "string" && /^\s*<(div|p)[ >]/i.test(v) ? (d => { d.innerHTML = v.replace(/<br\s*\/?>/gi, "\n"); return d.textContent; })(document.createElement("div")) : v;
+const enSP = (c, f) => { const o = {}; Object.keys(f).forEach(k => { let v = f[k]; if (v !== null && c.type[k] === "nombre") v = Number(v); else if (v !== null && c.type[k] && typeof v === "number") v = String(v); o[c.vers[k] || k] = v; }); return o; };
+const deSP = (c, f) => { const o = {}; Object.keys(f).forEach(k => o[c.depuis[k] || k] = sansHtml(f[k])); return o; };
 async function graph(methode, chemin, corps, entetes){
+  const m = /\/sites\/[^/]+\/lists\/([^/?]+)\/items/.exec(chemin), c = m && colonnesDe[m[1]];
+  if (!c) return graphBrut(methode, chemin, corps, entetes);
+  if (corps) corps = corps.fields ? Object.assign({}, corps, { fields: enSP(c, corps.fields) }) : enSP(c, corps);
+  chemin = chemin.replace(/\$filter=([^&]+)/, (t, f) => "$filter=" + encodeURIComponent(decodeURIComponent(f).replace(/fields\/(\w+)/g, (u, n) => "fields/" + (c.vers[n] || n))));
+  const r = await graphBrut(methode, chemin, corps, entetes);
+  if (r && r.value) r.value.forEach(x => { if (x.fields) x.fields = deSP(c, x.fields); }); else if (r && r.fields) r.fields = deSP(c, r.fields);
+  return r;
+}
+async function graphBrut(methode, chemin, corps, entetes){
   const t = await jeton();
   const url = chemin.startsWith("http") ? chemin : "https://graph.microsoft.com/v1.0" + chemin;
   const r = await fetch(url, { method: methode, headers: Object.assign({ Authorization: "Bearer " + t, "Content-Type": "application/json" }, entetes || {}), body: corps ? JSON.stringify(corps) : undefined, signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined });      // réseau trop faible : on réessaie plus tard
@@ -86,10 +116,10 @@ async function liste(nom, creer){
   if (listes[nom]) return listes[nom];
   const s = await site();
   const r = await graph("GET", "/sites/" + s + "/lists?$filter=displayName eq '" + nom + "'&$select=id");
-  if (r.value.length) return listes[nom] = r.value[0].id;
+  if (r.value.length) { await lireColonnes(s, r.value[0].id); return listes[nom] = r.value[0].id; }
   if (!creer) throw Object.assign(new Error("Liste " + nom + " absente : faites « Préparer SharePoint »"), {code:"liste"});
   const c = await graph("POST", "/sites/" + s + "/lists", { displayName: nom, columns: COLONNES[nom], list: { template: "genericList" } });
-  return listes[nom] = c.id;
+  await lireColonnes(s, c.id); return listes[nom] = c.id;
 }
 async function toutLire(nom, filtre){
   const s = await site(), l = await liste(nom);
@@ -102,21 +132,34 @@ const propre = f => { const o = {}; Object.keys(f).forEach(k => { const v = f[k]
 
 /* ---------- préparation (admin) ---------- */
 async function preparer(progres){
+  jetonPrep = await jetonCreation();
+  try { return await preparerListes(progres); }
+  catch(e) { if (e.status === 403) throw Object.assign(new Error("accès refusé (403). Pour créer les listes, l'informaticien doit ajouter l'autorisation déléguée Sites.Manage.All à l'application « KIT Cahier de poste » et donner l'accord administrateur. Elle peut être retirée ensuite. Détail : " + e.message), {status: 403}); throw e; }
+  finally { jetonPrep = null; }
+}
+async function preparerListes(progres){
   const p = m => progres && progres(m);
-  for (const n of [L_SAISIES, L_ETAT, L_CAMP, L_CONFIG]) { await liste(n, true); p("Liste " + n + " prête"); }
-  // colonnes manquantes (si la liste existait déjà)
+  const toutes = [L_SAISIES, L_ETAT, L_CAMP, L_CONFIG], absentes = [], aFaire = [];
+  for (const n of toutes) { delete listes[n]; try { await liste(n, true); p("Liste " + n + " trouvée"); } catch(e) { if (e.status !== 403) throw e; absentes.push(n); } }
+  if (absentes.length) throw Object.assign(new Error("Listes à créer dans SharePoint avec le fichier Listes_KIT.xlsx : " + absentes.join(", ")), {code: "acreer"});
+  // colonnes manquantes ou d'un type qui couperait les textes longs
   const s = await site();
-  for (const n of [L_SAISIES, L_ETAT, L_CAMP, L_CONFIG]) {
-    const cols = (await graph("GET", "/sites/" + s + "/lists/" + listes[n] + "/columns?$select=name")).value.map(c => c.name);
-    for (const c of COLONNES[n]) if (!cols.includes(c.name)) { await graph("POST", "/sites/" + s + "/lists/" + listes[n] + "/columns", c); p("Colonne " + c.name + " ajoutée"); }
+  for (const n of toutes) {
+    const c = await lireColonnes(s, listes[n]);
+    for (const k of COLONNES[n]) if (!c.noms.has(k.name)) { try { await graphBrut("POST", "/sites/" + s + "/lists/" + listes[n] + "/columns", k); p("Colonne " + k.name + " ajoutée"); } catch(e) { if (e.status !== 403) throw e; aFaire.push(n + " : ajouter la colonne " + k.name); } }
+    const c2 = await lireColonnes(s, listes[n]);
+    for (const k of COLONNES[n]) if (c2.noms.has(k.name)) { const t = c2.type[k.name], long = k.text && k.text.allowMultipleLines;
+      if (long && t && t !== "long" && t !== "riche") aFaire.push(n + " : colonne " + k.name + " à mettre en « Plusieurs lignes de texte »");
+      else if (!long && k.text && (t === "date" || t === "nombre" || t === "choix")) aFaire.push(n + " : colonne " + k.name + " à mettre en « Texte »"); }
   }
+  if (aFaire.length) throw Object.assign(new Error("À corriger dans SharePoint, puis recommencer :\n- " + aFaire.join("\n- ")), {code: "acorriger"});
+  for (const n of toutes) for (const x of await toutLire(n)) if (String(x.fields.Title || "").toLowerCase() === "exemple") await graph("DELETE", "/sites/" + s + "/lists/" + listes[n] + "/items/" + x.id);      // la ligne d'exemple de l'import
   const camp = await toutLire(L_CAMP);
-  if (!camp.length) {
-    const lignes = window.KIT_REF_INITIAL || [];
-    let i = 0;
-    for (const r of lignes) { await graph("POST", "/sites/" + s + "/lists/" + listes[L_CAMP] + "/items", { fields: { Title: r.Ligne, Matiere: r.Matiere, Granulo: r.Granulo, Actif: "oui", Sortants: r.Sortants || "", Entrants: r.Entrants || "" } }); if (++i % 20 === 0) p(i + " campagnes ajoutées au référentiel"); }
-    p(lignes.length + " campagnes dans le référentiel");
-  } else p("Référentiel déjà rempli (" + camp.length + " lignes) : rien changé");
+  // ajoute seulement ce qui manque : on peut relancer si le réseau a coupé au milieu
+  const cleC = (l, m, g) => [l, m, g || ""].join("|"), deja = new Set(camp.map(x => cleC(x.fields.Title, x.fields.Matiere, x.fields.Granulo)));
+  const aj = (window.KIT_REF_INITIAL || []).filter(r => !deja.has(cleC(r.Ligne, r.Matiere, r.Granulo))); let i = 0;
+  for (const r of aj) { await graph("POST", "/sites/" + s + "/lists/" + listes[L_CAMP] + "/items", { fields: { Title: r.Ligne, Matiere: r.Matiere, Granulo: r.Granulo, Actif: "oui", Sortants: r.Sortants || "", Entrants: r.Entrants || "" } }); if (++i % 20 === 0) p(i + " campagnes ajoutées au référentiel"); }
+  p((deja.size + aj.length) + " campagnes dans le référentiel");
   await chargerRef(); p("Terminé");
 }
 
@@ -153,6 +196,7 @@ async function tirer(){
   const debut = new Date().toISOString();
   const lst = await toutLire(L_SAISIES, depuis ? "fields/Modified ge '" + depuis + "'" : "fields/DatePoste ge '" + debutFenetre() + "'");
   lst.forEach(x => {
+    if (x.fields.Title === "exemple") return;
     const f = x.fields, cle = f.Cle || ("sp" + x.id);
     const loc = items[cle];
     if (loc && loc.sale) return;                // une modif locale pas encore envoyée garde la main
@@ -160,6 +204,7 @@ async function tirer(){
     items[cle] = { cle, id: x.id, f: o, cree: creeDe(cle) || (loc && loc.cree) || f.Created };
   });
   const et = await toutLire(L_ETAT);
+  const rz = et.find(x => x.fields.Title === "raz"); if (rz) { let t = ""; try { t = JSON.parse(rz.fields.Valeur).t; } catch(e) {} if (t && t > lire("kd_raz", "")) return oublierAvant(t); }      // la prochaine lecture repart de zéro
   et.forEach(x => { const k = x.fields.Title; if (etat[k] && etat[k].sale) return; let v = null; try { v = JSON.parse(x.fields.Valeur || "null"); } catch(e) {} etat[k] = { v, id: x.id, rev: (etat[k] || {}).rev || 0 }; });
   derniereSync = debut; sauver();
 }
@@ -209,13 +254,43 @@ function probleme(e){
   return "autre";
 }
 let enCours = false;
+/* ---------- remise à zéro avant la mise en service ----------
+   Efface les saisies et l'état des lignes (SharePoint + tablette). La ligne « raz » de KIT_Etat prévient les autres tablettes :
+   elles jettent ce qui a été saisi avant cette heure, et gardent ce qui a été saisi après. */
+function oublierAvant(t){
+  const neufs = Object.values(items).filter(x => (creeDe(x.cle) || x.cree || "") > t && x.sale), cles = new Set(neufs.map(x => x.cle));
+  items = {}; neufs.forEach(x => items[x.cle] = x);
+  file = file.filter(o => o.op === "config" || (o.op === "saisie" && cles.has(o.cle)) || (o.op === "etat" && neufs.length && etat[o.cle] && etat[o.cle].sale));
+  const gardes = new Set(file.filter(o => o.op === "etat").map(o => o.cle)); Object.keys(etat).forEach(k => { if (!gardes.has(k)) delete etat[k]; else { delete etat[k].id; delete etat[k].base; } });
+  if (!neufs.length) ["kd_cont", "kd_poste_op", "kd_op_ligne", "kd_essai_fin", "kd_dernier_ce"].forEach(k => localStorage.removeItem(k));
+  derniereSync = null; ecrire("kd_raz", t); sauver();
+}
+async function verifierRaz(){
+  const r = (await toutLire(L_ETAT, "fields/Title eq 'raz'"))[0]; if (!r) return; let t = ""; try { t = JSON.parse(r.fields.Valeur).t; } catch(e) {}
+  if (t && t > lire("kd_raz", "")) oublierAvant(t);
+}
+async function compterTout(){ return (await toutLire(L_SAISIES)).length; }
+async function remiseAZero(progres){
+  for (let i = 0; enCours && i < 100; i++) await new Promise(r => setTimeout(r, 300));
+  enCours = true;
+  try {
+    const s = await site(), t = new Date().toISOString(); let n = 0;
+    const le = await liste(L_ETAT), raz = (await toutLire(L_ETAT)); const m = raz.find(x => x.fields.Title === "raz"), v = JSON.stringify({ t });
+    // la marque d'abord : si le réseau coupe au milieu, il suffit de recommencer
+    if (m) await graph("PATCH", "/sites/" + s + "/lists/" + le + "/items/" + m.id + "/fields", { Valeur: v }); else await graph("POST", "/sites/" + s + "/lists/" + le + "/items", { fields: { Title: "raz", Valeur: v } });
+    const ls = await liste(L_SAISIES), tout = [...(await toutLire(L_SAISIES)).map(x => [ls, x.id]), ...raz.filter(x => x.fields.Title !== "raz").map(x => [le, x.id])];
+    for (const [l, id] of tout) { await graph("DELETE", "/sites/" + s + "/lists/" + l + "/items/" + id).catch(e => { if (e.status !== 404) throw e; }); if (++n % 10 === 0 && progres) progres(n + " / " + tout.length); }
+    oublierAvant(t); return n;
+  } finally { enCours = false; prevenir(); }
+}
 async function synchroniser(){
   if (enCours) return; enCours = true;
   try {
     await init();
     if (!statut.connecte) { majStatut({ enLigne: navigator.onLine }); return; }
+    if (file.length || !derniereSync) await verifierRaz();
     await pousser(); await tirer(); lirePlanning();
-    if (!ref) await chargerRef();
+    if (!ref || !ref.length || Date.now() - refMaj > 30 * 60000) { refMaj = Date.now(); await chargerRef(); }      // une campagne ajoutée dans SharePoint arrive sur les tablettes en 30 min au plus
     majStatut({ enLigne: true, reconnecter: false, pb: "", erreur: "", derniere: new Date() });
   } catch(e) {
     console.warn(e); const pb = probleme(e); majStatut({ enLigne: pb !== "reseau", pb, erreur: e.message || String(e) });
@@ -319,8 +394,9 @@ window.KD = {
   init, connecter, deconnecter, synchroniser, preparer, alignerRef, chargerRef,
   ajouter, modifier, supprimer, poserEtat, poserConfig,
   items: () => Object.values(items), item: cle => items[cle],
-  etat: cle => (etat[cle] || {}).v, planning: () => planning, lirePlanning, analyserPlanning, ref: () => ref || window.KIT_REF_INITIAL || [], config: cle => (conf[cle] || {}).v,
+  etat: cle => (etat[cle] || {}).v, planning: () => planning, lirePlanning, analyserPlanning, ref: () => ref && ref.length ? ref : window.KIT_REF_INITIAL || [], config: cle => (conf[cle] || {}).v,
   statut: () => statut, surChangement: f => ecouteurs.push(f),
+  remiseAZero, compterTout,
   viderLocal: () => { items = {}; etat = {}; file = []; derniereSync = null; sauver(); prevenir(); },
   lire, ecrire
 };
