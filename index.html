@@ -303,6 +303,7 @@ nav.navop{display:flex;justify-content:flex-end;background:transparent;box-shado
 .plt{flex:1;min-width:0}.plt b{display:block;font-size:21px;line-height:1.25}.plt em{display:block;font-style:normal;font-size:17px;margin-top:2px}.plt small{display:block;font-size:15px;color:var(--gris);margin-top:6px;line-height:1.45}.plt small.n{color:#7a4316;font-weight:600}
 .plc .qui1{flex:none;background:#1d4f5c;color:#fff;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600}.plc .q3{background:#8a4a12}.plc .q0{background:#e4e8e9;color:var(--gris)}
 .plnote{background:#fbeedd;color:#7a4316;border-radius:14px;padding:10px 14px;font-weight:600;margin-bottom:8px;white-space:pre-line}
+.vq{display:flex;flex-direction:column;gap:8px}.vq>b{font-size:19px}
 </style>
 </head>
 <body>
@@ -311,6 +312,7 @@ nav.navop{display:flex;justify-content:flex-end;background:transparent;box-shado
 <script src="msal-browser.min.js"></script>
 <script src="ref.js"></script>
 <script src="data.js"></script>
+<script src="lieux.js"></script>
 <script>
 /* =========================================================================
    KIT Cahier de poste — tablette chef d'équipe / tablette opérateurs
@@ -380,7 +382,7 @@ const tonnes = n => (n/1000).toLocaleString("fr-FR", {minimumFractionDigits:1, m
 
 /* ---------- tablette et poste ---------- */
 let TAB = KD.lire("kd_tablette", null);              // {role:"ce"|"op", equipe:"1"}
-const nomTablette = () => TAB ? (TAB.role === "ce" ? "tablette CE" : "tablette opérateurs") + " éq. " + TAB.equipe : "";
+const nomTablette = () => TAB ? TAB.role === "resp" ? "responsable" : (TAB.role === "ce" ? "tablette CE" : "tablette opérateurs") + " éq. " + TAB.equipe : "";
 const etatEquipe = () => TAB ? KD.etat("equipe:"+TAB.equipe) : null;
 function posteActif(){ const P = etatEquipe();
   if (estOp() && !(P && !P.fin && enCoursP(P))) { const l = KD.lire("kd_poste_op", null); return l && l.equipe === TAB.equipe && enCoursP(l) ? l : null; }     // l'opérateur a commencé sans attendre la déclaration
@@ -545,7 +547,7 @@ function manques(P){
 
 /* ---------- contenants : alvéole (gardée d'une pesée à l'autre) ou benne (demandée à chaque fois) ---------- */
 const AVEC_CONTENANT = L => true, CONTENANT_OBLIGATOIRE = L => true;
-const horsAlv = a => /^(trav|retour|ext)/i.test(a), alvTxt = a => /^trav/i.test(a) ? "Travée" : horsAlv(a) ? a : "Alvéole "+a;
+const horsAlv = a => /^(trav|retour|ext)/i.test(a), alvTxt = a => /^trav/i.test(a) ? "Travée" : horsAlv(a) ? a : "alv "+(LIEUX.code(a) || a);
 /* Où prendre l'entrant, où déposer les sortants : renseigné par le chef d'équipe (camp.ou), sinon dernier endroit utilisé, sinon planning */
 const fluxDe = (L, camp) => [...(L === "ZZ" ? [] : ["Entrant"]), ...sortantsDe(L, camp)];
 const ouDe = (L, camp) => camp ? {ou: camp.ou, t: camp.ouT || ""} : {ou: etatLigne(L).ou, t: etatLigne(L).ouT || ""};
@@ -600,22 +602,23 @@ function planCampagne(L, camp){
 function ouPlanning(L, camp){ const c = (camp || L === "L0/1") && planCampagne(L, camp), out = {}; if (!c) return out; if (c.entrant && c.entrant.lieu) out.Entrant = c.entrant.lieu; c.sortants.forEach(o => { if (o.lieu && !out[o.flux]) out[o.flux] = o.lieu; }); return out; }
 /* « D2 puis travée » → alvéole D2 ; « Benne puis L1 » → benne */
 function lireLieu(t){ const x = String(t||"").split(/\bpuis\b/i)[0].trim(); if (/\b(benne|bb|bm)\b/i.test(x)) return {type: "benne"}; if (/^trav/i.test(x)) return {type: "alv", code: "Travée"}; if (/^retour/i.test(x)) return {type: "alv", code: "Retour crible"}; if (/^ext/i.test(x)) return {type: "alv", code: "Extérieur"};
-  const m = /^(?:en\s+|alv\S*\s+)?([a-z]\d{0,2}(?:\s+droite?|\s+gauche)?)$/i.exec(x); return m ? {type: "alv", code: m[1].toUpperCase()} : null; }
+  if (/^b\s?\d+$/i.test(x)) return {type: "benne"}; const c = LIEUX.code(x); return c ? {type: "alv", code: c} : null; }
 const lieuMem = m => m.type === "alv" ? m.code : "Benne";
-function lieu(L, flux, camp){ const o = ouDe(L, camp), t = (o.ou || {})[flux], m = L === "L0/1" && flux === "Entrant" ? null : memContenants(L)[flux]; if (t && !(m && (m.t || "") > o.t)) return t; if (m) return lieuMem(m); return ouPlanning(L, camp)[flux] || (L === "L0/1" && flux === "Entrant" ? "Travée" : ""); }
+function lieu(L, flux, camp){ const o = ouDe(L, camp), t = (o.ou || {})[flux], m = L === "L0/1" && flux === "Entrant" ? null : memContenants(L)[flux]; const pv = t || ouPlanning(L, camp)[flux] || ""; if (m && m.type === "benne" && /\b(benne|bb)\b/i.test(pv)) return pv; if (m && m.type === "alv" && /\bpuis\b/i.test(pv) && (lireLieu(pv) || {}).code === m.code) return pv;      // la benne repart au même endroit : on garde « Benne puis alv E3 »
+  if (t && !(m && (m.t || "") > o.t)) return t; if (m) return lieuMem(m); return pv || (flux !== "Entrant" && camp ? (k => k && LIEUX.versAlv(k))(LIEUX.reservee(LIEUX.liste(KD.etat("plan:alveoles")), flux)) : "") || (L === "L0/1" && flux === "Entrant" ? "Travée" : ""); }
 function memContenants(L){ const e = etatLigne(L); return (e.camp ? (KD.lire("kd_cont", {})[e.camp.cle] || e.camp.cont) : e.cont) || {}; }
 function alveolesPlanning(L, sortant){
   if (L === "L0/1" && !sortant) { const m = lireLieu((ouDe(L, null).ou || {}).Entrant); return m && m.code && m.code !== "Travée" ? ["Travée", m.code] : ["Travée"]; }
-  const e = etatLigne(L), out = [], pousse = x => { if (!horsAlv(x)) x = x.toUpperCase(); if (!out.includes(x)) out.push(x); };
+  const e = etatLigne(L), out = [], pousse = x => { if (!horsAlv(x)) x = LIEUX.code(x) || x.toUpperCase(); if (!out.includes(x)) out.push(x); };
   const it = itemPlanning(L, e.camp), t = !it ? "" : it.app ? [it.app.de, ...(it.app.s || []).map(x => x[1])].filter(Boolean).map(x => "en "+x).join("\n") : it.bloc || it.detail || "";
   Object.values(ouPlanning(L, e.camp)).forEach(x => { const m = lireLieu(x); if (m && m.code) pousse(m.code); });
-  let m; const r1 = /\b(?:alv(?:[ée]oles?)?|en|puis|sur|vers)\s+([A-Za-z]\d{0,2})\b/gi; while ((m = r1.exec(t))) pousse(m[1]);
+  let m; const r1 = /\b(?:alv(?:[ée]oles?)?|en|puis|sur|vers)\s+([A-Za-z]\d{0,2}(?:\s+(?:cot[ée]\s+)?(?:droite?|gauche))?)\b/gi; while ((m = r1.exec(t))) if (LIEUX.code(m[1])) pousse(m[1]);
   const r2 = /(?:^|\n|\/)\s*([A-Za-z]\d{1,2})\s*(?=[:\/]|$|\n)/g; while ((m = r2.exec(t))) pousse(m[1]);
   const c = e.camp, o = ouDe(L, c).ou || {}; Object.keys(o).forEach(f => { const m = lireLieu(o[f]); if (m && m.code && !(L === "L0/1" && f === "Entrant")) pousse(m.code); });
   return out;
 }
 function contenantInitial(L, flux){ const camp = etatLigne(L).camp, m0 = L === "L0/1" && flux === "Entrant" ? null : memContenants(L)[flux], t = lieu(L, flux, camp), m = m0 && lieuMem(m0) === t ? m0 : lireLieu(t) || (t ? null : m0); if (!m) return {ct: "", alv: "", benne: ""}; return m.type === "alv" ? {ct: "alv", alv: m.code, benne: ""} : {ct: "benne", alv: "", benne: ""}; }
-const contTxt = f => f.Alveole && f.Type === "Pesée" ? alvTxt(f.Alveole).replace(/^[ATRE]/, m => m.toLowerCase()) : f.Benne ? "benne " + f.Benne + (f.Type === "Pesée" ? (f.Flux === "Entrant" ? " déchargée" : " chargée") : "") : "";
+const contTxt = f => f.Alveole && f.Type === "Pesée" ? alvTxt(f.Alveole).replace(/^[TRE]/, m => m.toLowerCase()) : f.Benne ? (/^b/i.test(f.Benne) ? "" : "Benne ") + f.Benne + (f.Type === "Pesée" ? (f.Flux === "Entrant" ? " déchargée" : " chargée") : "") : "";
 
 /* ---------- planning ---------- */
 const sansAccent = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\bligne\s*(\d)/g, "l$1").replace(/\s+/g, " ").trim();
@@ -660,6 +663,7 @@ function afficher(){
   if (R.v !== "accueil") VUE_AV = R.v;
   const app = document.getElementById("app");
   if (!TAB || R.v === "config") { app.innerHTML = vConfig(); return lier(); }
+  if (TAB.role === "resp") { app.innerHTML = ""; location.replace("planning.html"); return; }
   const P = posteActif();
   if (TAB.role === "op") {
     if (!P) app.innerHTML = vAttente();
@@ -703,8 +707,8 @@ function vConfig(){
   const s = KD.statut();
   const role = (v, ic, a, b) => '<button class="tuile" data-a="cfRole" data-v="'+v+'" style="'+(CF.role===v?"outline:3px solid var(--petrole)":"")+'"><div class="ico" style="background:#f1eee8;color:var(--texte)">'+svg(ic)+'</div><b>'+deux(a, b)+'</b><div class="trait" style="background:var(--cuivre)"></div></button>';
   return '<div class="page">'+marque("CONFIGURER","LA TABLETTE","Réservé à l'administratrice", TAB ? '<button class="petit" data-a="cfAnnuler">Annuler</button>' : "")+
-  '<main><div class="grille g2">'+role("ce","perso","Chef","d’équipe")+role("op","pesee","Opérateurs","pesées")+'</div>'+
-  '<section class="carte sect"><div class="lab">Équipe</div>'+chips("g5", EQUIPES, CF.equipe, "cfEq")+'</section>'+
+  '<main><div class="grille g2">'+role("ce","perso","Chef","d’équipe")+role("op","pesee","Opérateurs","pesées")+role("resp","prod","Responsable","toute l’usine")+'</div>'+
+  (CF.role === "resp" ? "" : '<section class="carte sect"><div class="lab">Équipe</div>'+chips("g5", EQUIPES, CF.equipe, "cfEq")+'</section>')+
   '<section class="carte sect"><div class="lab">SharePoint</div><div>'+(s.connecte ? "Connectée : <b>"+esc(s.compte)+"</b>" : "Pas connectée : l'appli tourne en mode démo (rien n'est partagé).")+'</div>'+
   (s.erreur ? '<div class="err">'+esc(s.erreur)+'</div>' : "")+
   '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(s.connecte ? '<button class="petit" data-a="cfPrep">Préparer SharePoint (une seule fois)</button><button class="petit" data-a="cfRef">Mettre à jour la liste des campagnes</button><button class="petit" data-a="cfSync">Synchroniser</button><button class="petit" data-a="cfDeco">Se déconnecter</button><button class="petit" style="color:var(--arret)" data-a="cfRaz">Effacer tous les essais</button>' : '<button class="petit" data-a="cfCo">Se connecter (compte Maintenance)</button><button class="petit" style="color:var(--arret)" data-a="cfVider">Effacer les essais du mode démo</button>')+'</div><div class="journal" id="cfLog" hidden></div><div style="font-size:15px;color:var(--gris)">Planning : '+(KD.planning() ? esc(KD.planning().titre)+" · lu à "+esc((KD.planning().lu||"").slice(11,16)) : "pas encore lu")+(s.planningErreur ? ' <span class="err">'+esc(s.planningErreur)+'</span>' : "")+'</div></section>'+
@@ -774,14 +778,19 @@ function vOu(P){
   const L = R.l, camp = etatLigne(L).camp, o = ouDe(L, camp).ou, pl = ouPlanning(L, camp), sug = !o && Object.keys(pl).length;
   return '<div class="page" data-s="prod">'+tete("Emplacements · "+L, SANS_CAMPAGNE[L] || esc(nomCamp(camp)), "", true)+'<main>'+(sug ? '<div class="retourw"><b>Repris du planning</b>Vérifiez avant d’enregistrer.</div>' : "")+
     fluxDe(L, camp).map((f, i) => (f === "Entrant" ? '<section class="carte sect"><div class="lab">Prendre l’entrant</div>' : i === (L === "ZZ" ? 0 : 1) ? '<section class="carte sect"><div class="lab">Déposer les sortants</div>' : "")+
-      '<div class="ouch"><span>'+esc(f === "Entrant" ? (camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant" : sortieLib(L, f, camp))+'</span><input class="ouI" data-f="'+esc(f)+'" placeholder="Alvéole" value="'+esc((o || pl)[f] || "")+'"><button class="petit" data-a="ouBenne">Benne</button></div>'+(f === "Entrant" ? "</section>" : "")).join("")+
+      '<div class="ouch"><span>'+esc(f === "Entrant" ? (camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant" : sortieLib(L, f, camp))+'</span><input class="ouI" data-f="'+esc(f)+'" placeholder="alv …" value="'+esc(LIEUX.texte((o || pl)[f] || ""))+'"><button class="petit" data-a="ouBenne">Benne</button></div>'+(f === "Entrant" ? "</section>" : "")).join("")+
     (L === "L0/1" ? "" : "</section>")+'</main><footer><div class="info"></div><button class="btn sec" data-a="fermer">Plus tard</button><button class="btn" data-a="ouGo" data-l="'+L+'">Enregistrer</button></footer></div>';
 }
 /* ce que voit l'opérateur : matière + endroit, pour l'entrant et chaque sortant */
 const notePlan = (L, camp) => { const c = camp || L === "L0/1" ? planCampagne(L, camp) : null; return c && c.note ? '<div class="plnote">'+esc(c.note)+'</div>' : ""; };
+/* d'où vient l'entrant de cette campagne : ce qui a été pesé, sinon l'emplacement prévu */
+let VID = {};
+function alvEntrants(L, camp){ if (!camp || SANS_CAMPAGNE[L]) return []; const l = peseesCamp(L, nomCamp(camp), camp.cle, debutC(camp.cree, camp.heure, camp)).filter(x => x.f.Flux === "Entrant").map(x => LIEUX.code(x.f.Alveole)).filter(Boolean); if (!l.length && !camp.dem) { const p = LIEUX.arrivee(lieu(L, "Entrant", camp)); if (p) l.push(p); } return [...new Set(l)]; }
+const questionVide = (L, camp) => alvEntrants(L, camp).map(k => '<div class="vq"><b>alv '+esc(k)+' est vide ?</b><div class="chips g2">'+[["oui","Oui, vide"],["non","Non, il en reste"]].map(([v, t]) => '<button class="chip'+(VID[k] === v ? " on" : "")+'" data-a="vid" data-k="'+esc(k)+'" data-v="'+v+'">'+t+'</button>').join("")+'</div></div>').join("");
+function noterVides(L, camp){ alvEntrants(L, camp).forEach(k => { if (VID[k]) KD.poserEtat("alv:"+k, {v: VID[k] === "oui" ? "vide" : "reste", m: camp.sur || nomCamp(camp), t: new Date(Date.now()).toISOString(), par: "éq. "+TAB.equipe}); }); VID = {}; }
 function blocOu(L, camp){
   const l = fluxDe(L, camp).map(f => [f, f === "Entrant" ? (camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant" : sortieLib(L, f, camp), lieu(L, f, camp)]);
-  const rang = ([f, n, t]) => '<div class="our"><span>'+esc(n)+'</span><b class="'+(t ? "" : "vide")+'">'+esc(t || (camp ? "à demander" : ""))+'</b></div>';
+  const rang = ([f, n, t]) => '<div class="our"><span>'+esc(n)+'</span><b class="'+(t ? "" : "vide")+'">'+esc(LIEUX.texte(t) || (camp ? "à demander" : ""))+'</b></div>';
   const l2 = camp ? l : l.filter(x => x[2]); if (!l2.length) return ""; const e = l2.filter(x => x[0] === "Entrant"), so = l2.filter(x => x[0] !== "Entrant");
   const pl = camp && !camp.ou && l2.some(x => x[2]) && Object.keys(ouPlanning(L, camp)).length;
   return '<div class="ou">'+notePlan(L, camp)+(pl ? '<small class="oupl">Selon le planning, pas encore confirmé</small>' : "")+(e.length ? '<div class="oup"><i>Prendre</i><div>'+e.map(rang).join("")+'</div></div>' : "")+(so.length ? '<div class="oud"><i>Déposer</i><div>'+so.map(rang).join("")+'</div></div>' : "")+'</div>';
@@ -843,15 +852,15 @@ function vPesee(P){
     const k = totalExpr(r.expr), ko = PZ.ko && PZ.ko.includes(i);
     let h = '<div class="prow'+(i === PZ.act ? " actif" : "")+(ko ? " ko" : "")+'" data-a="pzRow" data-i="'+i+'"><div class="ligne1"><b>'+(r.kind === "e" ? esc((camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant") : esc(r.flux ? sortieLib(L, r.flux, camp) : "Choisir le sortant"))+'</b><span class="poids'+(i === PZ.act && PZ.cible !== "benne" ? " vise" : "")+'" data-a="pzCible" data-v="poids" data-i="'+i+'">'+(/[+×]/.test(r.expr) ? '<small>'+esc(r.expr)+' = </small>' : "")+(r.expr ? kg(k) : "0 kg")+'</span>'+(PZ.rows.length > 1 && !PZ.edit ? '<button class="x" data-a="pzDel" data-i="'+i+'" aria-label="Retirer">✕</button>' : "")+'</div>';
     if (r.kind === "s" && i === PZ.act && !PZ.edit) { const liste = sortantsDe(L, camp), autre = r.autre || (r.flux && !liste.includes(r.flux));
-      h += chips("g3", [...liste.map(s => [s, sortieLib(L, s, camp)+(lieu(L, s, camp) ? " → "+lieu(L, s, camp) : "")]), ["__autre", "Autre…"]], autre ? "__autre" : r.flux, "pzFlux");
+      h += chips("g3", [...liste.map(s => [s, sortieLib(L, s, camp)+(lieu(L, s, camp) ? " → "+LIEUX.texte(lieu(L, s, camp)) : "")]), ["__autre", "Autre…"]], autre ? "__autre" : r.flux, "pzFlux");
       if (autre) h += '<input data-i="'+i+'" class="pzAutre" placeholder="Nom du sortant" value="'+esc(r.flux)+'">'; }
     if (avecCont && (r.kind === "e" || r.flux)) {
       if (i !== PZ.act) h += '<small style="color:'+(r.ct === "alv" && r.alv || r.ct === "benne" && r.benne ? "var(--gris)" : "var(--arret)")+'">'+(r.ct === "alv" && r.alv ? esc(alvTxt(r.alv)) : r.ct === "benne" && r.benne ? "Benne "+esc(r.benne) : CONTENANT_OBLIGATOIRE(L) ? "Alvéole ou benne à indiquer" : "Sans alvéole ni benne")+'</small>';
-      else if (r.ct === "alv" && r.alv && !r.changer) h += '<div class="cont"><span>'+(horsAlv(r.alv) ? "<b>"+esc(alvTxt(r.alv))+"</b>" : 'Alvéole <b>'+esc(r.alv)+'</b>')+'</span><button class="petit" data-a="pzChanger" data-i="'+i+'">'+(horsAlv(r.alv) ? "Changer" : "Changer d’alvéole")+'</button><button class="petit" data-a="pzCt" data-v="benne" data-i="'+i+'">'+(bm ? "Benne (BM)" : "Benne")+'</button></div>';
+      else if (r.ct === "alv" && r.alv && !r.changer) h += '<div class="cont"><span>'+(horsAlv(r.alv) ? "<b>"+esc(alvTxt(r.alv))+"</b>" : '<b>'+esc(alvTxt(r.alv))+'</b>')+'</span><button class="petit" data-a="pzChanger" data-i="'+i+'">'+(horsAlv(r.alv) ? "Changer" : "Changer d’alvéole")+'</button><button class="petit" data-a="pzCt" data-v="benne" data-i="'+i+'">'+(bm ? "Benne (BM)" : "Benne")+'</button></div>';
       else { const liste = [...codes.map(c => ["alv:"+c, alvTxt(c)]), ["benne", bm ? "Benne (BM)" : r.kind === "e" ? "Benne déchargée" : "Benne chargée"], ["autre","Autre alvéole…"]];
         const sel = r.ct === "benne" ? "benne" : r.ct === "alv" && codes.includes(r.alv) && !r.autre ? "alv:"+r.alv : r.ct === "alv" ? "autre" : "";
         h += '<div class="lab" style="font-size:12px">'+(r.kind === "e" ? "L’entrant vient de" : "Ce sortant va dans")+'</div>'+chips("g3", liste, sel, "pzCt");
-        if (r.ct === "benne") h += '<button class="pzBenne'+(PZ.cible === "benne" ? " vise" : "")+(r.benne ? "" : " vide")+'" data-a="pzCible" data-v="benne" data-i="'+i+'">'+(r.benne ? "N° "+esc(r.benne) : "N° de la "+(bm ? "BM" : "benne "+(r.kind === "e" ? "déchargée" : "chargée")))+'</button>';
+        if (r.ct === "benne") h += '<button class="pzBenne'+(PZ.cible === "benne" ? " vise" : "")+(r.benne ? "" : " vide")+'" data-a="pzCible" data-v="benne" data-i="'+i+'">'+(r.benne ? (bm ? "BM " : "Benne ")+esc(r.benne) : "N° de la "+(bm ? "BM" : "benne "+(r.kind === "e" ? "déchargée" : "chargée")))+'</button>';
         if (sel === "autre") h += '<input data-i="'+i+'" class="pzAlv" placeholder="Alvéole (ex. D1)" value="'+esc(r.alv)+'" style="text-transform:uppercase">'; }
     }
     return h + '</div>';
@@ -872,6 +881,7 @@ function vPesee(P){
 let NC = null;
 function vNouvelleCampagne(P){
   const L = R.l, e = etatLigne(L);
+  if (!NC || NC.L !== L) VID = {};
   if (!NC || NC.L !== L) NC = {L, matiere:"", granulo:"", passage: (L==="L3"||L==="L5") ? "Sans objet" : "", heure: maintenant(), alveole:"", sur:"", surAutre:false};
   const op = estOp(), corr = NC.corr; if (NC.jour) P = Object.assign({}, P, NC.jour);
   if (e.camp && !op && !corr) return '<div class="page" data-s="prod">'+tete("Nouvelle campagne · "+L, "", "", true)+'<main><div class="manques"><b>'+esc(nomCamp(e.camp))+' est encore en cours.</b><div>Clôturez d’abord cette campagne.</div><button class="btn" data-a="cloturer" data-l="'+L+'">Fin de campagne</button></div></main></div>';
@@ -883,13 +893,14 @@ function vNouvelleCampagne(P){
   const ents = NC.matiere && (NC.granulo || !grans.length) ? entrantsDe(L, NC.matiere, NC.granulo) : [];
   if (NC.sur && !NC.surAutre && !ents.includes(NC.sur) && !(NC.mode === "plan" && NC.surPl)) NC.sur = "";
   const autre = NC.surAutre || (NC.matiere && (NC.granulo || !grans.length) && !ents.length);
-  const pret = NC.matiere && (!grans.length || NC.granulo) && NC.sur.trim() && NC.heure && !dansLeFutur(NC.heure, P);
+  const fini = op && !corr ? e.camp : null, qv = fini ? questionVide(L, fini) : "", vidOk = !fini || alvEntrants(L, fini).every(k => VID[k]);
+  const pret = vidOk && NC.matiere && (!grans.length || NC.granulo) && NC.sur.trim() && NC.heure && !dansLeFutur(NC.heure, P);
   const plan = itemsPlan(L), cours = (e.camp || {}).planning, prop = proposition(L), dejaF = planApp(L) ? faites(L) : new Set();
   if (!NC.mode) NC.mode = plan.length && !corr ? "plan" : "saisie";
   const estPl = NC.mode === "plan", l1 = plan.filter(x => x.cle !== cours && !dejaF.has(x.cle)), l2 = plan.filter(x => x.cle !== cours && dejaF.has(x.cle)), tabs = !planApp(L) && KD.planning() && (KD.planning().tableaux || []).length > 1 && new Set(l1.map(x => x.tab)).size > 1 ? KD.planning().tableaux : null;
   const cartePl = x => { const on = NC.planning === x.cle, g = x.camp, c = g ? {matiere: g.Matiere, granulo: g.Granulo, sur: x.sur, planning: x.cle} : null, o = c ? ouPlanning(L, c) : {}, so = c ? sortantsDe(L, c) : [], det = x.app && !op ? x.app.det : "";
-    return '<button class="plc'+(on ? " on" : "")+(g ? "" : " flou")+'" data-a="ncPl" data-k="'+esc(x.cle)+'"><span class="plr">'+(on ? "✓" : "")+'</span><span class="plt"><b>'+esc(g ? nomCamp({matiere: g.Matiere, granulo: g.Granulo}) : x.texte)+'</b>'+(g && x.sur ? '<em>sur '+esc(x.sur)+(o.Entrant ? ' · '+esc(alvTxt(o.Entrant)) : "")+'</em>' : g ? "" : '<em>à préciser</em>')+
-      (so.length && so.length < 5 && g ? '<small>'+so.map(f => esc(sortieLib(L, f, c))+(o[f] ? ' → '+esc(o[f]) : "")).join('<br>')+'</small>' : "")+(x.app && x.app.note ? '<small class="n">'+esc(x.app.note)+'</small>' : "")+(det ? '<small>'+esc(det)+'</small>' : "")+'</span>'+(prop && prop.cle === x.cle ? '<span class="qui1 q3">Suivante</span>' : dejaF.has(x.cle) ? '<span class="qui1 q0">Déjà faite</span>' : "")+'</button>'; };
+    return '<button class="plc'+(on ? " on" : "")+(g ? "" : " flou")+'" data-a="ncPl" data-k="'+esc(x.cle)+'"><span class="plr">'+(on ? "✓" : "")+'</span><span class="plt"><b>'+esc(g ? nomCamp({matiere: g.Matiere, granulo: g.Granulo}) : x.texte)+'</b>'+(g && x.sur ? '<em>sur '+esc(x.sur)+(o.Entrant ? ' · '+esc(LIEUX.texte(o.Entrant)) : "")+'</em>' : g ? "" : '<em>à préciser</em>')+
+      (so.length && so.length < 5 && g ? '<small>'+so.map(f => esc(sortieLib(L, f, c))+(o[f] ? ' → '+esc(LIEUX.texte(o[f])) : "")).join('<br>')+'</small>' : "")+(x.app && x.app.note ? '<small class="n">'+esc(x.app.note)+'</small>' : "")+(det ? '<small>'+esc(det)+'</small>' : "")+'</span>'+(prop && prop.cle === x.cle ? '<span class="qui1 q3">Suivante</span>' : dejaF.has(x.cle) ? '<span class="qui1 q0">Déjà faite</span>' : "")+'</button>'; };
   const choix = '<div class="chx">'+[["plan","saisies","Choisir dans le planning"],["saisie","crayon","Saisir la campagne"]].map(([v, ic, t]) => '<button data-a="ncMode" data-v="'+v+'" class="'+(NC.mode === v ? "on" : "")+'">'+svg(ic, 24)+'<b>'+t+'</b></button>').join("")+'</div>';
   const listePl = !estPl ? "" : '<section class="pll">'+(tabs ? tabs.map((t, i) => { const z = l1.filter(x => x.tab === i); return z.length ? '<div class="lab">'+esc(t.titre.replace(/^Programme de production\s*(du\s*)?/i, "Planning du "))+'</div>'+z.map(cartePl).join("") : ""; }).join("") : l1.map(cartePl).join(""))+l2.map(cartePl).join("")+(l1.length + l2.length ? "" : '<div class="rien">Rien de prévu sur '+L+'. Touchez « Saisir la campagne ».</div>')+'</section>';
   return '<div class="page" data-s="prod">'+tete((corr ? "Corriger · " : op && e.camp ? "Changement de campagne · " : "Nouvelle campagne · ")+L, op && e.camp ? "après "+esc(nomCamp(e.camp)) : corr ? "" : e.clos ? esc(e.clos.nom)+" clôturée à "+esc(e.clos.heure) : "", "", true)+'<main>'+choix+listePl+
@@ -899,6 +910,7 @@ function vNouvelleCampagne(P){
     (ents.length ? chips("g3", [...ents, ["__autre","Autre…"]], autre ? "__autre" : NC.sur, "ncSur") : "")+
     (autre ? '<label class="champ'+(NC.sur.trim()?"":" ko")+'"><span>Préciser l’entrant</span><input id="ncSurT" value="'+esc(NC.sur)+'" placeholder="ex. Lourds R-15-3C"></label>' : "")+'</section>' : "")+
   (!estPl && (L==="L3"||L==="L5") ? '<section class="carte sect"><div class="lab">Passage</div>'+chips("g4", PASSAGES, NC.passage, "ncPas")+'</section>' : "")+
+  (qv ? '<section class="carte sect"><div class="lab">'+esc(nomCamp(fini))+' est finie</div>'+qv+'</section>' : "")+
   '<section class="carte sect"><div class="grille g2"><label class="champ'+(dansLeFutur(NC.heure, P)?" ko":"")+'"><span class="lab">Début</span><input type="time" id="ncH" value="'+esc(NC.heure)+'"></label>'+
   '<div></div></div>'+(dansLeFutur(NC.heure, P) ? '<div class="err">Cette heure est dans le futur.</div>' : "")+'</section>'+
   '</main><footer><div class="info"><b style="font-size:20px">'+esc(NC.matiere ? nomCamp(NC) : "")+'</b></div><button class="btn'+(pret ? "" : " off")+'" data-a="ncGo">'+(corr ? "Valider" : op && e.camp ? "Changer" : "Démarrer la campagne")+'</button></footer></div>';
@@ -1184,7 +1196,7 @@ const A = {
   accueilCE: () => accueil(),
   ouvrirOu: d => aller("ou", {l: d.l}),
   ouBenne: (d, el) => { const i = el.parentNode.querySelector("input"); i.value = "Benne"; },
-  ouGo: d => { const L = d.l, e = etatLigne(L), ou = {}, t = new Date(Date.now()).toISOString(); document.querySelectorAll(".ouI").forEach(i => { const v = i.value.trim(); if (v) ou[i.dataset.f] = /^[a-z]\d{0,2}$/i.test(v) ? v.toUpperCase() : v; });
+  ouGo: d => { const L = d.l, e = etatLigne(L), ou = {}, t = new Date(Date.now()).toISOString(); document.querySelectorAll(".ouI").forEach(i => { const v = i.value.trim(); if (v) ou[i.dataset.f] = LIEUX.range(v); });
     if (e.camp) { KD.poserEtat("ligne:"+L, Object.assign({}, e, {camp: Object.assign({}, e.camp, {ou, ouT: t})})); const x = KD.item(e.camp.cle); if (x) KD.modifier(x.cle, {Donnees: JSON.stringify(Object.assign(donn(x), {ou}))}); } else KD.poserEtat("ligne:"+L, Object.assign({}, e, {ou, ouT: t}));
     toast("Emplacements enregistrés"); retour(); },
   opLigne: d => { KD.ecrire("kd_op_ligne", {l: d.l, p: cleP(posteActif())}); afficher(); },
@@ -1200,7 +1212,7 @@ const A = {
     // la ligne a changé de campagne pendant la saisie (l'autre équipe, pendant le chevauchement)
     if (!PZ.edit && PZ.camp && (camp || {}).cle !== PZ.camp.cle) { if (!camp || PZ.choix === "avant") camp = PZ.camp; else if (!PZ.choix) { PZ.demande = true; return afficher(); } }
     const actuelle = (camp || {}).cle === (e.camp || {}).cle;
-    const contChamps = r => r.ct === "alv" ? {Alveole: r.alv, Benne: ""} : r.ct === "benne" ? {Benne: r.benne, Alveole: ""} : {};
+    const contChamps = r => r.ct === "alv" ? {Alveole: LIEUX.code(r.alv) || r.alv, Benne: ""} : r.ct === "benne" ? {Benne: r.benne, Alveole: ""} : {};
     if (PZ.edit) { const r = PZ.rows[0]; KD.modifier(PZ.edit, Object.assign({Poids: Math.round(totalExpr(r.expr)), Expression: r.expr, Flux: r.flux}, contChamps(r), PZ.campCle && KD.item(PZ.campCle) ? versCamp(KD.item(PZ.campCle)) : {})); toast("Pesée modifiée"); }
     else {
       if (!PZ.dblOk) { const moi = nomTablette(), lim = new Date(Date.now()-45*60000).toISOString(), rec = actifs().filter(x => x.f.Type === "Pesée" && x.f.Ligne === L && (x.cree||"") > lim), t = [], idx = [];
@@ -1208,7 +1220,7 @@ const A = {
         if (t.length) { PZ.dbl = idx; return feuille('<h2>Déjà saisie ?</h2>'+t.map(x => '<div class="dejav"><b>'+esc(x.f.Flux)+' · '+kg(+x.f.Poids||0)+'</b><small>'+esc(x.f.Heure)+' · '+(x.f.Equipe !== TAB.equipe ? "équipe "+esc(x.f.Equipe) : /op/.test(x.f.Tablette) ? "opérateurs" : "chef d’équipe")+(contTxt(x.f) ? " · "+esc(contTxt(x.f)) : "")+'</small></div>').join("")+'<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" style="flex:1" data-a="pzDblNon">C’est la même</button><button class="btn sec" style="flex:1" data-a="pzDblOui">C’est une autre pesée</button></div>'); } }
       const g = Date.now().toString(36);
       PZ.rows.forEach(r => KD.ajouter("Pesée", Object.assign(base(P), {Ligne: L, Heure: h, Flux: r.kind === "e" ? "Entrant" : r.flux, Poids: Math.round(totalExpr(r.expr)), Expression: r.expr,
-        Campagne: SANS_CAMPAGNE[L] || nomCamp(camp), Matiere: camp ? camp.matiere : "", Granulo: camp ? camp.granulo : "", Groupe: g, Donnees: (camp && camp.cle) || PZ.dblOk ? JSON.stringify(Object.assign(camp && camp.cle ? {camp: camp.cle} : {}, PZ.dblOk ? {ndbl: 1} : {})) : ""}, contChamps(r))));
+        Campagne: SANS_CAMPAGNE[L] || nomCamp(camp), Matiere: camp ? camp.matiere : "", Granulo: camp ? camp.granulo : "", Groupe: g, Donnees: (z => Object.keys(z).length ? JSON.stringify(z) : "")(Object.assign({}, camp && camp.cle ? {camp: camp.cle} : {}, PZ.dblOk ? {ndbl: 1} : {}, r.kind === "s" && (r.ct === "benne" || (r.ct === "alv" && /\bpuis\b/i.test(lieu(L, r.flux, camp)) && LIEUX.code(lieu(L, r.flux, camp).split(/\bpuis\b/i)[0].replace(/\s+en\s+benne.*/i, "")) === LIEUX.code(r.alv))) && LIEUX.arrivee(lieu(L, r.flux, camp)) ? {alv: LIEUX.arrivee(lieu(L, r.flux, camp))} : {}))}, contChamps(r))));
       if (AVEC_CONTENANT(L) && actuelle) { const mem = Object.assign({}, memContenants(L)); PZ.rows.forEach(r => { mem[r.kind === "e" ? "Entrant" : r.flux] = r.ct === "alv" ? {type: "alv", code: r.alv, t: new Date(Date.now()).toISOString()} : r.ct === "benne" ? {type: "benne", t: new Date(Date.now()).toISOString()} : mem[r.kind === "e" ? "Entrant" : r.flux]; });
         const e2 = etatBrut(L); if (camp && camp.cle) { const l = KD.lire("kd_cont", {}); l[camp.cle] = mem; Object.keys(l).slice(0, -30).forEach(k => delete l[k]); KD.ecrire("kd_cont", l); }
         if (!(camp && camp.dem)) KD.poserEtat("ligne:"+L, e2.camp ? Object.assign({}, e2, {camp: Object.assign({}, e2.camp, {cont: mem})}) : Object.assign({}, e2, {cont: mem})); }
@@ -1231,6 +1243,7 @@ const A = {
       const f = {Ligne: L, Heure: NC.heure, Matiere: NC.matiere, Granulo: NC.granulo, Passage: NC.passage, Sur: NC.sur.trim(), Campagne: nomCamp({matiere: NC.matiere, granulo: NC.granulo, passage: NC.passage, sur: NC.sur.trim()}), Donnees: lien}, act = etatLigne(L).camp;
       if (NC.corr) { const k = NC.corr; if (act && nomCamp(act) === f.Campagne) A.demNon({c: k}); else { validerDemande(k, f); toast("Campagne corrigée"); } NC = null; pile.pop(); R = {v: "valider"}; ranger(); return suiteValider(); }
       if (act && nomCamp(act) === f.Campagne) return toast("C’est déjà la campagne en cours");
+      if (act) noterVides(L, act);
       const der = act && act.dem ? act.cle : "";                                  // il s'est trompé et n'a encore rien pesé dessus : on corrige la même demande
       if (der && !actifs().some(x => x.f.Type === "Pesée" && donn(x).camp === der)) KD.modifier(der, f); else KD.ajouter(DEMANDE, Object.assign(base(P), f));
       NC = null; const av = pile.pop(); if (av && av.v === "pesee") { R = av; if (PZ && PZ.rows.some(r => r.expr)) PZ.camp = etatLigne(L).camp; else PZ = null; } else { pile.push(av || {v: "accueil"}); R = {v: "pesee", l: L}; PZ = null; }
@@ -1240,11 +1253,14 @@ const A = {
     c.nom = nomCamp(c); c.cle = KD.ajouter("Campagne", Object.assign(base(P), {Ligne: L, Heure: NC.heure, Campagne: c.nom, Matiere: c.matiere, Granulo: c.granulo, Passage: c.passage, Sur: c.sur, Alveole: c.alveole, Donnees: lien, Description: NC.planning ? "Planning : " + ((itemsPlan(L).find(x => x.cle === NC.planning) || {}).texte || "") : ""}));
     c.cree = KD.item(c.cle).cree; if (NC.planning) { c.planning = NC.planning; if (!planApp(L)) KD.poserEtat("planning:"+L, {texte: NC.planning}); } figer(L, c);
     KD.poserEtat("ligne:"+L, Object.assign({}, etatLigne(L), {camp: c})); marquerVue(L, c); toast("Campagne "+c.nom+" démarrée"); NC = null; pile.pop(); pile.push({v:"ligne", l: L}); R = {v:"ou", l: L}; afficher(); window.scrollTo(0, 0); },
-  cloturer: d => { const L = d.l, e = etatLigne(L); if (!e.camp) return;
-    feuille('<h2>Fin de campagne · '+L+'</h2><div>'+esc(nomCamp(e.camp))+' · '+esc(depuisTxt(e.camp, posteActif()))+'</div><label class="champ"><span class="lab">Heure de fin</span><input type="time" id="clH" value="'+maintenant()+'"></label><div class="err" id="clE"></div><div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn sec" data-a="fermerF">Annuler</button><button class="btn" style="background:var(--texte)" data-a="clGo" data-l="'+L+'">Clôturer la campagne</button></div>'); },
+  vid: (d, b) => { VID[d.k] = d.v; b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); const g = document.querySelector("[data-a=ncGo]"); if (g && R.v === "nc") { saisirNC(); afficher(); } },
+  cloturer: d => { const L = d.l, e = etatLigne(L); if (!e.camp) return; VID = {};
+    feuille('<h2>Fin de campagne · '+L+'</h2><div>'+esc(nomCamp(e.camp))+' · '+esc(depuisTxt(e.camp, posteActif()))+'</div><label class="champ"><span class="lab">Heure de fin</span><input type="time" id="clH" value="'+maintenant()+'"></label>'+questionVide(L, e.camp)+'<div class="err" id="clE"></div><div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn sec" data-a="fermerF">Annuler</button><button class="btn" style="background:var(--texte)" data-a="clGo" data-l="'+L+'">Clôturer la campagne</button></div>'); },
   fermerF: () => fermerFeuille(),
   clGo: d => { const P = posteActif(), L = d.l, e = etatLigne(L), h = val("clH");
     if (!h || dansLeFutur(h, P)) { document.getElementById("clE").textContent = "Heure dans le futur."; return; }
+    if (alvEntrants(L, e.camp).some(k => !VID[k])) { document.getElementById("clE").textContent = "Dites si l’alvéole est vide."; return; }
+    noterVides(L, e.camp);
     KD.ajouter("Fin de campagne", Object.assign(base(P), {Ligne: L, Heure: h, Campagne: e.camp.nom, Matiere: e.camp.matiere, Granulo: e.camp.granulo}));
     KD.poserEtat("ligne:"+L, Object.assign({}, e, {camp: null, clos: {nom: e.camp.nom, heure: h, date: P.date}}));
     fermerFeuille(); toast("Campagne clôturée"); NC = null; pile.pop(); R = {v:"nc", l: L}; afficher(); },
@@ -1385,7 +1401,7 @@ window.kitLireExcel = (L, pl) => { KD.planning = () => pl; memoPl = {}; const vr
   try { await KD.init(); } catch(e) { console.warn(e); }
   try { const t = +localStorage.getItem("kd_retour_planning") || 0; if (t) { localStorage.removeItem("kd_retour_planning"); if (Date.now() - t < 10*60000) return location.replace("planning.html"); } } catch(e) {}      // connexion demandée depuis la page planning
   if (TAB && Date.now() - KD.lire("kd_retour_config", 0) < 10*60000) { R = {v: "config"}; OUV = {t: Date.now(), h: codeConnu()}; }      // retour de la connexion Microsoft : on revient aux réglages
-  KD.ecrire("kd_retour_config", 0);
+  KD.ecrire("kd_retour_config", 0); if (/[?&]reglages/.test(location.search)) R = {v: "config"};
   afficher(); KD.synchroniser(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});      // les saisies gardées ne sont pas effacées par Android
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

@@ -248,7 +248,7 @@ async function pousser(){
       const e = etat[op.cle], rev = e.rev || 0; const lid = await liste(L_ETAT);
       if (!e.id) { const r = await toutLire(L_ETAT, "fields/Title eq '" + op.cle + "'"); if (r.length) e.id = r[0].id; }
       const envoye = e.v; let fin = e.v;
-      if (e.id && /^(ligne|plan):/.test(op.cle)) { const x = await graph("GET", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "?$expand=fields"); let sv = null; try { sv = JSON.parse(x.fields.Valeur || "null"); } catch(z) {} fin = op.cle.startsWith("plan:") ? fusionPlan(e.base, e.v, sv) : fusionner(e.base, e.v, sv); }
+      if (e.id && /^(ligne|plan|alv):/.test(op.cle)) { const x = await graph("GET", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "?$expand=fields"); let sv = null; try { sv = JSON.parse(x.fields.Valeur || "null"); } catch(z) {} fin = op.cle.startsWith("alv:") ? (sv && (sv.t || "") > ((e.v || {}).t || "") ? sv : e.v) : op.cle.startsWith("plan:") ? fusionPlan(e.base, e.v, sv) : fusionner(e.base, e.v, sv); }
       const val = JSON.stringify(fin);
       if (!e.id) { const r = await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields: { Title: op.cle, Valeur: val } }); e.id = r.id; }
       else await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "/fields", { Valeur: val });
