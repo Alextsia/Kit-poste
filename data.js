@@ -32,8 +32,8 @@ const COLONNES = {
 /* ---------- mémoire locale ---------- */
 const mem = {};
 const PFX = window.KIT_PREFIXE || "";      // la page planning garde ses données à part de celles de la tablette
-const lire = (k, d) => { try { const v = localStorage.getItem(PFX + k); return v ? JSON.parse(v) : d; } catch(e) { return (k in mem) ? mem[k] : d; } };
-const ecrire = (k, v) => { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch(e) { mem[k] = v; } };
+const lire = (k, d) => { try { if (k in mem) return mem[k]; const v = localStorage.getItem(PFX + k); return v ? JSON.parse(v) : d; } catch(e) { return d; } };
+const ecrire = (k, v) => { try { localStorage.setItem(PFX + k, JSON.stringify(v)); delete mem[k]; return true; } catch(e) { mem[k] = v; return false; } };
 /* l'identifiant contient le moment de la saisie : il reste juste même si la saisie est envoyée des heures plus tard */
 const creeDe = cle => { const t = /^[a-z0-9]{12,16}$/.test(cle) ? parseInt(cle.slice(0, 8), 36) : NaN; return t > 1.7e12 && t < 2.2e12 ? new Date(t).toISOString() : ""; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -45,7 +45,14 @@ let refMaj = 0;
 let ref = lire("kd_ref", null);        // référentiel campagnes [{Ligne, Matiere, Granulo, Actif}]
 let conf = lire("kd_conf", {});        // KIT_Config
 let derniereSync = lire("kd_sync", null);
-const sauver = () => { ecrire("kd_items", items); ecrire("kd_etat", etat); ecrire("kd_file", file); ecrire("kd_sync", derniereSync); };
+Object.assign(items, lire("kd_attente", {}));      // saisies pas encore envoyées : gardées à part, elles passent avant tout le reste
+/* Mémoire de la tablette pleine : on allège l'historique déjà envoyé (il reste dans SharePoint), jamais ce qui attend */
+const sauver = () => {
+  const attente = {}; Object.values(items).forEach(x => { if (x.sale) attente[x.cle] = x; });
+  const tout = () => ecrire("kd_attente", attente) & ecrire("kd_file", file) & ecrire("kd_etat", etat) & ecrire("kd_sync", derniereSync) & ecrire("kd_items", items);
+  if (tout()) return;
+  for (const j of [35, 14, 5]) { const lim = new Date(Date.now() - j * 86400000).toISOString(); Object.values(items).forEach(x => { if (!x.sale && (x.cree || "") < lim) delete items[x.cle]; }); try { localStorage.removeItem(PFX + "kd_items"); } catch(e) {} if (tout()) return; }
+};
 
 const ecouteurs = [];
 const prevenir = () => ecouteurs.forEach(f => { try { f(); } catch(e) { console.error(e); } });
@@ -248,7 +255,7 @@ async function pousser(){
       const e = etat[op.cle], rev = e.rev || 0; const lid = await liste(L_ETAT);
       if (!e.id) { const r = await toutLire(L_ETAT, "fields/Title eq '" + op.cle + "'"); if (r.length) e.id = r[0].id; }
       const envoye = e.v; let fin = e.v;
-      if (e.id && /^(ligne|plan|alv):/.test(op.cle)) { const x = await graph("GET", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "?$expand=fields"); let sv = null; try { sv = JSON.parse(x.fields.Valeur || "null"); } catch(z) {} fin = op.cle.startsWith("alv:") ? (sv && (sv.t || "") > ((e.v || {}).t || "") ? sv : e.v) : op.cle.startsWith("plan:") ? fusionPlan(e.base, e.v, sv) : fusionner(e.base, e.v, sv); }
+      if (e.id && /^(ligne|plan|alv|bn):/.test(op.cle)) { const x = await graph("GET", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "?$expand=fields"); let sv = null; try { sv = JSON.parse(x.fields.Valeur || "null"); } catch(z) {} fin = /^(alv|bn):/.test(op.cle) ? (sv && (sv.t || "") > ((e.v || {}).t || "") ? sv : e.v) : op.cle.startsWith("plan:") ? fusionPlan(e.base, e.v, sv) : fusionner(e.base, e.v, sv); }
       const val = JSON.stringify(fin);
       if (!e.id) { const r = await graph("POST", "/sites/" + s + "/lists/" + lid + "/items", { fields: { Title: op.cle, Valeur: val } }); e.id = r.id; }
       else await graph("PATCH", "/sites/" + s + "/lists/" + lid + "/items/" + e.id + "/fields", { Valeur: val });
@@ -423,6 +430,7 @@ window.KD = {
   ajouter, modifier, supprimer, poserEtat, poserConfig, recu: () => derniereSync,
   items: () => Object.values(items), item: cle => items[cle],
   etat: cle => (etat[cle] || {}).v, planning: () => planning, lirePlanning, analyserPlanning, ref: refCorrigee, majRef, config: cle => (conf[cle] || {}).v,
+  etats: p => { const o = {}; Object.keys(etat).forEach(k => { if (k.startsWith(p) && etat[k] && etat[k].v) o[k.slice(p.length)] = etat[k].v; }); return o; },
   statut: () => statut, surChangement: f => ecouteurs.push(f),
   remiseAZero, compterTout,
   viderLocal: () => { items = {}; etat = {}; file = []; derniereSync = null; sauver(); prevenir(); },
