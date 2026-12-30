@@ -75,7 +75,7 @@ main{flex:1;padding:22px 26px 28px;display:flex;flex-direction:column;gap:16px}
 .valeurs{background:#fff;padding:12px;display:flex;justify-content:center;gap:24px;font-size:14px;font-weight:700;letter-spacing:1.5px;color:var(--gris)}
 .valeurs i{color:var(--cuivre);font-style:normal}
 /* navigation */
-nav{background:var(--petrole);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px 14px 16px;position:sticky;bottom:0;z-index:5}
+nav{background:var(--petrole);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:10px 14px 16px;position:sticky;bottom:0;z-index:5}
 nav button{background:none;border:0;color:#cfe3e7;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:16px;font-size:15px}
 nav button svg{width:26px;height:26px}
 nav button.on{color:#fff;font-weight:700;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
@@ -309,6 +309,11 @@ nav.navop{display:flex;justify-content:flex-end;background:transparent;box-shado
 .cont.vl,.chip.vlc{background:#e6eef8;border-color:#7f9fc4}.ou .oubn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0 6px}.ou .oubn b{font-size:15px;margin-right:4px}.ou .oubn i{width:auto;min-width:0;flex:none;color:#1d5f86;font-style:normal;font-weight:700;font-size:16px;background:#fff;border-radius:10px;padding:3px 10px}.ou .oubn i.f{text-decoration:line-through;opacity:.45}
 .nbo{font-style:normal;font-size:12px;font-weight:700;background:#e6eef3;color:#1d5f86;border-radius:8px;padding:2px 8px;margin-left:8px;white-space:nowrap}.oubn.bm small{color:var(--gris);width:100%}
 .reg{display:block;color:var(--gris);font-size:15px;padding:0 2px 8px}.tst{background:#7b2f6b;color:#fff;display:flex;align-items:center;gap:12px;padding:8px 14px;font-weight:600;font-size:16px}.tst button{margin-left:auto;border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14.5px}
+.pzBenne.vid{margin-bottom:10px}
+.pcf{display:flex;gap:8px;position:sticky;top:0;z-index:4;background:#e9eff1;padding:8px 0;margin:-8px 0}.pcf button{flex:1;border:0;border-radius:999px;background:#fff;padding:13px 6px;font:inherit;font-weight:700;font-size:18px;color:var(--c,var(--prod))}.pcf button.on{background:var(--c,var(--prod));color:#fff}
+.pcl{background:#fff;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;border-top:7px solid var(--c)}.pcl h2{display:flex;align-items:baseline;gap:12px;margin:0 4px;color:var(--c);font-size:27px}.pcl h2 span{font-size:16px;font-weight:400;color:var(--gris);margin-left:auto}
+.pcc{display:flex;background:#f7f5f0;border-radius:16px;overflow:hidden}.pcn{flex:none;width:52px;display:grid;place-items:center;background:#e9e5dc;color:#3c4a4e;font-weight:700;font-size:21px;text-align:center}.pcc.ec .pcn{background:var(--c);color:#fff;font-size:14px;line-height:1.2}.pcc.ec{outline:2.5px solid var(--c);outline-offset:-2.5px}.pcc.bm:not(.ec) .pcn{background:#6b4a87;color:#fff;font-size:17px}.pct{flex:1;min-width:0;padding:12px 16px}.pct>b{font-size:21px}.pct>em{font-style:normal;color:var(--gris);font-size:17px;margin-left:8px}.pct>small{display:block;color:var(--gris);font-size:15px;margin-top:6px}
+.pct dl{margin:6px 0 0;display:flex;flex-direction:column;gap:5px}.pct dl>div{display:flex;gap:14px;font-size:17px;justify-content:space-between}.pct dd{margin:0;font-weight:700;text-align:right}.pct .e{color:#1d5f86}.pcl[data-l="L0/1"],.pcf [data-l="L0/1"]{--c:#1d4f5c}.pcl[data-l="L2"],.pcf [data-l="L2"]{--c:#4a4e86}.pcl[data-l="L3"],.pcf [data-l="L3"]{--c:#1f6b47}.pcl[data-l="L4"],.pcf [data-l="L4"]{--c:#9a5a26}.pcl[data-l="L5"],.pcf [data-l="L5"]{--c:#8a3a56}nav:not(.navop){grid-auto-columns:auto;padding-left:6px;padding-right:6px;gap:2px}nav:not(.navop) button{font-size:12.5px;white-space:nowrap;padding-left:5px;padding-right:5px}.pct i{font-style:normal;display:inline-block;background:#e6eef3;border-radius:8px;padding:0 9px;margin:0 0 4px 5px}.pct i.f{text-decoration:line-through;opacity:.5}.pcl .rien{color:var(--gris);padding:4px}
 </style>
 </head>
 <body>
@@ -336,6 +341,7 @@ const I = {
   retour:'<path d="M15 18l-6-6 6-6"/>', croix:'<path d="M6 6l12 12M18 6 6 18"/>', crayon:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   lignes:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   arret:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4M10 2h4"/>', arrets:'<circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8V7M16 2.8V7"/>',
   saisies:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', prod:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
   prod2:'<path d="M4 20h16"/><rect x="5" y="12" width="3" height="7"/><rect x="10.5" y="8" width="3" height="11"/><rect x="16" y="10" width="3" height="9"/>',
   fin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', engin:'<path d="M3 17V9h7l3 4h4v4"/><circle cx="7" cy="18" r="2"/><circle cx="16" cy="18" r="2"/><path d="M17 13V6l4 7"/>',
@@ -439,8 +445,8 @@ function chipSync(){ const s = KD.statut();
 function marque(t1, t2, sous, droite){ return '<header class="marque"><img src="logo_cyclamen.png" alt="Cyclamen" id="logo"><div class="sep"></div><div><h1>'+esc(t1)+' <span>'+esc(t2)+'</span></h1><div class="sous">'+sous+'</div></div><div class="droite">'+(droite||"")+'</div></header>'; }
 function tete(titre, sous, droite, ferme){ const [a, ...b] = titre.split(" ");
   return '<header class="tete"><button class="rond" data-a="'+(ferme ? "fermer" : "retour")+'" aria-label="'+(ferme ? "Fermer" : "Retour")+'">'+svg(ferme ? "croix" : "retour")+'</button><div class="sep"></div><div><h1>'+deux(a, b.join(" "))+'</h1>'+(sous ? '<div class="sous">'+sous+'</div>' : "")+'</div><div class="droite">'+(droite||"")+'</div></header>'; }
-function navCE(actif){ const t = [["accueil","Lignes","lignes"],["arrets","Arrêts","arrets"],["saisies","Saisies","saisies"],["production","Production","prod"],["finposte","Fin de poste","fin"],["reglages","Réglages","reglages"]];
-  const coul = {accueil:"var(--prod)", arrets:"var(--arret)", saisies:"var(--saisies)", production:"var(--production)", finposte:"var(--saisies)"}, fond = {accueil:"#e4edef", arrets:"#f8e6e3", saisies:"#e8e8f4", production:"#f3e7da", finposte:"#e8e8f4"};
+function navCE(actif){ const t = [["accueil","Lignes","lignes"],["arrets","Arrêts","arrets"],["saisies","Saisies","saisies"],["planning","Planning","cal"],["production","Production","prod"],["finposte","Fin de poste","fin"],["reglages","Réglages","reglages"]];
+  const coul = {accueil:"var(--prod)", arrets:"var(--arret)", saisies:"var(--saisies)", production:"var(--production)", planning:"var(--prod)", finposte:"var(--saisies)"}, fond = {accueil:"#e4edef", arrets:"#f8e6e3", saisies:"#e8e8f4", production:"#f3e7da", planning:"#e4edef", finposte:"#e8e8f4"};
   return '<nav>'+t.map(([v, l, ic]) => '<button data-a="nav" data-v="'+v+'" class="'+(v===actif?"on":"")+'" style="'+(v===actif?"color:"+coul[v]+";background:"+fond[v]:"")+'">'+svg(ic)+l+'</button>').join("")+'</nav>'; }
 const chips = (cls, liste, sel, act, extra) => '<div class="chips '+cls+'">'+liste.map(x => { const [v, l, dis] = Array.isArray(x) ? x : [x, x]; return '<button class="chip'+(v===sel?" on":"")+(extra||"")+'" data-a="'+act+'" data-v="'+esc(v)+'"'+(dis?" disabled":"")+'>'+esc(l)+'</button>'; }).join("")+'</div>';
 
@@ -648,7 +654,8 @@ function bennesPrevues(L, camp){ const c = camp && planCampagne(L, camp), l = (c
 function contenantInitial(L, flux){ const r = contenant0(L, flux); return r.ct !== "ligne" && exigeBenne(L, etatLigne(L).camp, flux) ? {ct: "benne", alv: "", benne: "", vers: ""} : r; }
 function contenant0(L, flux){ const camp = etatLigne(L).camp, t = lieu(L, flux, camp), m = lireLieu(t) || (t ? null : memContenants(L)[flux]), vide = {ct: "", alv: "", benne: "", vers: ""}; if (!m) return vide;
   if (m.type === "ligne") return m.l && m.l !== L ? Object.assign(vide, {ct: "ligne", vers: m.l}) : vide; return Object.assign(vide, m.type === "alv" ? {ct: "alv", alv: m.code} : {ct: "benne"}); }
-const contTxt = (f, d) => (d && d.bmN ? "BM "+d.bmN+" · " : "")+contTxt0(f, d);
+const vidTxt = n => n+" vidange"+(n > 1 ? "s" : "");
+const contTxt = (f, d) => (d && d.vid ? vidTxt(d.vid)+(contTxt0(f, d) || d.bmN ? " · " : "") : "")+(d && d.bmN ? "BM "+d.bmN+" · " : "")+contTxt0(f, d);
 const contTxt0 = (f, d) => d && d.versL ? "directement en "+d.versL : d && d.deL ? "vient de la "+d.deL : d && d.bn && !f.Benne ? "en benne" : f.Alveole && f.Type === "Pesée" ? alvTxt(f.Alveole).replace(/^[TRE]/, m => m.toLowerCase()) : f.Benne ? (/^b/i.test(f.Benne) ? "" : "Benne ") + f.Benne + (f.Type === "Pesée" ? (f.Flux === "Entrant" ? " déchargée" : " chargée") : "") : "";
 
 /* ---------- planning ---------- */
@@ -704,8 +711,9 @@ function afficher(){
     return lier();
   }
   if (!P && R.v === "production" && R.apresFin) { app.innerHTML = vProduction(null); return lier(); }
+  if (!P && R.v === "planning") { app.innerHTML = vPlanCE(null); return lier(); }
   if (!P) { app.innerHTML = vDeclarer(); return lier(); }
-  const V = {accueil: vAccueil, ligne: vLigne, pesee: vPesee, nc: vNouvelleCampagne, evenement: vEvenement, arrets: vArrets, saisies: vSaisies, finposte: vSaisies, cloture: vCloture, production: vProduction, engins: vEngins, engin: vEngin, valider: vValider, ou: vOu}[R.v] || vAccueil;
+  const V = {accueil: vAccueil, ligne: vLigne, pesee: vPesee, nc: vNouvelleCampagne, evenement: vEvenement, arrets: vArrets, saisies: vSaisies, finposte: vSaisies, cloture: vCloture, production: vProduction, planning: vPlanCE, engins: vEngins, engin: vEngin, valider: vValider, ou: vOu}[R.v] || vAccueil;
   app.innerHTML = V(P); bandeauBrouillon(); lier();
 }
 let touches5 = [];
@@ -760,7 +768,7 @@ function vDeclarer(){
   '<section class="carte sect"><label class="champ"><span class="lab">Chef d’équipe : votre trigramme</span><input id="deCe" maxlength="3" autocapitalize="characters" value="'+esc(DE.ce)+'" style="text-transform:uppercase;letter-spacing:4px"></label></section>'+
   '<section class="carte sect"><div class="lab">Contrôle qualité début de poste</div>'+chips("g2", [["OK","OK"],["NOK","NOK"]], DE.qual, "deQual", "")+
   (DE.qual === "NOK" ? '<label class="champ"><span>Ce qui n\'est pas OK</span><textarea id="deDet" rows="3">'+esc(DE.detail)+'</textarea></label>' : "")+'</section>'+
-  '<div class="err" id="deErr"></div></main><footer><div class="info"></div><button class="btn" data-a="deGo">Déclarer le poste</button></footer><nav class="navop"><button data-a="nav" data-v="reglages">'+svg("reglages")+'Réglages</button></nav></div>';
+  '<div class="err" id="deErr"></div></main><footer><div class="info"></div><button class="btn" data-a="deGo">Déclarer le poste</button></footer><nav class="navop"><button data-a="nav" data-v="planning">'+svg("cal")+'Planning</button><button data-a="nav" data-v="reglages">'+svg("reglages")+'Réglages</button></nav></div>';
 }
 
 /* ---------- accueil CE ---------- */
@@ -904,7 +912,7 @@ const campActuelle = x => lienCamp(x) || (actifs().filter(c => c.f.Type === "Cam
 const statutCamp = (P, L, c) => !c ? "" : c.dem ? "À valider par le chef d’équipe" : (P.vu || {})[L] === (c.cle || c.nom) ? "✓ Validée par "+esc(P.ce) : "Pas encore confirmée";
 function nouvellePesee(L, cle){
   const e = etatLigne(L);
-  if (cle) { const x = KD.item(cle); PZ = {L, edit: cle, rows: [{kind: x.f.Flux === "Entrant" ? "e" : "s", flux: x.f.Flux, expr: x.f.Expression || String(x.f.Poids || ""), ct: x.f.Alveole ? "alv" : x.f.Benne ? "benne" : "", alv: x.f.Alveole || "", benne: x.f.Benne || ""}], act: 0}; { const z = donn(x), v = z.versL || z.deL; if (z.bn && !x.f.Benne) PZ.rows[0].ct = "benne"; if (v) Object.assign(PZ.rows[0], {ct: "ligne", vers: v}); } return; }
+  if (cle) { const x = KD.item(cle); PZ = {L, edit: cle, rows: [{kind: x.f.Flux === "Entrant" ? "e" : "s", flux: x.f.Flux, expr: x.f.Expression || String(x.f.Poids || ""), ct: x.f.Alveole ? "alv" : x.f.Benne ? "benne" : "", alv: x.f.Alveole || "", benne: x.f.Benne || "", vid: String(donn(x).vid || "")}], act: 0}; { const z = donn(x), v = z.versL || z.deL; if (z.bn && !x.f.Benne) PZ.rows[0].ct = "benne"; if (v) Object.assign(PZ.rows[0], {ct: "ligne", vers: v}); } return; }
   const r0 = L === "ZZ" ? {kind:"s", flux:"", expr:""} : {kind:"e", flux:"Entrant", expr:""};
   PZ = {L, camp: e.camp || null, rows: [Object.assign(r0, r0.flux ? contenantInitial(L, r0.flux) : {ct:"", alv:"", benne:""})], act: 0};
 }
@@ -914,7 +922,8 @@ function vPesee(P){
   const bms = PZ.edit ? [] : bmDe(L), avecBenne = r => CONTENANT_OBLIGATOIRE(L) || (L !== "L0/1" && numBenne(L, camp, fluxR(r))) || exigeR(r) || (r.kind === "e" && bms.length > 0) || r.ct === "benne" || (r.kind === "e" && (L === "L0/1" || bPrev.length)) || /\b(benne|bb|bm)\b/i.test(lieuDonne(L, r.kind === "e" ? "Entrant" : r.flux, camp));
   const ligneRow = (r, i) => { const fl = r.kind === "e" ? "Entrant" : r.flux, codes = avecCont && fl ? alvPossibles(L, fl, camp) : [], vl = r.kind === "s" ? lignesPossibles(L, r.flux, camp) : [], bm = L === "L0/1" && r.kind === "e", exB = fl ? exigeR(r) : false, numB = fl ? numBenne(L, camp, fl) : false; if (exB && r.ct !== "ligne" && r.ct !== "benne") Object.assign(r, {ct: "benne", alv: "", autre: false});
     const k = totalExpr(r.expr), ko = PZ.ko && PZ.ko.includes(i);
-    let h = '<div class="prow'+(i === PZ.act ? " actif" : "")+(ko ? " ko" : "")+'" data-a="pzRow" data-i="'+i+'"><div class="ligne1"><b>'+(r.kind === "e" ? esc((camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant") : esc(r.flux ? sortieLib(L, r.flux, camp) : "Choisir le sortant"))+'</b><span class="poids'+(i === PZ.act && PZ.cible !== "benne" ? " vise" : "")+'" data-a="pzCible" data-v="poids" data-i="'+i+'">'+(/[+×]/.test(r.expr) ? '<small>'+esc(r.expr)+' = </small>' : "")+(r.expr ? kg(k) : "0 kg")+'</span>'+(PZ.rows.length > 1 && !PZ.edit ? '<button class="x" data-a="pzDel" data-i="'+i+'" aria-label="Retirer">✕</button>' : "")+'</div>';
+    let h = '<div class="prow'+(i === PZ.act ? " actif" : "")+(ko ? " ko" : "")+'" data-a="pzRow" data-i="'+i+'"><div class="ligne1"><b>'+(r.kind === "e" ? esc((camp && camp.sur) || SANS_CAMPAGNE[L] || "Entrant") : esc(r.flux ? sortieLib(L, r.flux, camp) : "Choisir le sortant"))+'</b><span class="poids'+(i === PZ.act && !["benne","vid"].includes(PZ.cible) ? " vise" : "")+'" data-a="pzCible" data-v="poids" data-i="'+i+'">'+(/[+×]/.test(r.expr) ? '<small>'+esc(r.expr)+' = </small>' : "")+(r.expr ? kg(k) : "0 kg")+'</span>'+(PZ.rows.length > 1 && !PZ.edit ? '<button class="x" data-a="pzDel" data-i="'+i+'" aria-label="Retirer">✕</button>' : "")+'</div>';
+    if (bm) h += i === PZ.act ? '<button class="pzBenne vid'+(PZ.cible === "vid" ? " vise" : "")+(r.vid ? "" : " vide")+'" data-a="pzCible" data-v="vid" data-i="'+i+'">'+(r.vid ? vidTxt(+r.vid) : "Nombre de vidanges")+'</button>' : r.vid ? '<small style="color:var(--gris)">'+vidTxt(+r.vid)+'</small>' : "";
     if (r.kind === "s" && i === PZ.act && !PZ.edit) { const liste = sortantsDe(L, camp), autre = r.autre || (r.flux && !liste.includes(r.flux));
       h += chips("g3", [...liste.map(s => [s, sortieLib(L, s, camp)+(lieu(L, s, camp) ? " → "+LIEUX.texte(lieu(L, s, camp)) : "")]), ["__autre", "Autre…"]], autre ? "__autre" : r.flux, "pzFlux");
       if (autre) h += '<input data-i="'+i+'" class="pzAutre" placeholder="Nom du sortant" value="'+esc(r.flux)+'">'; }
@@ -1048,7 +1057,7 @@ function vSaisies(P){
   const m = manques(P), tous = duPoste(P, true).sort(parHeure);
   const liste = tous.filter(x => FILTRE === "Tout" || (x.f.Ligne || "").split(", ").includes(FILTRE) || (FILTRE === "Engins" && x.f.Engin));
   const rang = x => { const f = x.f, sup = !!f.Supprime; let titre = f.Type, det = f.Tablette || "", cls = "";
-    if (f.Type === "Pesée") { titre = (f.Flux === "Entrant" ? "Entrant " : sortieLib(f.Ligne, f.Flux, etatLigne(f.Ligne).camp)+" ")+kg(+f.Poids||0); det = (contTxt(f) ? contTxt(f)+" · " : "")+det; }
+    if (f.Type === "Pesée") { titre = (f.Flux === "Entrant" ? "Entrant " : sortieLib(f.Ligne, f.Flux, etatLigne(f.Ligne).camp)+" ")+kg(+f.Poids||0); det = (c => c ? c+" · " : "")(contTxt(f, donn(x)))+det; }
     else if (f.Type === "Arrêt") { titre = "Arrêt · "+f.Cause; det = (f.HeureFin ? "jusqu’à "+f.HeureFin : "en cours")+" · "+det; cls = " r"; }
     else if (f.Type === "Événement") { titre = "Événement · "+f.Cause; det = (f.Description || "")+" · "+det; cls = " o"; }
     else if (f.Type === "Campagne") { titre = "Campagne "+f.Campagne; det = (f.Alveole ? f.Alveole+" · " : "")+det; }
@@ -1108,6 +1117,20 @@ function vProduction(P){
   corps+'</main>'+(P ? navCE("production") : '<footer><div class="info"><b>Poste terminé.</b></div><button class="btn" data-a="nouveauPoste">Nouveau poste</button></footer>')+'</div>';
 }
 
+/* ---------- planning des responsables, en lecture seule ---------- */
+let PCL = "";
+function vPlanCE(P){
+  const carte = (L, x, no) => { const e = etatLigne(L), cours = !no && L !== "L0/1", g = x && x.camp, c = cours ? e.camp : g ? {matiere: g.Matiere, granulo: g.Granulo, sur: x.sur, planning: x.cle} : null, pl = c || L === "L0/1" ? planCampagne(L, c) || {} : {}, o = cours ? null : ouPlanning(L, c), li = f => LIEUX.texte(cours ? lieuDonne(L, f, c) : o[f]) || "", so = c || L === "L0/1" ? sortantsDe(L, c) : [], b = pl.b || [], faites = new Set(cours ? bennesPrevues(L, c).filter(z => z.fait).map(z => z.n) : []);
+    const bm = c && /^BM\b/.test(c.matiere);
+    return '<article class="pcc'+(cours ? " ec" : "")+(bm ? " bm" : "")+'"><div class="pcn">'+(cours ? "En cours" : no || "")+'</div><div class="pct"><b>'+esc(c ? nomCamp({matiere: c.matiere, granulo: c.granulo}) : L === "L0/1" ? "NF IBA" : x.texte)+'</b>'+(c && c.sur ? '<em>sur '+esc(c.sur)+'</em>' : "")+
+      '<dl>'+(c && li("Entrant") ? '<div class="e"><dt>Prendre</dt><dd>'+esc(li("Entrant"))+'</dd></div>' : "")+(b.length ? '<div class="e"><dt>'+b.length+' benne'+(b.length > 1 ? "s" : "")+'</dt><dd>'+b.map(n => '<i class="'+(faites.has(String(n)) ? "f" : "")+'">'+esc(n)+'</i>').join("")+'</dd></div>' : "")+(so.length < 7 ? so.map(f => '<div><dt>'+esc(sortieLib(L, f, c))+'</dt><dd>'+esc(li(f) || "–")+'</dd></div>').join("") : "")+'</dl>'+
+      (pl.note ? '<div class="plnote">'+esc(pl.note)+'</div>' : "")+(pl.det ? '<small>'+esc(LIEUX.det(pl.det))+'</small>' : "")+'</div></article>'; };
+  const bloc = L => { const e = etatLigne(L), fa = planApp(L) ? faites(L) : new Set(), l = itemsPlan(L).filter(x => L === "L0/1" || (x.cle !== (e.camp || {}).planning && !fa.has(x.cle))), b = bmDe(L); let k = 0;
+    return '<section class="pcl" data-l="'+L+'"><h2>'+L+'<span>'+(L === "L0/1" || !l.length ? "" : l.length+" à venir")+'</span></h2>'+b.map(x => '<article class="pcc bm"><div class="pcn">BM</div><div class="pct"><b>BM '+esc(x.n)+'</b><dl><div class="e"><dt>'+x.b.length+' benne'+(x.b.length > 1 ? "s" : "")+'</dt><dd>'+x.b.map(z => '<i class="'+(z.f ? "f" : "")+'">'+esc(z.n)+'</i>').join("")+'</dd></div></dl>'+(x.note ? '<div class="plnote">'+esc(x.note)+'</div>' : "")+'</div></article>').join("")+
+      (L !== "L0/1" && e.camp ? carte(L, null, 0) : "")+l.map(x => carte(L, x, L === "L0/1" ? "" : ++k)).join("")+(l.length || b.length || (L !== "L0/1" && e.camp) ? "" : '<div class="rien">Rien de prévu.</div>')+'</section>'; };
+  return '<div class="page" data-s="prod">'+tete("Planning de production", "", chipSync())+'<main><div class="pcf">'+[["","Toutes"], ...LIGNES.map(L => [L, L])].map(([v, t]) => '<button data-a="plL" data-v="'+v+'" data-l="'+v+'" class="'+(PCL === v ? "on" : "")+'">'+t+'</button>').join("")+'</div>'+(PCL ? [PCL] : LIGNES).map(bloc).join("")+'</main>'+(P ? navCE("planning") : '<footer><div class="info"></div><button class="btn" data-a="nav" data-v="accueil">Retour</button></footer>')+'</div>';
+}
+
 /* ---------- tablette opérateurs ---------- */
 const etiquettes = l => '<div class="etq">'+l.map(x => '<span>'+x+'</span>').join("")+'</div>';
 const jourLong = d => { const j = new Date(d+"T12:00:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"}); return j.charAt(0).toUpperCase()+j.slice(1); };
@@ -1147,7 +1170,8 @@ const suiteValider = () => { const P = posteActif(); if (P && !aValider(P).lengt
 let OPD = null;
 const A = {
   retour, fermer: retour, 
-  nav: d => { if (d.v === "accueil") return accueil(); if (d.v === "reglages") return A.ouvrirConfig(); pile.length = 0; pile.push({v:"accueil"}); R = {v: d.v}; if (d.v === "production") PRM = null; afficher(); },
+  plL: d => { PCL = d.v; afficher(); window.scrollTo(0, 0); },
+  nav: d => { const dc = document.getElementById("deCe"); if (dc && DE) DE.ce = dc.value; if (d.v === "accueil") return accueil(); if (d.v === "reglages") return A.ouvrirConfig(); pile.length = 0; pile.push({v:"accueil"}); R = {v: d.v}; if (d.v === "production") PRM = null; afficher(); },
   ligne: d => { const e = etatLigne(d.l); if (!SANS_CAMPAGNE[d.l] && !e.camp) { NC = null; aller("nc", {l: d.l}); } else aller("ligne", {l: d.l}); },
   peser: d => { rangerPz(); const b = BROU[d.l]; if (b && Date.now()-b.t < 3*3600000) { delete BROU[d.l]; PZ = b; return aller("pesee", {l: d.l}); } if (estOp() && !SANS_CAMPAGNE[d.l] && !etatLigne(d.l).camp) { NC = null; return aller("nc", {l: d.l}); } aller("pesee", {l: d.l}); },
   editPesee: d => { const x = KD.item(d.c); rangerPz(); aller("pesee", {l: x.f.Ligne, edit: d.c}); },
@@ -1251,6 +1275,7 @@ const A = {
     PZ.rows.push(r); PZ.act = PZ.rows.length - 1; PZ.cible = "poids"; afficher(); },
   pzDel: d => { PZ.rows.splice(+d.i, 1); PZ.act = Math.min(PZ.act, PZ.rows.length - 1); afficher(); },
   pzKey: d => { saisirBennes(); const r = PZ.rows[PZ.act]; let v = r.expr; const t = d.v;
+    if (PZ.cible === "vid" && r.kind === "e") { r.vid = t === "C" ? "" : t === "⌫" ? String(r.vid || "").slice(0, -1) : /^\d+$/.test(t) ? String(+(String(r.vid || "")+t).slice(0, 3) || "") : r.vid || ""; return afficher(); }
     if (PZ.cible === "benne" && r.ct === "benne") { r.benne = t === "C" ? "" : t === "⌫" ? r.benne.slice(0, -1) : /^\d+$/.test(t) ? (r.benne+t).slice(0, 8) : r.benne; PZ.err = ""; return afficher(); }
     if (t === "C") v = ""; else if (t === "⌫") v = v.slice(0, -1);
     else if (t === "+" || t === "×") { if (v && !/[+×]$/.test(v)) v += t; }
@@ -1300,7 +1325,7 @@ const A = {
       if (cf.length) { PZ.conf = cf; return feuille('<h2>Attention au mélange</h2>'+cartesConflit(cf)+'<button class="btn" data-a="melChg">Changer d’alvéole</button>'+(cf.some(c => c.contient) ? '<button class="btn sec" data-a="melVide">'+(cf.length > 1 ? "Elles sont vides" : "Elle est vide")+' maintenant</button>' : "")+'<button class="btn sec" style="color:var(--arret)" data-a="melOui">Déposer quand même</button>'); } }
     const melDe = r => { const c = (PZ.melOk || []).find && (PZ.melOk || []).find(z => z.r === r); return c ? {mel: c.contient || "réservée à "+c.fixe} : {}; };
     const contChamps = r => r.ct === "alv" ? {Alveole: LIEUX.code(r.alv) || r.alv, Benne: ""} : r.ct === "benne" ? {Benne: r.benne, Alveole: ""} : r.ct === "ligne" ? {Benne: "", Alveole: ""} : {};
-    if (PZ.edit) { const r = PZ.rows[0]; KD.modifier(PZ.edit, Object.assign({Poids: Math.round(totalExpr(r.expr)), Expression: r.expr, Flux: r.flux}, contChamps(r), PZ.campCle && KD.item(PZ.campCle) ? versCamp(KD.item(PZ.campCle)) : {})); const it = KD.item(PZ.edit), z = donn(it), av = z.versL || "", ap = r.kind === "s" && r.ct === "ligne" ? r.vers : ""; if (av !== ap || (z.alv && r.ct !== "benne")) { delete z.versL; delete z.alv; if (ap) z.versL = ap; KD.modifier(PZ.edit, {Donnees: JSON.stringify(z)}); }
+    if (PZ.edit) { const r = PZ.rows[0]; KD.modifier(PZ.edit, Object.assign({Poids: Math.round(totalExpr(r.expr)), Expression: r.expr, Flux: r.flux}, contChamps(r), PZ.campCle && KD.item(PZ.campCle) ? versCamp(KD.item(PZ.campCle)) : {})); if (L === "L0/1" && r.kind === "e") { const z = donn(KD.item(PZ.edit)); if ((z.vid || 0) !== (+r.vid || 0)) { if (+r.vid) z.vid = +r.vid; else delete z.vid; KD.modifier(PZ.edit, {Donnees: JSON.stringify(z)}); } } const it = KD.item(PZ.edit), z = donn(it), av = z.versL || "", ap = r.kind === "s" && r.ct === "ligne" ? r.vers : ""; if (av !== ap || (z.alv && r.ct !== "benne")) { delete z.versL; delete z.alv; if (ap) z.versL = ap; KD.modifier(PZ.edit, {Donnees: JSON.stringify(z)}); }
       const s = liee(PZ.edit); if (s && ap === s.f.Ligne) KD.modifier(s.cle, {Poids: it.f.Poids, Expression: ""}); else { if (s) KD.supprimer(s.cle, nomTablette()); if (ap) passerSur(P, PZ.edit, it.f); } toast("Pesée modifiée"); }
     else {
       if (!PZ.dblOk) { const moi = nomTablette(), lim = new Date(Date.now()-45*60000).toISOString(), rec = actifs().filter(x => x.f.Type === "Pesée" && x.f.Ligne === L && (x.cree||"") > lim), t = [], idx = [];
@@ -1308,7 +1333,7 @@ const A = {
         if (t.length) { PZ.dbl = idx; return feuille('<h2>Déjà saisie ?</h2>'+t.map(x => '<div class="dejav"><b>'+esc(x.f.Flux)+' · '+kg(+x.f.Poids||0)+'</b><small>'+esc(x.f.Heure)+' · '+(x.f.Equipe !== TAB.equipe ? "équipe "+esc(x.f.Equipe) : /op/.test(x.f.Tablette) ? "opérateurs" : "chef d’équipe")+(contTxt(x.f, donn(x)) ? " · "+esc(contTxt(x.f, donn(x))) : "")+'</small></div>').join("")+'<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" style="flex:1" data-a="pzDblNon">C’est la même</button><button class="btn sec" style="flex:1" data-a="pzDblOui">C’est une autre pesée</button></div>'); } }
       const g = Date.now().toString(36);
       const envois = []; PZ.rows.forEach(r => { const cle = KD.ajouter("Pesée", Object.assign(base(P), {Ligne: L, Heure: h, Flux: r.kind === "e" ? "Entrant" : r.flux, Poids: Math.round(totalExpr(r.expr)), Expression: r.expr,
-        Campagne: SANS_CAMPAGNE[L] || nomCamp(camp), Matiere: camp ? camp.matiere : "", Granulo: camp ? camp.granulo : "", Groupe: g, Donnees: (z => Object.keys(z).length ? JSON.stringify(z) : "")(Object.assign({}, camp && camp.cle ? {camp: camp.cle} : {}, PZ.dblOk ? {ndbl: 1} : {}, r.ct === "benne" && !r.benne ? {bn: 1} : {}, (b => b ? {bm: b.id, bmN: b.n} : {})(r.kind === "e" && r.ct === "benne" && bmBenne(L, r.benne)), melDe(r), r.ct === "ligne" && r.vers ? (r.kind === "s" ? {versL: r.vers} : Object.assign({deL: r.vers}, r.src ? {src: r.src} : {})) : {}, r.kind === "s" && (r.ct === "benne" || (r.ct === "alv" && /\bpuis\b/i.test(lieu(L, r.flux, camp)) && LIEUX.code(lieu(L, r.flux, camp).split(/\bpuis\b/i)[0].replace(/\s+en\s+benne.*/i, "")) === LIEUX.code(r.alv))) && LIEUX.arrivee(lieu(L, r.flux, camp)) ? {alv: LIEUX.arrivee(lieu(L, r.flux, camp))} : {}))}, contChamps(r))); if (r.kind === "s" && r.ct === "ligne") envois.push(passerSur(P, cle, KD.item(cle).f)); });
+        Campagne: SANS_CAMPAGNE[L] || nomCamp(camp), Matiere: camp ? camp.matiere : "", Granulo: camp ? camp.granulo : "", Groupe: g, Donnees: (z => Object.keys(z).length ? JSON.stringify(z) : "")(Object.assign({}, camp && camp.cle ? {camp: camp.cle} : {}, PZ.dblOk ? {ndbl: 1} : {}, L === "L0/1" && r.kind === "e" && +r.vid ? {vid: +r.vid} : {}, r.ct === "benne" && !r.benne ? {bn: 1} : {}, (b => b ? {bm: b.id, bmN: b.n} : {})(r.kind === "e" && r.ct === "benne" && bmBenne(L, r.benne)), melDe(r), r.ct === "ligne" && r.vers ? (r.kind === "s" ? {versL: r.vers} : Object.assign({deL: r.vers}, r.src ? {src: r.src} : {})) : {}, r.kind === "s" && (r.ct === "benne" || (r.ct === "alv" && /\bpuis\b/i.test(lieu(L, r.flux, camp)) && LIEUX.code(lieu(L, r.flux, camp).split(/\bpuis\b/i)[0].replace(/\s+en\s+benne.*/i, "")) === LIEUX.code(r.alv))) && LIEUX.arrivee(lieu(L, r.flux, camp)) ? {alv: LIEUX.arrivee(lieu(L, r.flux, camp))} : {}))}, contChamps(r))); if (r.kind === "s" && r.ct === "ligne") envois.push(passerSur(P, cle, KD.item(cle).f)); });
       if (AVEC_CONTENANT(L) && actuelle) { const mem = Object.assign({}, memContenants(L)); PZ.rows.forEach(r => { mem[r.kind === "e" ? "Entrant" : r.flux] = r.ct === "alv" ? {type: "alv", code: r.alv, t: new Date(Date.now()).toISOString()} : r.ct === "benne" ? {type: "benne", t: new Date(Date.now()).toISOString()} : r.ct === "ligne" ? {type: "ligne", l: r.vers} : mem[r.kind === "e" ? "Entrant" : r.flux]; });
         const e2 = etatBrut(L); if (camp && camp.cle) { const l = KD.lire("kd_cont", {}); l[camp.cle] = mem; Object.keys(l).slice(0, -30).forEach(k => delete l[k]); KD.ecrire("kd_cont", l); }
         if (!(camp && camp.dem)) KD.poserEtat("ligne:"+L, e2.camp ? Object.assign({}, e2, {camp: Object.assign({}, e2.camp, {cont: mem})}) : Object.assign({}, e2, {cont: mem})); }

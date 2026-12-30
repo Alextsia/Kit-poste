@@ -2,14 +2,15 @@
 (function(){
 /* liste de départ, relevée dans le planning ; elle se change dans l'onglet Alvéoles de l'espace Responsable */
 const TAMPON = ["D1","D2"], SUR_PLACE = ["X1","X2","Y","Y3"];      // D1, D2 : la matière sort là puis est restockée ailleurs ; X1, X2, Y, Y3 : elle sort et reste là
-const INIT = ["D","D1","D2","E1","E3","E6","E7","E8","E9","F","F1","F2","H","I1","I2","I3","I4","I5","I6 gauche","I6 droite","X1","X2","Y","Y2","Y3","Bi","Hutte"].map(id => TAMPON.includes(id) ? {id, tampon: 1} : {id});
+const INIT = ["D","D1","D2","E1","E3","E6","E7","E8","E9","F","F1","F2","H","I1","I2","I3","I4","I5","I6 gauche","I6 droite","X1","X2","Y","Y2","Y3","Bi","Hutte","Crible 3","Crible 6","Crible 15","Crible 30"].map(id => TAMPON.includes(id) ? {id, tampon: 1} : {id});
 /* « alv i6 coté droit » → « I6 droite » ; "" si ce n'est pas une alvéole (B35 est une benne) */
 /* « L4 », « Ligne 4 » → L4 : la matière passe directement sur une autre ligne */
 const ligne = t => { const m = /^(?:en\s+|sur\s+|vers\s+|puis\s+)?(?:ligne\s*|l)([2-5])$/i.exec(String(t || "").trim()); return m ? "L"+m[1] : ""; };
 const versLigne = t => ligne(String(t || "").split(/\bpuis\b/i).pop());
 function code(t){
   if (ligne(t)) return "";
-  const x = String(t || "").trim().replace(/^(?:en|sur|vers|puis)\s+/i, "").replace(/^alv(?:[ée]oles?)?\.?\s*/i, ""), m = /^([a-z]\d{0,2}|bi|hutte)(?:\s+(?:c[oô]t[ée]s?\s+)?(droite?|gauche))?$/i.exec(x);
+  const x = String(t || "").trim().replace(/^(?:en|sur|vers|puis)\s+/i, "").replace(/^alv(?:[ée]oles?)?\.?\s*/i, ""), cr = /^crible\s*(\d{1,2})$/i.exec(x), m = /^([a-z]\d{0,2}|bi|hutte)(?:\s+(?:c[oô]t[ée]s?\s+)?(droite?|gauche))?$/i.exec(x);
+  if (cr) return "Crible "+(+cr[1]);
   if (!m || /^b(\d+|m)$/i.test(m[1])) return ""; const c = m[1].length > 1 && !/\d/.test(m[1]) ? m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase() : m[1].toUpperCase();
   return c + (m[2] ? (/^g/i.test(m[2]) ? " gauche" : " droite") : "");
 }
@@ -21,7 +22,8 @@ const range = t => { t = String(t || "").trim(); if (ligne(t)) return "Ligne "+l
 /* où la matière finit : « Benne puis I6 droit » → I6 droite */
 const arrivee = t => { return code(String(t || "").split(/\bpuis\b/i).pop()); };
 /* la liste : {id, tampon, fixe}. Une liste enregistrée avant la version 63 reçoit une fois les alvéoles de la L5 et perd K, L1, L2 */
-function liste(p){ if (!p || !Array.isArray(p.items)) return INIT; if (p.v2) return p.items; const l = p.items.filter(x => !["K","L1","L2"].includes(x.id)); INIT.forEach(x => { if (/^(D1|D2|X1|X2|Y3)$/.test(x.id) && !l.some(y => y.id === x.id)) l.push(x); }); return l; }
+function liste(p){ if (!p || !Array.isArray(p.items)) return INIT; if (p.v2) return p.v2 > 1 ? p.items : [...p.items, ...INIT.filter(x => /^Crible/.test(x.id) && !p.items.some(y => y.id === x.id))];      // liste enregistrée avant la version 70 : les quatre cribles s'y ajoutent une fois
+ const l = p.items.filter(x => !["K","L1","L2"].includes(x.id)); INIT.forEach(x => { if (/^(D1|D2|X1|X2|Y3|Crible.*)$/.test(x.id) && !l.some(y => y.id === x.id)) l.push(x); }); return l; }
 const mots = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9+-]+/).map(w => w.replace(/s$/, "")).filter(w => w && w !== "+");
 /* « Zinc » convient à « Zinc 15 » ; « Zinc 15 » ne convient pas à « Zinc 6 » */
 const convient = (fixe, m) => { const a = mots(fixe), b = mots(m); return a.length > 0 && a.every(w => b.includes(w)); };
