@@ -50,5 +50,9 @@ function bennes(l, donn, e){
     if (x.f.Flux === "Entrant" || donn(x).alv) { delete b[n]; return; } const m = nomFlux(x.f.Flux, x.f.Campagne), q = +x.f.Poids || 0; b[n] = b[n] && pareil(b[n].m, m) ? Object.assign(b[n], {q: b[n].q+q, t: x.cree}) : {n, m, q, t: x.cree, d: x.cree, L: x.f.Ligne}; });
   return Object.values(b);
 }
-window.LIEUX = { ligne, versLigne, bennes, contenu, nomFlux, pareil, INIT, liste, convient, reservee, versAlv, code, texte, range, arrivee };
+/* réglages d'un programme : « Programme 43 · Convoyages D1/D2, Y3/D2 » ⇄ {prog, profil, conf, conv} */
+const regl = d => { d = String(d || ""); const n = r => (r.exec(d) || [])[1] || ""; return {prog: n(/Programme\s+([^\s\/·]+)/i), profil: n(/Profil\s+([^\s\/·]+)/i), conf: n(/Configuration\s+([^\s\/·]+)/i), conv: d.match(/\b[A-Z]{1,2}\d?\s*\/\s*[A-Z]{1,2}\d?\b/g) || []}; };
+const detR = r => [[r.prog && "Programme "+r.prog, r.profil && "Profil "+r.profil, r.conf && "Configuration "+r.conf].filter(Boolean).join(" / "), (r.conv || []).filter(Boolean).length ? "Convoyage"+(r.conv.filter(Boolean).length > 1 ? "s" : "")+" "+r.conv.filter(Boolean).join(", ") : ""].filter(Boolean).join(" · ");
+const det = d => detR(regl(d)) || String(d || "");
+window.LIEUX = { regl, detR, det, ligne, versLigne, bennes, contenu, nomFlux, pareil, INIT, liste, convient, reservee, versAlv, code, texte, range, arrivee };
 })();

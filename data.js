@@ -32,8 +32,13 @@ const COLONNES = {
 /* ---------- mémoire locale ---------- */
 const mem = {};
 const PFX = window.KIT_PREFIXE || "";      // la page planning garde ses données à part de celles de la tablette
-const lire = (k, d) => { try { if (k in mem) return mem[k]; const v = localStorage.getItem(PFX + k); return v ? JSON.parse(v) : d; } catch(e) { return d; } };
-const ecrire = (k, v) => { try { localStorage.setItem(PFX + k, JSON.stringify(v)); delete mem[k]; return true; } catch(e) { mem[k] = v; return false; } };
+/* Équipe test : l'appli lit SharePoint mais n'y écrit jamais ; les essais ont leur propre mémoire (« test_ »), à part des vraies saisies */
+const TEST = !window.KIT_PREFIXE && (() => { try { const t = JSON.parse(localStorage.getItem("kd_tablette") || "null"); return !!t && t.equipe === "Test" && t.role !== "resp"; } catch(e) { return false; } })();
+const COMMUNES = ["kd_tablette", "kd_code_local", "kd_code_essais", "kd_test_token", "kd_retour_config"];
+const cleL = k => PFX || !TEST || COMMUNES.includes(k) ? PFX + k : "test_" + k;
+const viderTest = () => Object.keys(localStorage).filter(k => k.startsWith("test_")).forEach(k => localStorage.removeItem(k));
+const lire = (k, d) => { try { if (k in mem) return mem[k]; const v = localStorage.getItem(cleL(k)); return v ? JSON.parse(v) : d; } catch(e) { return d; } };
+const ecrire = (k, v) => { try { localStorage.setItem(cleL(k), JSON.stringify(v)); delete mem[k]; return true; } catch(e) { mem[k] = v; return false; } };
 /* l'identifiant contient le moment de la saisie : il reste juste même si la saisie est envoyée des heures plus tard */
 const creeDe = cle => { const t = /^[a-z0-9]{12,16}$/.test(cle) ? parseInt(cle.slice(0, 8), 36) : NaN; return t > 1.7e12 && t < 2.2e12 ? new Date(t).toISOString() : ""; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -48,10 +53,11 @@ let derniereSync = lire("kd_sync", null);
 Object.assign(items, lire("kd_attente", {}));      // saisies pas encore envoyées : gardées à part, elles passent avant tout le reste
 /* Mémoire de la tablette pleine : on allège l'historique déjà envoyé (il reste dans SharePoint), jamais ce qui attend */
 const sauver = () => {
+  if (TEST) file = [];      // rien ne part
   const attente = {}; Object.values(items).forEach(x => { if (x.sale) attente[x.cle] = x; });
   const tout = () => ecrire("kd_attente", attente) & ecrire("kd_file", file) & ecrire("kd_etat", etat) & ecrire("kd_sync", derniereSync) & ecrire("kd_items", items);
   if (tout()) return;
-  for (const j of [35, 14, 5]) { const lim = new Date(Date.now() - j * 86400000).toISOString(); Object.values(items).forEach(x => { if (!x.sale && (x.cree || "") < lim) delete items[x.cle]; }); try { localStorage.removeItem(PFX + "kd_items"); } catch(e) {} if (tout()) return; }
+  for (const j of [35, 14, 5]) { const lim = new Date(Date.now() - j * 86400000).toISOString(); Object.values(items).forEach(x => { if (!x.sale && (x.cree || "") < lim) delete items[x.cle]; }); try { localStorage.removeItem(cleL("kd_items")); } catch(e) {} if (tout()) return; }
 };
 
 const ecouteurs = [];
@@ -112,6 +118,7 @@ async function graph(methode, chemin, corps, entetes){
   return r;
 }
 async function graphBrut(methode, chemin, corps, entetes){
+  if (TEST && methode !== "GET") throw new Error("Équipe test : rien n’est envoyé à SharePoint");
   const t = await jeton();
   const url = chemin.startsWith("http") ? chemin : "https://graph.microsoft.com/v1.0" + chemin;
   const r = await fetch(url, { method: methode, headers: Object.assign({ Authorization: "Bearer " + t, "Content-Type": "application/json" }, entetes || {}), body: corps ? JSON.stringify(corps) : undefined, signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined });      // réseau trop faible : on réessaie plus tard
@@ -289,7 +296,7 @@ function oublierAvant(t){
   items = {}; neufs.forEach(x => items[x.cle] = x);
   file = file.filter(o => o.op === "config" || (o.op === "saisie" && cles.has(o.cle)) || (o.op === "etat" && String(o.cle).startsWith("plan:")) || (o.op === "etat" && neufs.length && etat[o.cle] && etat[o.cle].sale));
   const gardes = new Set(file.filter(o => o.op === "etat").map(o => o.cle)); Object.keys(etat).forEach(k => { if (k.startsWith("plan:")) return; if (!gardes.has(k)) delete etat[k]; else { delete etat[k].id; delete etat[k].base; } });
-  if (!neufs.length) ["kd_cont", "kd_poste_op", "kd_op_ligne", "kd_essai_fin", "kd_dernier_ce"].forEach(k => localStorage.removeItem(PFX + k));
+  if (!neufs.length) ["kd_cont", "kd_poste_op", "kd_op_ligne", "kd_essai_fin", "kd_dernier_ce"].forEach(k => localStorage.removeItem(cleL(k)));
   derniereSync = null; ecrire("kd_raz", t); sauver();
 }
 async function verifierRaz(){
@@ -316,7 +323,7 @@ async function synchroniser(){
     await init();
     if (!statut.connecte) { majStatut({ enLigne: navigator.onLine }); return; }
     if (file.length || !derniereSync) await verifierRaz();
-    await pousser(); await tirer(); lirePlanning();
+    if (!TEST) await pousser(); await tirer(); lirePlanning();
     if (!ref || !ref.length || Date.now() - refMaj > 30 * 60000) { refMaj = Date.now(); await chargerRef(); }      // une campagne ajoutée dans SharePoint arrive sur les tablettes en 30 min au plus
     majStatut({ enLigne: true, reconnecter: false, pb: "", erreur: "", derniere: new Date() });
   } catch(e) {
@@ -425,7 +432,16 @@ function poserEtat(cle, v){
 }
 function poserConfig(cle, v){ conf[cle] = Object.assign(conf[cle] || {}, { v }); ecrire("kd_conf", conf); file.push({ op: "config", cle }); sauver(); synchroniser(); }
 
+/* ---------- programmes (n°, profil, configuration, convoyages) ----------
+   ceux du fichier de départ, corrigés par les responsables (« plan:progs » : items {id, L, m, g, e, s, c, d} ; x = retiré) */
+const cleProg = p => [p.L, p.m, p.g || "", p.e || "", p.c || ""].join("|");
+let progsV = null, progsS = null;
+function progs(){ const src = ((etat["plan:progs"] || {}).v || {}).items || null; if (progsV && progsS === src) return progsV; progsS = src;
+  const o = {}; (src || []).forEach(x => o[x.id] = x); const base = (window.KIT_PROGS || []).map(p => { const id = cleProg(p), z = o[id]; delete o[id]; return z ? Object.assign({}, z, {mod: 1}) : Object.assign({id}, p); });
+  return progsV = [...base, ...Object.values(o).map(z => Object.assign({}, z, {mod: 1}))]; }
+
 window.KD = {
+  test: TEST, viderTest, cleProg, progs: () => progs().filter(p => !p.x), progsOtes: () => progs().flatMap(p => p.x ? [p] : p.a && [p.a.m, p.a.g || "", p.a.e || ""].join("|") !== [p.m, p.g || "", p.e || ""].join("|") ? [Object.assign({}, p, p.a)] : []),
   init, connecter, deconnecter, synchroniser, preparer, alignerRef, chargerRef,
   ajouter, modifier, supprimer, poserEtat, poserConfig, recu: () => derniereSync,
   items: () => Object.values(items), item: cle => items[cle],

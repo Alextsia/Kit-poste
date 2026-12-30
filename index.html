@@ -308,6 +308,7 @@ nav.navop{display:flex;justify-content:flex-end;background:transparent;box-shado
 .brou{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fbeedd;border:2px solid #d9a066;border-radius:20px;padding:14px 16px}.brou>div{flex:1;min-width:180px}.brou b{display:block;font-size:19px;color:#7a4316}.brou small{font-size:15px}
 .cont.vl,.chip.vlc{background:#e6eef8;border-color:#7f9fc4}.ou .oubn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0 6px}.ou .oubn b{font-size:15px;margin-right:4px}.ou .oubn i{width:auto;min-width:0;flex:none;color:#1d5f86;font-style:normal;font-weight:700;font-size:16px;background:#fff;border-radius:10px;padding:3px 10px}.ou .oubn i.f{text-decoration:line-through;opacity:.45}
 .nbo{font-style:normal;font-size:12px;font-weight:700;background:#e6eef3;color:#1d5f86;border-radius:8px;padding:2px 8px;margin-left:8px;white-space:nowrap}.oubn.bm small{color:var(--gris);width:100%}
+.reg{display:block;color:var(--gris);font-size:15px;padding:0 2px 8px}.tst{background:#7b2f6b;color:#fff;display:flex;align-items:center;gap:12px;padding:8px 14px;font-weight:600;font-size:16px}.tst button{margin-left:auto;border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -327,7 +328,7 @@ const ENGINS = ["Petit fen","H80","Kubota","E80","Liebherr"];
 const POINTS = [["Soufflage / dépoussiérage","Cabine, radiateur, filtres, moteur"],["Niveaux","Huile, refroidissement, hydraulique, carburant"],["Fuites","Huile, carburant, hydraulique"],["Pneus / chenilles","État, tension, usure"],["Graissage","Selon le plan d'entretien"],["Nettoyage","Cabine, vitrages, accès"],["Sécurité","Ceinture, avertisseur, gyrophare, extincteur"],["Éclairage / signalisation","Phares, clignotants, feux"],["Commandes / freinage","Freins, direction, joystick"],["Accessoires","Godet, fourches, flexibles"],["État général","Chocs, fissures, protections"]];
 const CAUSES = ["Panne","Défaut machine","Bourrage","Attente engin","Attente matière","Nettoyage / décolmatage","Coupure électrique","Intervention maintenance","Autre"];
 const PASSAGES = ["1er passage","2e passage","3e passage","Sans objet"];
-const EQUIPES = [["1","1"],["2","2"],["3","3"],["4","4 VSD"],["5","5 VSD"]];
+const EQUIPES = [["1","1"],["2","2"],["3","3"],["4","4 VSD"],["5","5 VSD"],["Test","Test"]];
 const SANS_CAMPAGNE = {"L0/1":"NF IBA", ZZ:"Cyclones"};
 
 /* ---------- icônes ---------- */
@@ -427,6 +428,7 @@ function toast(t){ const el = document.getElementById("toast"); el.textContent =
 
 /* ---------- blocs communs ---------- */
 function chipSync(){ const s = KD.statut();
+  if (KD.test) return '<button class="sync demo" data-a="ouvrirConfig"><i></i>Test</button>';
   if (!s.connecte) return '<button class="sync demo" data-a="ouvrirConfig"><i></i>Mode démo · connecter</button>';
   const n = s.attente ? " · "+s.attente+" gardée"+(s.attente > 1 ? "s" : "") : "", b = t => '<button class="sync hors" data-a="voirEtat"><i></i>'+t+'</button>';
   if (s.reconnecter) return b("Se reconnecter"+n);
@@ -446,11 +448,11 @@ const chips = (cls, liste, sel, act, extra) => '<div class="chips '+cls+'">'+lis
 function sortieLib(L, s, camp){ if (!camp || (L !== "L3" && L !== "L5") || (s !== "Passant" && s !== "Éjecté")) return s; const m = /^(Tir|Net)\s+(.*)$/i.exec(camp.matiere || ""); if (!m) return s;
   const tir = /^tir/i.test(m[1]); if ((tir && s === "Éjecté") || (!tir && s === "Passant")) return s+" · "+m[2]; return s+" · le reste"; }
 const cleNom = t => sansAccent(t).replace(/\*/g, "").split(/[\s–]+/).map(w => w.replace(/s$/, "")).filter(w => w && w !== "-").sort().join(" ");
-function programmes(L, mat, gra, sur){ if (!sur) return []; const l = (window.KIT_PROGS || []).filter(p => p.L === L && p.m === mat && p.g === (gra || "")), k = cleNom(sur), k2 = t => cleNom(t).replace(/\bl\d\b|\bbrut\b/g, "").replace(/\s+/g, " ").trim();
+function programmes(L, mat, gra, sur){ if (!sur) return []; const l = KD.progs().filter(p => p.L === L && p.m === mat && p.g === (gra || "")), k = cleNom(sur), k2 = t => cleNom(t).replace(/\bl\d\b|\bbrut\b/g, "").replace(/\s+/g, " ").trim();
   const e = l.filter(p => cleNom(p.e) === k); if (e.length) return e; const f = l.filter(p => k2(p.e) === k2(sur)); return new Set(f.map(p => p.e)).size === 1 ? f : []; }
 function sortantsRef(L, camp){
   if (camp && L !== "L0/1" && L !== "ZZ") { const r = KD.ref().find(x => x.Ligne === L && x.Matiere === camp.matiere && x.Granulo === (camp.granulo || ""));
-    if (!(r && r.modifie)) { const p = programmes(L, camp.matiere, camp.granulo, camp.sur); if (p.length) return [...new Set(p.flatMap(x => x.s))]; }      // le programme exact : cette campagne sur cet entrant
+    { const p = programmes(L, camp.matiere, camp.granulo, camp.sur); if (p.length && (!(r && r.modifie) || p.some(x => x.mod))) return [...new Set(p.flatMap(x => x.s))]; }      // le programme exact : cette campagne sur cet entrant
     const l = r && r.Sortants ? r.Sortants.split(/\s*;\s*/).filter(Boolean) : []; if (l.length) return l; }
   return [];
 }
@@ -461,7 +463,7 @@ function sortantsDe(L, camp){
   const l = c && (c.app || c.autres) && plan.length ? [...new Set(plan)] : [...new Set([...plan, ...ref])]; return l.length && L !== "L0/1" ? l : [...new Set([...l, ...(SORTIES[L] || [])])];
 }
 function nomCamp(c){ if (!c) return ""; return c.matiere + (c.passage && c.passage !== "Sans objet" ? " "+c.passage : "") + (c.granulo ? " · "+c.granulo : "") + (c.sur ? " sur "+c.sur : ""); }
-function entrantsDe(L, mat, gra){ const r = KD.ref().find(x => x.Ligne === L && x.Matiere === mat && x.Granulo === (gra || "")); return r && r.Entrants ? r.Entrants.split(/\s*;\s*/).filter(Boolean) : []; }
+function entrantsDe(L, mat, gra){ const r = KD.ref().find(x => x.Ligne === L && x.Matiere === mat && x.Granulo === (gra || "")); const ot = KD.progsOtes().filter(p => p.L === L && p.m === mat && p.g === (gra || "")).map(p => cleNom(p.e)); return r && r.Entrants ? r.Entrants.split(/\s*;\s*/).filter(Boolean).filter(e => !ot.includes(cleNom(e)) || KD.progs().some(p => p.L === L && p.m === mat && p.g === (gra || "") && cleNom(p.e) === cleNom(e))) : []; }
 function depuisTxt(c, P){ if (!c) return ""; const q = iso(heureVersDate(c.heure, c)), auj = new Date(Date.now()), hier = new Date(Date.now()); hier.setDate(hier.getDate()-1);
   let t = "depuis " + (q === iso(auj) ? "" : q === iso(hier) ? "hier " : fr(q)+" ") + c.heure;
   if (c.equipe && c.equipe !== TAB.equipe) t += " · équipe "+c.equipe; return t; }
@@ -619,13 +621,13 @@ function alvPossibles(L, flux, camp){
   const m = memContenants(L)[flux]; if (m && m.type === "alv" && m.code && !out.includes(m.code)) out.push(m.code); return out;
 }
 /* la matière passe-t-elle directement sur une autre ligne ? dit par le planning, ou parce que cette ligne travaille justement cette matière */
-function lignesPossibles(L, flux, camp){ if (L === "ZZ" || !flux || flux === "Entrant") return []; const p = LIEUX.ligne(String(lieuDonne(L, flux, camp)).split(/\bpuis\b/i)[0]); return ["L2","L3","L4","L5"].filter(X => X !== L && (X === p || ((etatLigne(X).camp || {}).sur && LIEUX.pareil(etatLigne(X).camp.sur, LIEUX.nomFlux(flux, nomCamp(camp)))))); }
+function lignesPossibles(L, flux, camp){ if (L === "ZZ" || !flux || flux === "Entrant") return []; const p = LIEUX.ligne(String(lieuDonne(L, flux, camp)).split(/\bpuis\b/i)[0]); return ["L2","L3","L4","L5"].filter(X => X !== L && (X === p || ((etatLigne(X).camp || {}).sur && !/^BM\b/.test(etatLigne(X).camp.matiere) && LIEUX.pareil(etatLigne(X).camp.sur, LIEUX.nomFlux(flux, nomCamp(camp)))))); }
 /* matière envoyée à cette ligne par une autre et pas encore passée */
 function enAttenteDe(X){ const lim = new Date(Date.now()-7*86400000).toISOString(), l = actifs().filter(x => x.f.Type === "Pesée" && (x.cree || "") > lim), pris = new Set(l.map(x => donn(x).src).filter(Boolean)); return l.filter(x => donn(x).versL === X && !pris.has(x.cle)).sort(parHeure); }
 const liee = cle => actifs().find(x => x.f.Type === "Pesée" && donn(x).src === cle);
 /* un sortant qui passe directement sur une autre ligne y devient l'entrant, sans rien ressaisir */
 function passerSur(P, cle, f){ const X = donn(KD.item(cle)).versL, c = etatLigne(X).camp, m = LIEUX.nomFlux(f.Flux, f.Campagne);
-  if (!c || !c.sur || !LIEUX.pareil(c.sur, m)) return "Gardé pour la "+X;      // la ligne passe autre chose : on le retrouvera dans sa pesée d'entrant
+  if (!c || !c.sur || /^BM\b/.test(c.matiere) || !LIEUX.pareil(c.sur, m)) return "Gardé pour la "+X;      // la ligne passe autre chose : on le retrouvera dans sa pesée d'entrant
   KD.ajouter("Pesée", Object.assign(base(P), {Ligne: X, Heure: f.Heure, Flux: "Entrant", Poids: f.Poids, Expression: "", Campagne: nomCamp(c), Matiere: c.matiere, Granulo: c.granulo || "", Groupe: f.Groupe || "", Alveole: "", Benne: "", Donnees: JSON.stringify(Object.assign({}, c.cle ? {camp: c.cle} : {}, {src: cle, deL: f.Ligne}))}));
   return "Ajouté aussi en entrant "+X; }
 function supprimerP(cle){ const s = liee(cle); if (s) KD.supprimer(s.cle, nomTablette()); KD.supprimer(cle, nomTablette()); }
@@ -658,7 +660,7 @@ function proposition(L){
   const fait = (KD.etat("planning:"+L) || {}).texte; let i = 0; if (fait) { const k = l.findIndex(x => x.cle === fait); if (k >= 0) i = k + 1; }
   return l[i] ? Object.assign({}, l[i], {reste: l.length - i - 1}) : null;
 }
-const progDe = (L, texte) => { const m = /^\s*((?:L5-)?\d+(?:-\d+)?[A-Za-z]?)\s+-\s/.exec(texte || ""); return m && (window.KIT_PROGS || []).find(p => p.L === L && p.c && p.c.toUpperCase() === m[1].toUpperCase()); };
+const progDe = (L, texte) => { const m = /^\s*((?:L5-)?\d+(?:-\d+)?[A-Za-z]?)\s+-\s/.exec(texte || ""); return m && KD.progs().find(p => p.L === L && p.c && p.c.toUpperCase() === m[1].toUpperCase()); };
 function reconnaitre(L, texte){
   { const p = progDe(L, texte), r = p && KD.ref().find(x => x.Ligne === L && x.Matiere === p.m && x.Granulo === p.g && x.Actif !== "non"); if (r) return {sur: p.e, campagne: r}; }      // le numéro de programme dit exactement quelle campagne c'est
   let t = texte.replace(/^[\w-]+\s+-\s+/, "");                  // « 6-0B - Noirs 6-15 sur … » → « Noirs 6-15 sur … »
@@ -707,7 +709,9 @@ function afficher(){
   app.innerHTML = V(P); bandeauBrouillon(); lier();
 }
 let touches5 = [];
+let figeT = false;      // l'appli se recharge : ne plus rien réécrire
 function lier(){
+  if (KD.test && R.v !== "config") document.getElementById("app").insertAdjacentHTML("afterbegin", '<div class="tst"><span>Équipe test · rien n’est enregistré</span><button data-a="testVider">Effacer mes essais</button></div>');
   document.body.classList.remove("clavier");
   const logo = document.getElementById("logo");
 if (logo) { const z = logo.closest(".lg") || logo; let t;      // appui long, ou 5 touches rapides (Android peut intercepter l'appui long)
@@ -737,10 +741,10 @@ function vConfig(){
   const role = (v, ic, a, b) => '<button class="tuile" data-a="cfRole" data-v="'+v+'" style="'+(CF.role===v?"outline:3px solid var(--petrole)":"")+'"><div class="ico" style="background:#f1eee8;color:var(--texte)">'+svg(ic)+'</div><b>'+deux(a, b)+'</b><div class="trait" style="background:var(--cuivre)"></div></button>';
   return '<div class="page">'+marque("CONFIGURER","LA TABLETTE","Réservé à l'administratrice", TAB ? '<button class="petit" data-a="cfAnnuler">Annuler</button>' : "")+
   '<main><div class="grille g2">'+role("ce","perso","Chef","d’équipe")+role("op","pesee","Opérateurs","pesées")+role("resp","prod","Responsable","toute l’usine")+'</div>'+
-  (CF.role === "resp" ? "" : '<section class="carte sect"><div class="lab">Équipe</div>'+chips("g5", EQUIPES, CF.equipe, "cfEq")+'</section>')+
+  (CF.role === "resp" ? "" : '<section class="carte sect"><div class="lab">Équipe</div>'+chips("g3", EQUIPES, CF.equipe, "cfEq")+(CF.equipe === "Test" ? '<small style="color:var(--gris)">Les saisies restent sur cette tablette et ne comptent nulle part.</small>' : "")+'</section>')+
   '<section class="carte sect"><div class="lab">SharePoint</div><div>'+(s.connecte ? "Connectée : <b>"+esc(s.compte)+"</b>" : "Pas connectée : l'appli tourne en mode démo (rien n'est partagé).")+'</div>'+
   (s.erreur ? '<div class="err">'+esc(s.erreur)+'</div>' : "")+
-  '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(s.connecte ? '<button class="petit" data-a="cfPrep">Préparer SharePoint (une seule fois)</button><button class="petit" data-a="cfRef">Mettre à jour la liste des campagnes</button><button class="petit" data-a="cfSync">Synchroniser</button><button class="petit" data-a="cfDeco">Se déconnecter</button><button class="petit" style="color:var(--arret)" data-a="cfRaz">Effacer tous les essais</button>' : '<button class="petit" data-a="cfCo">Se connecter (compte Maintenance)</button><button class="petit" style="color:var(--arret)" data-a="cfVider">Effacer les essais du mode démo</button>')+'</div><div class="journal" id="cfLog" hidden></div><div style="font-size:15px;color:var(--gris)">Planning : '+(KD.planning() ? esc(KD.planning().titre)+" · lu à "+esc((KD.planning().lu||"").slice(11,16)) : "pas encore lu")+(s.planningErreur ? ' <span class="err">'+esc(s.planningErreur)+'</span>' : "")+'</div></section>'+
+  '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(s.connecte ? (KD.test ? '<button class="petit" data-a="cfSync">Synchroniser</button><button class="petit" data-a="testVider">Effacer mes essais</button>' : '<button class="petit" data-a="cfPrep">Préparer SharePoint (une seule fois)</button><button class="petit" data-a="cfRef">Mettre à jour la liste des campagnes</button><button class="petit" data-a="cfSync">Synchroniser</button><button class="petit" data-a="cfDeco">Se déconnecter</button><button class="petit" style="color:var(--arret)" data-a="cfRaz">Effacer tous les essais</button>') : '<button class="petit" data-a="cfCo">Se connecter (compte Maintenance)</button><button class="petit" style="color:var(--arret)" data-a="cfVider">Effacer les essais du mode démo</button>')+'</div><div class="journal" id="cfLog" hidden></div><div style="font-size:15px;color:var(--gris)">Planning : '+(KD.planning() ? esc(KD.planning().titre)+" · lu à "+esc((KD.planning().lu||"").slice(11,16)) : "pas encore lu")+(s.planningErreur ? ' <span class="err">'+esc(s.planningErreur)+'</span>' : "")+'</div></section>'+
   '</main><footer><div class="info">'+(TAB ? "Actuellement : "+esc(nomTablette()) : "")+'</div><button class="btn" style="--c:var(--petrole)" data-a="cfSave">Enregistrer</button></footer><div style="background:var(--petrole);height:18px"></div></div>';
 }
 async function sha(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kit-"+t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
@@ -813,7 +817,7 @@ function vOu(P){
     (L === "L0/1" ? "" : "</section>")+'</main><footer><div class="info"></div><button class="btn sec" data-a="fermer">Plus tard</button><button class="btn" data-a="ouGo" data-l="'+L+'">Enregistrer</button></footer></div>';
 }
 /* ce que voit l'opérateur : matière + endroit, pour l'entrant et chaque sortant */
-const notePlan = (L, camp) => { const c = camp || L === "L0/1" ? planCampagne(L, camp) : null; return c && c.note ? '<div class="plnote">'+esc(c.note)+'</div>' : ""; };
+const notePlan = (L, camp) => { const c = camp || L === "L0/1" ? planCampagne(L, camp) : null; return c ? (c.det ? '<small class="reg">'+esc(LIEUX.det(c.det))+'</small>' : "")+(c.note ? '<div class="plnote">'+esc(c.note)+'</div>' : "") : ""; };
 /* d'où vient l'entrant de cette campagne : ce qui a été pesé, sinon l'emplacement prévu */
 let VID = {};
 /* on dépose « flux » dans l'alvéole k : contient-elle déjà autre chose, ou est-elle réservée à une autre matière ? */
@@ -879,7 +883,7 @@ let BROU = {};      // pesées commencées puis quittées, une par ligne
 const pzPleine = z => z && !z.edit && z.rows.some(r => r.expr);
 function rangerPz(){ if (pzPleine(PZ)) BROU[PZ.L] = Object.assign(PZ, {t: Date.now()}); PZ = null; }
 function garder(){
-  if (!TAB || TAB.role === "resp" || R.v === "config") return;
+  if (figeT || !TAB || TAB.role === "resp" || R.v === "config") return;
   const a = id => document.getElementById(id); try { if (R.v === "pesee" && PZ) saisirBennes(); if (R.v === "nc") saisirNC(); if (a("evD")) saisirEV(); if (a("egC")) saisirEG(); if (a("fpDer")) saisirFP(); if (R.v === "ou") saisirOU(); if (a("deCe") && DE) { DE.ce = val("deCe"); if (a("deDet")) DE.detail = val("deDet"); } } catch(e) {}
   const P = posteActif(); KD.ecrire("kd_brouillon", {t: Date.now(), q: TAB.role+TAB.equipe, p: P ? cleP(P) : "", R: Object.assign({}, R, {apres: undefined}), pile: pile.slice(-6).map(x => Object.assign({}, x, {apres: undefined})), PZ, NC, EV, EG, FP, DE, OU, BROU, VID});
 }
@@ -953,19 +957,20 @@ function vNouvelleCampagne(P){
   const ref = KD.ref().filter(r => r.Ligne === L && r.Actif !== "non");
   const mats = [...new Set(ref.map(r => r.Matiere))];
   const grans = [...new Set(KD.ref().filter(r => r.Ligne === L).map(r => r.Granulo))].filter(Boolean).sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b));
+  const bmN = /^BM\s+\S/.test(NC.matiere || "");      // « BM 3160 » : analyse prévue au planning
   const okG = g => ref.some(r => r.Matiere === NC.matiere && r.Granulo === g);
   if (NC.granulo && !okG(NC.granulo)) NC.granulo = "";
   const ents = NC.matiere && (NC.granulo || !grans.length) ? entrantsDe(L, NC.matiere, NC.granulo) : [];
   if (NC.sur && !NC.surAutre && !ents.includes(NC.sur) && !(NC.mode === "plan" && NC.surPl)) NC.sur = "";
   const autre = NC.surAutre || (NC.matiere && (NC.granulo || !grans.length) && !ents.length);
   const fini = op && !corr ? e.camp : null, qv = fini ? questionVide(L, fini) : "", vidOk = !fini || alvEntrants(L, fini).every(k => VID[k]);
-  const pret = vidOk && NC.matiere && (!grans.length || NC.granulo) && NC.sur.trim() && NC.heure && !dansLeFutur(NC.heure, P);
+  const pret = vidOk && NC.matiere && (bmN || ((!grans.length || NC.granulo) && NC.sur.trim())) && NC.heure && !dansLeFutur(NC.heure, P);
   const plan = itemsPlan(L), cours = (e.camp || {}).planning, prop = proposition(L), dejaF = planApp(L) ? faites(L) : new Set();
   if (!NC.mode) NC.mode = plan.length && !corr ? "plan" : "saisie";
   const estPl = NC.mode === "plan", l1 = plan.filter(x => x.cle !== cours && !dejaF.has(x.cle)), l2 = plan.filter(x => x.cle !== cours && dejaF.has(x.cle)), tabs = !planApp(L) && KD.planning() && (KD.planning().tableaux || []).length > 1 && new Set(l1.map(x => x.tab)).size > 1 ? KD.planning().tableaux : null;
   const cartePl = x => { const on = NC.planning === x.cle, g = x.camp, c = g ? {matiere: g.Matiere, granulo: g.Granulo, sur: x.sur, planning: x.cle} : null, o = c ? ouPlanning(L, c) : {}, so = c ? sortantsDe(L, c) : [], det = x.app && !op ? x.app.det : "";
     return '<button class="plc'+(on ? " on" : "")+(g ? "" : " flou")+'" data-a="ncPl" data-k="'+esc(x.cle)+'"><span class="plr">'+(on ? "✓" : "")+'</span><span class="plt"><b>'+esc(g ? nomCamp({matiere: g.Matiere, granulo: g.Granulo}) : x.texte)+'</b>'+(g && x.sur ? '<em>sur '+esc(x.sur)+(o.Entrant ? ' · '+esc(LIEUX.texte(o.Entrant)) : "")+'</em>' : g ? "" : '<em>à préciser</em>')+
-      (so.length && so.length < 5 && g ? '<small>'+so.map(f => esc(sortieLib(L, f, c))+(o[f] ? ' → '+esc(LIEUX.texte(o[f])) : "")).join('<br>')+'</small>' : "")+(x.app && (x.app.b || []).length ? '<small class="n">'+x.app.b.length+' benne'+(x.app.b.length > 1 ? "s" : "")+' : '+esc(x.app.b.join(", "))+'</small>' : "")+(x.app && x.app.note ? '<small class="n">'+esc(x.app.note)+'</small>' : "")+(det ? '<small>'+esc(det)+'</small>' : "")+'</span>'+(prop && prop.cle === x.cle ? '<span class="qui1 q3">Suivante</span>' : dejaF.has(x.cle) ? '<span class="qui1 q0">Déjà faite</span>' : "")+'</button>'; };
+      (so.length && so.length < 5 && g ? '<small>'+so.map(f => esc(sortieLib(L, f, c))+(o[f] ? ' → '+esc(LIEUX.texte(o[f])) : "")).join('<br>')+'</small>' : "")+(x.app && (x.app.b || []).length ? '<small class="n">'+x.app.b.length+' benne'+(x.app.b.length > 1 ? "s" : "")+' : '+esc(x.app.b.join(", "))+'</small>' : "")+(x.app && x.app.note ? '<small class="n">'+esc(x.app.note)+'</small>' : "")+(det ? '<small>'+esc(LIEUX.det(det))+'</small>' : "")+'</span>'+(prop && prop.cle === x.cle ? '<span class="qui1 q3">Suivante</span>' : dejaF.has(x.cle) ? '<span class="qui1 q0">Déjà faite</span>' : "")+'</button>'; };
   const choix = '<div class="chx">'+[["plan","saisies","Choisir dans le planning"],["saisie","crayon","Saisir la campagne"]].map(([v, ic, t]) => '<button data-a="ncMode" data-v="'+v+'" class="'+(NC.mode === v ? "on" : "")+'">'+svg(ic, 24)+'<b>'+t+'</b></button>').join("")+'</div>';
   const listePl = !estPl ? "" : '<section class="pll">'+(tabs ? tabs.map((t, i) => { const z = l1.filter(x => x.tab === i); return z.length ? '<div class="lab">'+esc(t.titre.replace(/^Programme de production\s*(du\s*)?/i, "Planning du "))+'</div>'+z.map(cartePl).join("") : ""; }).join("") : l1.map(cartePl).join(""))+l2.map(cartePl).join("")+(l1.length + l2.length ? "" : '<div class="rien">Rien de prévu sur '+L+'. Touchez « Saisir la campagne ».</div>')+'</section>';
   return '<div class="page" data-s="prod">'+tete((corr ? "Corriger · " : op && e.camp ? "Changement de campagne · " : "Nouvelle campagne · ")+L, op && e.camp ? "après "+esc(nomCamp(e.camp)) : corr ? "" : e.clos ? esc(e.clos.nom)+" clôturée à "+esc(e.clos.heure) : "", "", true)+'<main>'+choix+listePl+
@@ -1190,7 +1195,12 @@ const A = {
     else if (connu !== h) { KD.ecrire("kd_code_essais", {n: (es.n >= 5 ? 0 : es.n)+1, t: Date.now()}); return dire("Code incorrect."); }
     KD.ecrire("kd_code_essais", {n: 0, t: 0}); OUV = {t: Date.now(), h}; CF = null; afficher();
   },
+  testVider: () => { if (!confirm("Effacer tout ce que vous avez saisi avec l’équipe test ?")) return; KD.viderTest(); figeT = true; location.replace("index.html"); },
   cfSave: () => {
+    const versT = CF.role !== "resp" && CF.equipe === "Test"; if (versT !== KD.test) {      // on entre dans l'équipe test, ou on en sort : la mémoire change
+      if (versT && KD.statut().connecte && KD.statut().attente) return toast("Attendez que tout soit envoyé avant de passer en test");
+      if (KD.statut().connecte && !KD.test && !KD.config("code_admin")) KD.poserConfig("code_admin", codeConnu());
+      KD.viderTest(); KD.ecrire("kd_tablette", {role: CF.role, equipe: CF.equipe}); figeT = true; return location.replace("index.html"); }
     const h = codeConnu(); if (KD.statut().connecte && !KD.config("code_admin")) KD.poserConfig("code_admin", h);   // le code choisi avant la connexion devient celui de toutes les tablettes
     OUV = null;
     TAB = {role: CF.role, equipe: CF.equipe}; KD.ecrire("kd_tablette", TAB); CF = null; toast("Tablette réglée : " + nomTablette()); accueil();
